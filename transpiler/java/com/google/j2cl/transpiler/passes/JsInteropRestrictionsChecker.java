@@ -105,6 +105,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
@@ -2730,6 +2731,13 @@ public class JsInteropRestrictionsChecker {
       }
     }
 
+    // Only Java code is checked; the code emitted by the Kotlin block decomposer before this() or
+    // super() is restrictive enough (no references to the instance, only temporaries holding the
+    // arguments) and properly supported.
+    if (type.getDeclaration().getSourceLanguage() == SourceLanguage.JAVA) {
+      type.getConstructors().forEach(c -> checkNoCodeBeforeConstructorInvocation(type, c));
+    }
+
     return true;
   }
 
@@ -2793,6 +2801,54 @@ public class JsInteropRestrictionsChecker {
           jsConstructor.getDescriptor().getReadableDescription(),
           superJsConstructorMethodDescriptors.getFirst().getReadableDescription());
     }
+  }
+
+  /**
+   * Checks that constructors of Java classes with a JsConstructor do not use flexible constructor
+   * bodies.
+   *
+   * <p>The code of these constructors is split around the this() or super() call when it is
+   * emitted, i.e. into the factory method and the $ctor method for this(), or around the es6
+   * super() call. Hence no statements are allowed before the call, and the arguments of the call
+   * cannot reference the instance. Kotlin does not have flexible constructor bodies and the code
+   * that its frontend emits before these calls only computes their arguments.
+   */
+  private void checkNoCodeBeforeConstructorInvocation(Type type, Method constructor) {
+    ExpressionStatement ctorCallStatement = AstUtils.getConstructorInvocationStatement(constructor);
+    if (ctorCallStatement == null) {
+      return;
+    }
+    MethodCall ctorCall = AstUtils.getConstructorInvocation(ctorCallStatement);
+    String callName = ctorCall.getTarget().isMemberOf(type.getDeclaration()) ? "this()" : "super()";
+    List<Statement> statements = constructor.getBody().getStatements();
+    if (statements.indexOf(ctorCallStatement) > 0) {
+      problems.error(
+          statements.getFirst().getSourcePosition(),
+          "Constructor '%s' in a class with a JsConstructor cannot have statements before '%s'.",
+          constructor.getDescriptor().getReadableDescription(),
+          callName);
+    }
+
+    // The qualifier and the arguments of the call are also evaluated before the instance exists.
+    Stream.concat(Stream.of(ctorCall.getQualifier()), ctorCall.getArguments().stream())
+        .filter(Objects::nonNull)
+        .forEach(expression ->
+            expression.accept(
+                new AbstractVisitor() {
+                  @Override
+                  public void exitThisReference(ThisReference thisReference) {
+                    if (thisReference
+                        .getTypeDescriptor()
+                        .hasSameRawType(type.getTypeDescriptor())) {
+                      problems.error(
+                          ctorCallStatement.getSourcePosition(),
+                          "Constructor '%s' in a class with a JsConstructor cannot reference "
+                              + "'this' before calling '%s'.",
+                          constructor.getDescriptor().getReadableDescription(),
+                          callName);
+                    }
+                  }
+                }));
   }
 
   private boolean checkJsPropertyAccessor(Method method) {
