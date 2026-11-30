@@ -1,0 +1,37 @@
+
+(import "prototypes" "$nativeinjection.NativeClass.proto" (global $nativeinjection.NativeClass.proto (ref extern)))
+(import "prototypes" "$nativeinjection.NativeClass.InnerClass.proto" (global $nativeinjection.NativeClass.InnerClass.proto (ref extern)))
+(import "prototypes" "$some.other.pkg.SomeOtherName.proto" (global $some.other.pkg.SomeOtherName.proto (ref extern)))
+(import "prototypes" "$some.other.pkg.SomeOtherName.InnerClass.proto" (global $some.other.pkg.SomeOtherName.InnerClass.proto (ref extern)))
+
+;;; NativeString NativeClass.nativeInstanceMethod()
+(func $js_import_m_nativeInstanceMethod__java_lang_String@nativeinjection.NativeClass (import "imports" "nativeinjection.NativeClass.nativeInstanceMethod#0#i")
+ (param $this anyref)
+ (result (ref null string))
+)
+
+;;; WasmExtern NativeClass.nativeStaticMethod()
+(func $js_import_m_nativeStaticMethod__nativeinjection_NativeClass@nativeinjection.NativeClass (import "imports" "nativeinjection.NativeClass.nativeStaticMethod#0")
+ (result (ref null extern))
+)
+
+;;; WasmExtern NativeClass.notPublicNativeStaticMethod()
+(func $js_import_m_notPublicNativeStaticMethod__nativeinjection_NativeClass@nativeinjection.NativeClass (import "imports" "nativeinjection.NativeClass.notPublicNativeStaticMethod#0")
+ (result (ref null extern))
+)
+
+;;; NativeString InnerClass.nativeInstanceMethod()
+(func $js_import_m_nativeInstanceMethod__java_lang_String@nativeinjection.NativeClass.InnerClass (import "imports" "nativeinjection.NativeClass.InnerClass.nativeInstanceMethod#0#i")
+ (param $this anyref)
+ (result (ref null string))
+)
+
+;;; int QualifiedNativeMatch.getValue()
+(func $js_import_m_getValue__int@nativeinjection.QualifiedNativeMatch (import "imports" "some.other.pkg.SomeOtherName.getValue#0")
+ (result i32)
+)
+
+;;; int InnerClass.getOtherValue()
+(func $js_import_m_getOtherValue__int@nativeinjection.QualifiedNativeMatch.InnerClass (import "imports" "some.other.pkg.SomeOtherName.InnerClass.getOtherValue#0")
+ (result i32)
+)

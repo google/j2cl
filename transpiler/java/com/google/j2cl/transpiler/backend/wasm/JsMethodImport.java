@@ -20,6 +20,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import com.google.auto.value.AutoValue;
 import com.google.auto.value.extension.memoized.Memoized;
 import com.google.common.collect.ImmutableList;
+import com.google.j2cl.transpiler.ast.AstUtils;
 import com.google.j2cl.transpiler.ast.Method;
 import com.google.j2cl.transpiler.ast.MethodDescriptor;
 import com.google.j2cl.transpiler.ast.MethodDescriptor.MethodOrigin;
@@ -35,16 +36,19 @@ import javax.annotation.Nullable;
 @AutoValue
 abstract class JsMethodImport {
   /** Creates the import for the import redeclaration of a native method. */
-  static JsMethodImport create(Method importRedeclaration) {
+  static JsMethodImport create(Method importRedeclaration, boolean enableJsInterop) {
     MethodDescriptor methodDescriptor = importRedeclaration.getDescriptor();
     checkArgument(
         methodDescriptor.getOrigin() == MethodOrigin.WASM_JS_NATIVE_IMPORT_REDECLARATION,
         "Not an import redeclaration: %s",
         methodDescriptor.getReadableDescription());
     MethodDescriptor nativeMethodDescriptor = methodDescriptor.getBridgeTarget();
+    boolean isNativeJsMember =
+        enableJsInterop && AstUtils.isWasmNativeJsMember(nativeMethodDescriptor);
     return new AutoValue_JsMethodImport(
         nativeMethodDescriptor,
-        WasmJsInteropClosureGenerationEnvironment.getJsModuleDependency(nativeMethodDescriptor));
+        WasmJsInteropClosureGenerationEnvironment.getJsModuleDependency(nativeMethodDescriptor),
+        isNativeJsMember);
   }
 
   /** The native method that declares the JavaScript member being imported. */
@@ -53,6 +57,12 @@ abstract class JsMethodImport {
   /** The JavaScript module that needs to be imported at runtime to reference the member, if any. */
   @Nullable
   public abstract String getModuleDependency();
+
+  /**
+   * Whether the imported method is injected into a type defined in Wasm, i.e. provided by the
+   * type's '.native.js' file.
+   */
+  public abstract boolean isNativeJsMember();
 
   /**
    * Gets the external Wasm/JS import name for this method.
@@ -139,6 +149,8 @@ abstract class JsMethodImport {
         // Varargs are passed from Wasm as a JS array that needs to be spread when calling the JS
         // method, so a wrapper is needed.
         && !method.isVarargs()
+        // Injected members do not exist yet when the imports are generated.
+        && !isNativeJsMember()
         // TODO(b/279080129) Figure out a more permanent solution for special cases here.
         && !getJsName().equals("call")
         && !method.getQualifiedJsName().equals("performance.now");

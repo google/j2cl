@@ -15,6 +15,7 @@
  */
 package nativeinjection;
 
+import javaemul.internal.annotations.Wasm;
 import jsinterop.annotations.JsConstructor;
 import jsinterop.annotations.JsMethod;
 import jsinterop.annotations.JsPackage;
@@ -61,6 +62,7 @@ public class NativeClass {
   public interface JsAny {}
 
   // Implemented by the exposed overload below.
+  @Wasm("nop")
   @JsMethod
   public static native String implementedByExposedMember(Object value);
 

@@ -19,11 +19,14 @@ import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.base.Predicates.not;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.j2cl.common.OutputUtils;
 import com.google.j2cl.common.OutputUtils.Output;
 import com.google.j2cl.common.Problems;
+import com.google.j2cl.common.SourceUtils.FileInfo;
 import com.google.j2cl.transpiler.ast.AbstractVisitor;
 import com.google.j2cl.transpiler.ast.ArrayTypeDescriptor;
+import com.google.j2cl.transpiler.ast.AstUtils;
 import com.google.j2cl.transpiler.ast.CompilationUnit;
 import com.google.j2cl.transpiler.ast.Field;
 import com.google.j2cl.transpiler.ast.Library;
@@ -33,6 +36,8 @@ import com.google.j2cl.transpiler.ast.Type;
 import com.google.j2cl.transpiler.ast.TypeDeclaration;
 import com.google.j2cl.transpiler.ast.TypeDescriptor;
 import com.google.j2cl.transpiler.ast.Variable;
+import com.google.j2cl.transpiler.backend.closure.NativeJavaScriptFile;
+import com.google.j2cl.transpiler.backend.closure.NativeJavaScriptFileResolver;
 import com.google.j2cl.transpiler.backend.common.SourceBuilder;
 import com.google.j2cl.transpiler.backend.wasm.JsImportsGenerator.Imports;
 import java.nio.file.Path;
@@ -43,6 +48,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
 
 // TODO(goktug): Support cancellation for this backend..
 /** Generates all the outputs for Wasm compilation. */
@@ -54,6 +61,8 @@ public class WasmGeneratorStage {
   private final String sourceMappingPathPrefix;
   private final boolean enableCustomDescriptors;
   private final boolean enableCustomDescriptorsJsInterop;
+  private final List<FileInfo> nativeJavaScriptFiles;
+  private final Path sourceGenPath;
   private WasmGenerationEnvironment environment;
 
   /** Returns a generator stage that can emit code as strings. */
@@ -64,11 +73,13 @@ public class WasmGeneratorStage {
         /* sourceMappingPathPrefix= */ null,
         /* enableCustomDescriptors= */ false,
         /* enableCustomDescriptorsJsInterop= */ false,
+        /* nativeJavaScriptFiles= */ ImmutableList.of(),
+        /* sourceGenPath= */ null,
         problems);
     this.environment =
         new WasmGenerationEnvironment(
             library,
-            JsImportsGenerator.collectImports(library),
+            JsImportsGenerator.collectImports(library, enableCustomDescriptorsJsInterop),
             sourceMappingPathPrefix,
             enableCustomDescriptors,
             enableCustomDescriptorsJsInterop);
@@ -80,12 +91,16 @@ public class WasmGeneratorStage {
       String sourceMappingPathPrefix,
       boolean enableCustomDescriptors,
       boolean enableCustomDescriptorsJsInterop,
+      List<FileInfo> nativeJavaScriptFiles,
+      @Nullable Path sourceGenPath,
       Problems problems) {
     this.output = output;
     this.libraryInfoOutputPath = libraryInfoOutputPath;
     this.sourceMappingPathPrefix = sourceMappingPathPrefix;
     this.enableCustomDescriptors = enableCustomDescriptors;
     this.enableCustomDescriptorsJsInterop = enableCustomDescriptorsJsInterop;
+    this.nativeJavaScriptFiles = nativeJavaScriptFiles;
+    this.sourceGenPath = sourceGenPath;
     this.problems = problems;
   }
 
@@ -100,6 +115,8 @@ public class WasmGeneratorStage {
       String sourceMappingPathPrefix,
       boolean enableCustomDescriptors,
       boolean enableCustomDescriptorsJsInterop,
+      List<FileInfo> nativeJavaScriptFiles,
+      Path sourceGenPath,
       Problems problems) {
     new WasmGeneratorStage(
             output,
@@ -107,6 +124,8 @@ public class WasmGeneratorStage {
             sourceMappingPathPrefix,
             enableCustomDescriptors,
             enableCustomDescriptorsJsInterop,
+            nativeJavaScriptFiles,
+            sourceGenPath,
             problems)
         .generateOutput(library);
   }
@@ -116,7 +135,11 @@ public class WasmGeneratorStage {
       OutputUtils.writeToFile(libraryInfoOutputPath, new byte[0], problems);
     }
 
-    Imports jsImports = JsImportsGenerator.collectImports(library);
+    Map<TypeDeclaration, NativeJavaScriptFile> nativeJsFileByType = resolveNativeJsFiles(library);
+    problems.abortIfCancelled();
+
+    Imports jsImports =
+        JsImportsGenerator.collectImports(library, enableCustomDescriptorsJsInterop);
     environment =
         new WasmGenerationEnvironment(
             library,
@@ -131,7 +154,15 @@ public class WasmGeneratorStage {
     JsImportsGenerator.collectImportSnippets(jsImports)
         .forEach(summaryBuilder::addSharedJsImportSnippet);
 
-    jsImports.getModuleImports().forEach(summaryBuilder::addSharedJsImportRequireSnippet);
+    Stream.concat(
+            jsImports.getModuleImports().stream(),
+            // Require the modules for the types that have '.native.js' files in the application,
+            // even if they are not referenced by any import, so that their native code is
+            // registered for injection before the Wasm module is instantiated (.native.js is not
+            // required to implement members and can just be initialization code, for example)
+            nativeJsFileByType.keySet().stream().map(TypeDeclaration::getModuleName))
+        .distinct()
+        .forEach(summaryBuilder::addSharedJsImportRequireSnippet);
     problems.abortIfCancelled();
 
     collectUsedNativeArrayTypes(library)
@@ -198,7 +229,46 @@ public class WasmGeneratorStage {
         });
 
     emitNameMappingFile(library, output);
-    generateJsExterns(library);
+    generateJsExterns(library, nativeJsFileByType);
+  }
+
+  /** Resolves the '.native.js' files for the types in the library. */
+  private ImmutableMap<TypeDeclaration, NativeJavaScriptFile> resolveNativeJsFiles(
+      Library library) {
+    if (!enableCustomDescriptorsJsInterop) {
+      return ImmutableMap.of();
+    }
+
+    ImmutableMap.Builder<TypeDeclaration, NativeJavaScriptFile> nativeJsFileByType =
+        ImmutableMap.builder();
+
+    NativeJavaScriptFileResolver nativeJavaScriptFileResolver =
+        NativeJavaScriptFileResolver.create(nativeJavaScriptFiles, sourceGenPath, problems);
+
+    for (CompilationUnit compilationUnit : library.getCompilationUnits()) {
+      for (Type type : compilationUnit.getTypes()) {
+        NativeJavaScriptFile matchingNativeFile =
+            nativeJavaScriptFileResolver.getMatchingNativeFile(compilationUnit, type);
+        if (matchingNativeFile == null) {
+          continue;
+        }
+
+        // The native code is registered for injection from the wiring module of the type, which
+        // only exists for exported types.
+        TypeDeclaration typeDeclaration = type.getDeclaration();
+        if (!AstUtils.isWasmJsExportedType(type.getTypeDescriptor())) {
+          problems.error(
+              "Non-exported type '%s' does not support having a '.native.js' file.",
+              typeDeclaration.getReadableDescription());
+          continue;
+        }
+
+        nativeJsFileByType.put(typeDeclaration, matchingNativeFile);
+      }
+    }
+
+    nativeJavaScriptFileResolver.validate(problems);
+    return nativeJsFileByType.buildOrThrow();
   }
 
   public String emitToString(Consumer<WasmConstructsGenerator> emitter) {
@@ -239,6 +309,8 @@ public class WasmGeneratorStage {
             /* sourceMappingPathPrefix= */ null,
             /* enableCustomDescriptors= */ false,
             /* enableCustomDescriptorsJsInterop= */ false,
+            /* nativeJavaScriptFiles= */ ImmutableList.of(),
+            /* sourceGenPath= */ null,
             problems);
     wasmGeneratorStage.generateWasmExportMethods(methods);
 
@@ -266,7 +338,8 @@ public class WasmGeneratorStage {
     typesByDeclaration.values().forEach(cu::addType);
     Library library = Library.builder().setCompilationUnits(ImmutableList.of(cu)).build();
     environment =
-        new WasmGenerationEnvironment(library, JsImportsGenerator.collectImports(library));
+        new WasmGenerationEnvironment(
+            library, JsImportsGenerator.collectImports(library, /* enableJsInterop= */ false));
 
     SourceBuilder builder = new SourceBuilder();
     WasmConstructsGenerator generator =
@@ -309,8 +382,9 @@ public class WasmGeneratorStage {
     return new ArrayList<>(usedArrayTypes);
   }
 
-  private void generateJsExterns(Library library) {
-    JsExternsGenerator.generateOutputs(output, environment, library);
+  private void generateJsExterns(
+      Library library, Map<TypeDeclaration, NativeJavaScriptFile> nativeJsFileByType) {
+    JsExternsGenerator.generateOutputs(output, environment, library, nativeJsFileByType);
   }
 
   /** Emits a symbol to name mapping file for all methods in the library. */

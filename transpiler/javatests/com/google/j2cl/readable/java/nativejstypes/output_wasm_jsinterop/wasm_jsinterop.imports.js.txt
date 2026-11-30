@@ -21,6 +21,7 @@ function getImports() {
  return {
   'env': {
    'constructors': jsConstructors,
+   'injectNativeJs': j2wasm_JsInteropRuntime.injectNativeJs,
   },
   'prototypes': new Proxy({}, {
       get(target, prop, receiver) {

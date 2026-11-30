@@ -19,6 +19,8 @@ import static com.google.j2cl.integration.testing.Asserts.assertEquals;
 import static com.google.j2cl.integration.testing.Asserts.assertNull;
 import static com.google.j2cl.integration.testing.Asserts.assertTrue;
 
+import javaemul.internal.annotations.Wasm;
+import jsinterop.annotations.JsConstructor;
 import jsinterop.annotations.JsMethod;
 
 /**
@@ -33,6 +35,7 @@ public class Main {
     testMatchInSuperSourceRoot();
     testMatchByQualifiedName();
     testNativeCodeCallingMembers();
+    testNativeMembersInSuperclass();
     testNativeMemberImplementedByExposedMember();
     testLongAlias();
     testLoadTimeOnlyCode();
@@ -74,6 +77,48 @@ public class Main {
     assertEquals(10, NativeClass.callsConstructor());
   }
 
+  private static void testNativeMembersInSuperclass() {
+    // In Wasm, does not have its own JavaScript constructor, so its instances use the JavaScript
+    // prototype of NativeClass, which has the injected members.
+    NativeClass subclassWithoutJsMembers = new SubclassWithoutJsMembers() {};
+    assertTrue(subclassWithoutJsMembers.nativeInstanceMethod(1, 2).equals("nativeInstanceMethod3"));
+    assertEquals("nativeInstanceProperty", subclassWithoutJsMembers.getNativeInstanceProperty());
+    assertEquals(11, subclassWithoutJsMembers.callsInstanceMember());
+
+    // In Wasm, has its own JavaScript constructor whose prototype inherits the injected members
+    // from the JavaScript prototype of NativeClass, skipping its direct superclass that does not
+    // have its own.
+    SubclassWithJsMembers subclassWithJsMembers = new SubclassWithJsMembers();
+    assertTrue(subclassWithJsMembers.nativeInstanceMethod(1, 2).equals("nativeInstanceMethod3"));
+    assertEquals("nativeInstanceProperty", subclassWithJsMembers.getNativeInstanceProperty());
+    // The injected member dispatches to the overriding member.
+    assertEquals(21, subclassWithJsMembers.callsInstanceMember());
+    assertEquals(30, subclassWithJsMembers.newInstanceMember());
+  }
+
+  // Abstract so that its JsConstructor is not exposed to JavaScript, which together with not
+  // declaring any JsMembers means that it does not have its own JavaScript constructor.
+  private abstract static class SubclassWithoutJsMembers extends NativeClass {
+    @JsConstructor
+    public SubclassWithoutJsMembers() {}
+  }
+
+  private static class SubclassWithJsMembers extends SubclassWithoutJsMembers {
+    @JsConstructor
+    public SubclassWithJsMembers() {}
+
+    @Override
+    public int instanceMember() {
+      return 20;
+    }
+
+    @JsMethod
+    public int newInstanceMember() {
+      return 30;
+    }
+  }
+
+  @Wasm("nop") // Injected member implemented by exposed non-native member not supported in Wasm.
   private static void testNativeMemberImplementedByExposedMember() {
     Object value = "value";
     assertEquals("implementedByExposedMember:value", NativeClass.implementedByExposedMember(value));
@@ -93,6 +138,7 @@ public class Main {
   @JsMethod(namespace = "nativeinjection.helper")
   private static native String getLoadTimeOnlyCodeValue();
 
+  @Wasm("nop")
   private static void testLoadTimeOnlyCodeFromUnreferencedClass() {
     // UnreferencedClass is never referenced, so its '.native.js' file is never executed.
     assertNull(getLoadTimeOnlyCodeFromUnreferencedClassValue());

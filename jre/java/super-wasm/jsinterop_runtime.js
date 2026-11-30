@@ -41,6 +41,28 @@ function getWasmConstructor(id) {
 }
 
 /**
+ * Injects the code from `.native.js` files into the constructors of the
+ * corresponding Wasm types, and runs the initialization code of the types
+ * without a JavaScript constructor.
+ */
+function injectNativeJs() {
+  const ctors = /** @type {!Object<string, !Function>} */ (globalThis.j2wasmJsConstructors);
+  nativeJsInjections.forEach((inject, id) => {
+    const ctor = ctors[id];
+    // 2 cases: 1) We're given an inject function taking a ctor. In this case we
+    // expect that the ctor exists. 2) We're given an inject function taking no
+    // arguments. In this case it's initialization-only code and we don't need
+    // the ctor.
+    if (goog.DEBUG && !ctor && inject.length > 0) {
+      throw new Error(
+          `Missing JavaScript constructor for WASM type '${id}' to inject ` +
+          `its '.native.js' code into.`);
+    }
+    inject(ctor);
+  });
+}
+
+/**
  * Creates a proxy for the given exported constructor that intercepts
  * instantiation and static calls.
  *
@@ -147,6 +169,7 @@ exports = {
   getAdaptor,
   setAdaptor,
   constructorProxy,
+  injectNativeJs,
   invokeJsFunction,
   nativeJsInjections,
   typeOf,

@@ -220,6 +220,7 @@ final class BazelJ2wasmBundler extends BazelWorker {
 
     (import "wasm:js-prototypes" "configureAll" (func $js_configureAll (type $js_configureAll_t)))
     (import "env" "constructors" (global $js_constructors externref))
+    (import "env" "injectNativeJs" (func $js_injectNativeJs))
     """;
   }
 
@@ -363,6 +364,8 @@ final class BazelJ2wasmBundler extends BazelWorker {
 
     // Output the start function. We use the start function to call configureAll with all the
     // information about the types that declare a JavaScript prototype.
+    // Code from '.native.js' files is also injected into the configured constructors at this
+    // point so it's available for both JS and Java callers.
     sb.append(
         """
         (func $start
@@ -378,6 +381,7 @@ final class BazelJ2wasmBundler extends BazelWorker {
             )
             (global.get $js_constructors)
           )
+          (call $js_injectNativeJs)
         )
         (start $start)
         """

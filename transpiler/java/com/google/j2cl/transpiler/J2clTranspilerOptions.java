@@ -183,9 +183,11 @@ public abstract class J2clTranspilerOptions implements FrontendOptions, BackendO
         }
       }
 
-      // Do not allow native sources for WASM backend.
+      // Do not allow native sources for WASM backend without custom descriptors JsInterop.
       ImmutableList<FileInfo> allNativeSources = getNativeSources();
-      if (getBackend() == Backend.WASM && !allNativeSources.isEmpty()) {
+      if (getBackend() == Backend.WASM
+          && !options.getEnableWasmCustomDescriptorsJsInterop()
+          && !allNativeSources.isEmpty()) {
         problems.error(
             "Native sources are not supported for WASM backend: %s",
             Iterables.transform(allNativeSources, f -> Path.of(f.originalPath()).getFileName()));

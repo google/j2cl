@@ -15,6 +15,7 @@
  */
 package nativeinjection
 
+import javaemul.internal.annotations.Wasm
 import jsinterop.annotations.JsConstructor
 import jsinterop.annotations.JsMethod
 import jsinterop.annotations.JsPackage
@@ -22,12 +23,12 @@ import jsinterop.annotations.JsProperty
 import jsinterop.annotations.JsType
 
 @Suppress("unusable-by-js")
-class NativeClass @JsConstructor constructor() {
+open class NativeClass @JsConstructor constructor() {
   @JsMethod external fun nativeInstanceMethod(a: Int, b: Int): String
 
   @JsProperty external fun getNativeInstanceProperty(): String
 
-  @JsMethod fun instanceMember(): Int = 10
+  @JsMethod open fun instanceMember(): Int = 10
 
   @JsMethod external fun callsInstanceMember(): Int
 
@@ -45,7 +46,7 @@ class NativeClass @JsConstructor constructor() {
     @JsMethod @JvmStatic external fun callsStaticMember(value: Int): Int
 
     // Implemented by the exposed overload below.
-    @JsMethod @JvmStatic external fun implementedByExposedMember(value: Any): String
+    @Wasm("nop") @JsMethod @JvmStatic external fun implementedByExposedMember(value: Any): String
 
     @JsMethod
     @JvmStatic

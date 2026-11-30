@@ -1379,7 +1379,8 @@ public final class AstUtils {
   /**
    * Returns true if the given type should have a JS prototype populated in Wasm.
    *
-   * <p>A new prototype is populated if the type adds exported members.
+   * <p>A new prototype is populated if the type adds exported members or declares native (injected)
+   * JS members that are expected to be provided in its constructor or prototype.
    */
   public static boolean hasOwnWasmJsPrototype(TypeDeclaration typeDeclaration) {
     if (typeDeclaration.isNative()) {
@@ -1391,7 +1392,16 @@ public final class AstUtils {
       return true;
     }
 
-    return hasNewPrototypeMember(typeDeclaration);
+    return hasNativeJsMembers(typeDeclaration) || hasNewPrototypeMember(typeDeclaration);
+  }
+
+  /**
+   * Returns true if the type declares native members that are injected into its constructor or
+   * prototype by its '.native.js' file.
+   */
+  private static boolean hasNativeJsMembers(TypeDeclaration typeDeclaration) {
+    return typeDeclaration.toDescriptor().getDeclaredMemberDescriptors().stream()
+        .anyMatch(AstUtils::isWasmNativeJsMember);
   }
 
   private static boolean hasNewPrototypeMember(TypeDeclaration typeDeclaration) {
@@ -1429,6 +1439,23 @@ public final class AstUtils {
       return false;
     }
     return descriptor.canBeReferencedExternallyForWasm();
+  }
+
+  /**
+   * Returns true if the member is a native member of a type declared in Wasm that is implemented in
+   * a '.native.js' file.
+   */
+  // TODO(b/510458415): Add a restriction check for injected members that are not JsMembers, which
+  // are currently not accessible from the '.native.js' file under a predictable name.
+  public static boolean isWasmNativeJsMember(MemberDescriptor descriptor) {
+    return descriptor.isNative()
+        // Native members that specify a namespace are not part of the type's constructor or
+        // prototype and refer to arbitrary JavaScript code instead.
+        && !descriptor.hasJsNamespace()
+        // Native members annotated with {@code @Wasm} are implemented by the specified Wasm
+        // function instead.
+        && !isAnnotatedWithWasm(descriptor)
+        && !descriptor.getEnclosingTypeDescriptor().isNative();
   }
 
   /** Returns true if this type defined in Wasm is exported to/visible in JS. */

@@ -456,6 +456,8 @@ public enum Backend {
           options.getSourceMappingPathPrefix(),
           options.getEnableWasmCustomDescriptors(),
           options.getEnableWasmCustomDescriptorsJsInterop(),
+          options.getNativeSources(),
+          options.getSourceGenPath(),
           problems);
     }
 

@@ -1,0 +1,36 @@
+goog.module('some.other.pkg.SomeOtherName.InnerClass');
+
+const $j2wasm$JsInteropRuntime = goog.require('j2wasm.JsInteropRuntime');
+const Class = goog.requireType('java.lang.Class');
+const j_l_Object = goog.requireType('java.lang.Object');
+
+/** @const {typeof $j2wasm$externs.some_other_pkg_SomeOtherName_InnerClass} */
+const nativeinjection_QualifiedNativeMatch_InnerClass = $j2wasm$JsInteropRuntime.constructorProxy('some.other.pkg.SomeOtherName.InnerClass');
+
+exports = nativeinjection_QualifiedNativeMatch_InnerClass;
+
+$j2wasm$JsInteropRuntime.nativeJsInjections.set(
+    'some.other.pkg.SomeOtherName.InnerClass',
+    /** @param {typeof $j2wasm$externs.some_other_pkg_SomeOtherName_InnerClass} nativeinjection_QualifiedNativeMatch_InnerClass */
+    (nativeinjection_QualifiedNativeMatch_InnerClass) => {
+  const InnerClass = nativeinjection_QualifiedNativeMatch_InnerClass;
+
+// Copyright 2023 Google Inc.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+/** @return {number} */
+InnerClass.getOtherValue = function() {
+  return 1;
+};
+});

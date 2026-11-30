@@ -18,6 +18,8 @@ package nativeinjection
 import com.google.j2cl.integration.testing.Asserts.assertEquals
 import com.google.j2cl.integration.testing.Asserts.assertNull
 import com.google.j2cl.integration.testing.Asserts.assertTrue
+import javaemul.internal.annotations.Wasm
+import jsinterop.annotations.JsConstructor
 import jsinterop.annotations.JsMethod
 
 fun main(vararg unused: String) {
@@ -28,6 +30,7 @@ fun main(vararg unused: String) {
   testMatchInSuperSourceRoot()
   testMatchByQualifiedName()
   testNativeCodeCallingMembers()
+  testNativeMembersInSuperclass()
   testNativeMemberImplementedByExposedMember()
   testLongAlias()
   testLoadTimeOnlyCode()
@@ -69,6 +72,36 @@ private fun testNativeCodeCallingMembers() {
   assertEquals(10, NativeClass.callsConstructor())
 }
 
+private fun testNativeMembersInSuperclass() {
+  // In Wasm, does not have its own JavaScript constructor, so its instances use the JavaScript
+  // prototype of NativeClass, which has the injected members.
+  val subclassWithoutJsMembers: NativeClass = object : SubclassWithoutJsMembers() {}
+  assertTrue(subclassWithoutJsMembers.nativeInstanceMethod(1, 2) == "nativeInstanceMethod3")
+  assertEquals("nativeInstanceProperty", subclassWithoutJsMembers.getNativeInstanceProperty())
+  assertEquals(11, subclassWithoutJsMembers.callsInstanceMember())
+
+  // In Wasm, has its own JavaScript constructor whose prototype inherits the injected members from
+  // the JavaScript prototype of NativeClass, skipping its direct superclass that does not have its
+  // own.
+  val subclassWithJsMembers = SubclassWithJsMembers()
+  assertTrue(subclassWithJsMembers.nativeInstanceMethod(1, 2) == "nativeInstanceMethod3")
+  assertEquals("nativeInstanceProperty", subclassWithJsMembers.getNativeInstanceProperty())
+  // The injected member dispatches to the overriding member.
+  assertEquals(21, subclassWithJsMembers.callsInstanceMember())
+  assertEquals(30, subclassWithJsMembers.newInstanceMember())
+}
+
+// Abstract so that its JsConstructor is not exposed to JavaScript, which together with not
+// declaring any JsMembers means that it does not have its own JavaScript constructor.
+private abstract class SubclassWithoutJsMembers @JsConstructor constructor() : NativeClass()
+
+private class SubclassWithJsMembers @JsConstructor constructor() : SubclassWithoutJsMembers() {
+  override fun instanceMember(): Int = 20
+
+  @JsMethod fun newInstanceMember(): Int = 30
+}
+
+@Wasm("nop") // Injected member implemented by exposed non-native member not supported in Wasm.
 private fun testNativeMemberImplementedByExposedMember() {
   val value: Any = "value"
   assertEquals("implementedByExposedMember:value", NativeClass.implementedByExposedMember(value))

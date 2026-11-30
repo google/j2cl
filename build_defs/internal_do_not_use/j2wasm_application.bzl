@@ -35,8 +35,9 @@ async function instantiateStreaming(urlOrResponse) {
   if (useMagicStringImports) {
     // Shortcut for magic import case.
     const response = typeof urlOrResponse == "string" ? fetch(urlOrResponse) : urlOrResponse;
-    const {instance} = await WebAssembly.instantiateStreaming(response, getImports(), options);
+    // Must set j2wasmJsConstructors before instantiating because it is read by the start function.
     globalThis.j2wasmJsConstructors = jsConstructors;
+    const {instance} = await WebAssembly.instantiateStreaming(response, getImports(), options);
     return instance;
   }
   const module = await compileStreaming(urlOrResponse);
@@ -69,8 +70,9 @@ async function compile(moduleBuffer) {
  * @suppress {checkTypes} Externs are missing overloads for WebAssembly.instantiate.
  */
 async function instantiate(module) {
-  const instance = await WebAssembly.instantiate(module, prepareImports(module));
+  // Must set j2wasmJsConstructors before instantiating because it is read by the start function.
   globalThis.j2wasmJsConstructors = jsConstructors;
+  const instance = await WebAssembly.instantiate(module, prepareImports(module));
   return instance;
 }
 
@@ -89,8 +91,9 @@ async function instantiate(module) {
  */
 function instantiateBlocking(moduleBuffer) {
   const module = new WebAssembly.Module(moduleBuffer, options);
-  const instance = new WebAssembly.Instance(module, prepareImports(module));
+  // Must set j2wasmJsConstructors before instantiating because it is read by the start function.
   globalThis.j2wasmJsConstructors = jsConstructors;
+  const instance = new WebAssembly.Instance(module, prepareImports(module));
   return instance;
 }
 

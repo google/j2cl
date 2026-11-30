@@ -17,6 +17,7 @@ package com.google.j2cl.transpiler.backend.closure;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
+import static com.google.common.collect.ImmutableMap.toImmutableMap;
 
 import com.google.common.base.Joiner;
 import com.google.common.base.Splitter;
@@ -39,6 +40,7 @@ import com.google.j2cl.transpiler.ast.MemberDescriptor;
 import com.google.j2cl.transpiler.ast.Method;
 import com.google.j2cl.transpiler.ast.MethodCall;
 import com.google.j2cl.transpiler.ast.MethodDescriptor;
+import com.google.j2cl.transpiler.ast.MethodDescriptor.MethodOrigin;
 import com.google.j2cl.transpiler.ast.MethodDescriptor.ParameterDescriptor;
 import com.google.j2cl.transpiler.ast.NewInstance;
 import com.google.j2cl.transpiler.ast.Type;
@@ -61,10 +63,20 @@ import java.util.Set;
  * Traverses a Type, gathers imports for all things it references and creates non colliding local
  * aliases for each import.
  */
-class ImportGatherer extends AbstractVisitor {
+public class ImportGatherer extends AbstractVisitor {
 
   public static List<Import> gatherImports(Type type) {
     return new ImportGatherer().doGatherImports(type);
+  }
+
+  /**
+   * Returns the aliases of the imports of the type keyed by the imported module, including the
+   * alias of the type itself but excluding externs, which are referenced by their qualified names.
+   */
+  public static ImmutableMap<TypeDeclaration, String> gatherImportAliases(Type type) {
+    return gatherImports(type).stream()
+        .filter(i -> i.getImportCategory() != ImportCategory.EXTERN)
+        .collect(toImmutableMap(Import::getElement, Import::getAlias));
   }
 
   // TODO(b/80201427): We should also include TypeVariables on name recording.
@@ -159,6 +171,12 @@ class ImportGatherer extends AbstractVisitor {
   @Override
   public void exitMethod(Method method) {
     MethodDescriptor methodDescriptor = method.getDescriptor();
+    if (methodDescriptor.getOrigin() == MethodOrigin.WASM_JS_NATIVE_IMPORT_REDECLARATION) {
+      // The Wasm backend redeclares native methods using the types at the JavaScript boundary.
+      // Collect the types of the original declaration instead, which are the ones that the Closure
+      // backend refers to.
+      methodDescriptor = methodDescriptor.getBridgeTarget();
+    }
     maybeAddNativeReference(methodDescriptor);
 
     collectForJsDoc(methodDescriptor.getReturnTypeDescriptor());

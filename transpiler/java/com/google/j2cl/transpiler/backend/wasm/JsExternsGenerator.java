@@ -17,8 +17,10 @@ package com.google.j2cl.transpiler.backend.wasm;
 
 import static com.google.common.base.Predicates.not;
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.j2cl.transpiler.ast.AstUtils.isWasmJsExportedType;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.j2cl.common.OutputUtils.Output;
 import com.google.j2cl.common.SourcePosition;
 import com.google.j2cl.transpiler.ast.AstUtils;
@@ -32,12 +34,16 @@ import com.google.j2cl.transpiler.ast.MethodDescriptor;
 import com.google.j2cl.transpiler.ast.Type;
 import com.google.j2cl.transpiler.ast.TypeDeclaration;
 import com.google.j2cl.transpiler.ast.TypeDescriptor;
+import com.google.j2cl.transpiler.backend.closure.ImportGatherer;
+import com.google.j2cl.transpiler.backend.closure.NativeJavaScriptFile;
 import com.google.j2cl.transpiler.backend.common.SourceBuilder;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 
 /**
  * Generates JavaScript externs for allowing JavaScript callers to use exported JsTypes.
@@ -76,15 +82,44 @@ final class JsExternsGenerator {
 
   private final Output output;
   private final Type type;
+  @Nullable private final NativeJavaScriptFile nativeJavaScriptFile;
 
-  private JsExternsGenerator(Output output, Type type) {
+  /**
+   * Import aliases keyed by module name. This mapping closely matches what is expected to be
+   * available per J2CL Closure.
+   */
+  private final ImmutableMap<String, String> closureImportAliasByModule;
+
+  private JsExternsGenerator(
+      Output output, Type type, @Nullable NativeJavaScriptFile nativeJavaScriptFile) {
     this.output = output;
     this.type = type;
+    this.nativeJavaScriptFile = nativeJavaScriptFile;
+
+    // Collect imports if we have a .native.js file. In this case we must traverse the graph to
+    // find all referenced types. Only native types and the types exported from Wasm are defined in
+    // Closure modules.
+    this.closureImportAliasByModule =
+        nativeJavaScriptFile == null
+            ? ImmutableMap.of()
+            : ImportGatherer.gatherImportAliases(type).entrySet().stream()
+                .filter(
+                    e -> e.getKey().isNative() || isWasmJsExportedType(e.getKey().toDescriptor()))
+                .collect(
+                    toImmutableMap(
+                        e -> e.getKey().getModuleName(),
+                        Map.Entry::getValue,
+                        // Different types might be defined by the same module, e.g. nested native
+                        // types or multiple native types for the same JavaScript type.
+                        (alias, unused) -> alias));
   }
 
   /** Generates the JavaScript code to support the imports. */
   public static void generateOutputs(
-      Output output, WasmGenerationEnvironment environment, Library library) {
+      Output output,
+      WasmGenerationEnvironment environment,
+      Library library,
+      Map<TypeDeclaration, NativeJavaScriptFile> nativeJavaScriptFileByType) {
     if (!environment.isCustomDescriptorsJsInteropEnabled()) {
       return;
     }
@@ -107,13 +142,19 @@ final class JsExternsGenerator {
     SourceBuilder externsBuilder = new SourceBuilder();
     externsBuilder.appendln("/** @externs */");
 
-    exportedTypes.forEach(t -> generateExterns(output, externsBuilder, t));
+    exportedTypes.forEach(t ->
+        generateExterns(
+            output, externsBuilder, t, nativeJavaScriptFileByType.get(t.getDeclaration())));
 
     output.write(Path.of(OUTPUT_PATH, "externs.java.js").toString(), externsBuilder.build());
   }
 
-  private static void generateExterns(Output output, SourceBuilder externsBuilder, Type type) {
-    var externsGenerator = new JsExternsGenerator(output, type);
+  private static void generateExterns(
+      Output output,
+      SourceBuilder externsBuilder,
+      Type type,
+      @Nullable NativeJavaScriptFile nativeJavaScriptFile) {
+    var externsGenerator = new JsExternsGenerator(output, type, nativeJavaScriptFile);
     externsGenerator.appendExtern(externsBuilder);
     externsGenerator.generateExternsWiring();
   }
@@ -221,15 +262,26 @@ final class JsExternsGenerator {
     sb.appendln("{};");
   }
 
-  /** Streams all exported methods for the given type. */
+  /**
+   * Streams all exported methods for the given type.
+   *
+   * <p>This also includes injected members, which must also be declared in the extern.
+   */
   private static Stream<MemberDescriptor> streamExportedMembers(Type type) {
     // Stream members from the type declaration since some members are not present in the Type
     // object (e.g. compile time constant fields)
+    var exportedMembers =
+        Stream.concat(
+                type.getDeclaration().getDeclaredMethodDescriptors().stream(),
+                type.getDeclaration().getDeclaredFieldDescriptors().stream())
+            .filter(not(MemberDescriptor::isSynthetic))
+            .filter(MemberDescriptor::canBeReferencedExternallyForWasm);
+
+    // Add injected members.
     return Stream.concat(
-            type.getDeclaration().getDeclaredMethodDescriptors().stream(),
-            type.getDeclaration().getDeclaredFieldDescriptors().stream())
-        .filter(not(MemberDescriptor::isSynthetic))
-        .filter(MemberDescriptor::canBeReferencedExternallyForWasm);
+        exportedMembers,
+        type.getDeclaration().getDeclaredMethodDescriptors().stream()
+            .filter(AstUtils::isWasmNativeJsMember));
   }
 
   /** Collates getter/setter pairs and presents them as a field descriptor. */
@@ -276,7 +328,11 @@ final class JsExternsGenerator {
           // If there is no setter, mark as compile time constant. It's not technically a compile
           // time constant, but this is needed to emit @const which is used for constants and
           // read-only properties.
-          .setFinal(setter == null)
+          .setFinal(
+              setter == null
+                  // We cannot declare injected properties as final since they are defined in
+                  // the '.native.js' file through assignment.
+                  && !AstUtils.isWasmNativeJsMember(primary))
           .setOriginalJsInfo(
               primary.getJsInfo().toBuilder()
                   .setJsName(primary.getSimpleJsName())
@@ -349,13 +405,22 @@ final class JsExternsGenerator {
     // Unique name for the type, used for the local, e.g., 'my_package_MyClass'.
     String localAlias = closureEnvironment.longAliasForType(typeDeclaration);
 
-    if (type.getMembers().stream().anyMatch(AstUtils::isExposedToJsViaConstructor)) {
+    boolean hasNativeJs = nativeJavaScriptFile != null;
+    // The JavaScript constructor of the type only exists if the type has its own JavaScript
+    // prototype.
+    boolean hasJsConstructor = AstUtils.hasOwnWasmJsPrototype(typeDeclaration);
+    if ((hasNativeJs && hasJsConstructor)
+        || type.getMembers().stream().anyMatch(AstUtils::isExposedToJsViaConstructor)) {
       appendConstructorProxy(sb, typeDeclaration, localAlias);
     } else {
       appendTypeAlias(sb, typeDeclaration, localAlias);
     }
 
     appendExports(sb, localAlias);
+
+    if (hasNativeJs) {
+      appendNativeJs(sb, typeDeclaration, localAlias, hasJsConstructor);
+    }
     return sb.build();
   }
 
@@ -366,8 +431,18 @@ final class JsExternsGenerator {
     sb.appendln("goog.module('%s');".formatted(moduleName));
     sb.newLine();
     sb.appendln("const $j2wasm$JsInteropRuntime = goog.require('j2wasm.JsInteropRuntime');");
+
+    closureImportAliasByModule.forEach((module, alias) -> {
+      if (!module.equals(moduleName)) {
+        sb.appendln("const %s = goog.requireType('%s');".formatted(alias, module));
+      }
+    });
+
+    // Require native modules that are not already required. This is a fallback for types without
+    // a '.native.js' file.
     referencedNativeModules.stream()
         .filter(not(moduleName::equals))
+        .filter(not(closureImportAliasByModule::containsKey))
         .forEach(module -> sb.appendln("goog.requireType('%s');".formatted(module)));
     sb.newLine();
   }
@@ -398,5 +473,84 @@ final class JsExternsGenerator {
 
   private static void appendExports(SourceBuilder sb, String localAlias) {
     sb.appendln("exports = %s;".formatted(localAlias));
+  }
+
+  /**
+   * Appends the code that registers the code from the '.native.js' file of the type into the
+   * nativeJsInjections map.
+   */
+  private void appendNativeJs(
+      SourceBuilder sb,
+      TypeDeclaration typeDeclaration,
+      String longAliasName,
+      boolean hasJsConstructor) {
+    // Register the injection function keyed by constructor ID.
+    //
+    // The code in '.native.js' files is written against the JavaScript constructor of the type
+    // (e.g. {@code Foo.prototype.bar = function() {...}}), which is only created by Wasm when the
+    // module is instantiated. Hence the native code cannot be emitted at the top level of the
+    // module, and is instead wrapped in a function that is registered in this map to be later
+    // invoked when able.
+    //
+    //   $j2wasm$JsInteropRuntime.nativeJsInjections.set(
+    //       'my.package.MyClass',
+    //       /** @param {typeof $j2wasm$externs.my_package_MyClass} my_package_MyClass */
+    //       (my_package_MyClass) => {
+    //         ...
+    //       });
+
+    // The constructor ID is the qualified JS name of the type, e.g., 'my.package.MyClass'.
+    String qualifiedJsName = typeDeclaration.getQualifiedJsName();
+
+    if (!hasJsConstructor) {
+      // Types without a JavaScript constructor can only have initialization code in their
+      // '.native.js' files, in which case the function receives `undefined`.
+      // This happens, for example, for types with no JS members but still having a '.native.js'
+      // file.
+      sb.append(
+          """
+
+          $j2wasm$JsInteropRuntime.nativeJsInjections.set('%s', () => {
+          """
+              .formatted(qualifiedJsName));
+
+      appendNativeJsContent(sb);
+
+      sb.appendln("});");
+      return;
+    }
+
+    sb.append(
+        """
+
+        $j2wasm$JsInteropRuntime.nativeJsInjections.set(
+            '%1$s',
+            /** @param {typeof %2$s} %3$s */
+            (%3$s) => {
+        """
+            .formatted(
+                qualifiedJsName, closureEnvironment.aliasForType(typeDeclaration), longAliasName));
+
+    // Make the constructor available to the native code under the simple JS name in the absence of
+    // collisions.
+    String shortAliasName = closureImportAliasByModule.get(typeDeclaration.getModuleName());
+    if (!shortAliasName.equals(longAliasName)) {
+      sb.appendln("  const %s = %s;".formatted(shortAliasName, longAliasName));
+      sb.newLine();
+    }
+
+    appendNativeJsContent(sb);
+
+    sb.appendln("});");
+  }
+
+  /** Appends the code from the '.native.js' file. */
+  private void appendNativeJsContent(SourceBuilder sb) {
+    // Emit the native code. We don't do any indentation which preserves multi-line literals.
+    String content = nativeJavaScriptFile.getContent();
+    sb.append(content);
+    if (!content.endsWith("\n")) {
+      sb.newLine();
+    }
   }
 }

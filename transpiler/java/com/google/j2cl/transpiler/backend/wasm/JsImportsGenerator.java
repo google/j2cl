@@ -18,6 +18,7 @@ package com.google.j2cl.transpiler.backend.wasm;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.j2cl.transpiler.backend.wasm.WasmGenerationEnvironment.getWasmInfo;
+import static com.google.j2cl.transpiler.backend.wasm.WasmJsInteropClosureGenerationEnvironment.computeJsAlias;
 import static java.lang.String.format;
 
 import com.google.auto.value.AutoValue;
@@ -43,6 +44,9 @@ public final class JsImportsGenerator {
   /** Top-level module name in the imports map containing all generated imports. */
   public static final String MODULE = "imports";
 
+  /** The Closure module providing the runtime support for JsInterop. */
+  private static final String JS_INTEROP_RUNTIME_MODULE = "j2wasm.JsInteropRuntime";
+
   /** Represents the JavaScript imports for a Wasm module. */
   @AutoValue
   public abstract static class Imports {
@@ -58,10 +62,10 @@ public final class JsImportsGenerator {
   }
 
   /** Collects JavaScript imports that are referenced in the library. */
-  public static Imports collectImports(Library library) {
+  public static Imports collectImports(Library library, boolean enableJsInterop) {
     ImmutableSet.Builder<String> moduleImports = ImmutableSet.builder();
     ImmutableMap.Builder<MethodDescriptor, JsMethodImport> methodImports = ImmutableMap.builder();
-    library.accept(new ImportCollector(methodImports, moduleImports));
+    library.accept(new ImportCollector(enableJsInterop, methodImports, moduleImports));
     return Imports.create(methodImports.buildOrThrow(), moduleImports.build());
   }
 
@@ -79,6 +83,13 @@ public final class JsImportsGenerator {
       Map<String, String> methodImports,
       boolean enableJsInterop) {
     SourceBuilder builder = new SourceBuilder();
+    if (enableJsInterop) {
+      requiredModules =
+          ImmutableSet.<String>builder()
+              .addAll(requiredModules)
+              .add(JS_INTEROP_RUNTIME_MODULE)
+              .build();
+    }
     emitRequires(builder, requiredModules);
     emitImportsFunction(builder, methodImports, enableJsInterop);
     builder.newLine(); // Ends in a new line for human readability.
@@ -111,9 +122,7 @@ public final class JsImportsGenerator {
   }
 
   private static String createGoogRequire(String importedModule) {
-    return format(
-        "const %s = goog.require('%s');",
-        WasmJsInteropClosureGenerationEnvironment.computeJsAlias(importedModule), importedModule);
+    return format("const %s = goog.require('%s');", computeJsAlias(importedModule), importedModule);
   }
 
   /**
@@ -147,6 +156,11 @@ public final class JsImportsGenerator {
       // constructors. The variable `jsConstructors` must be defined by the outer
       // j2wasm_application.
       builder.append("'constructors': jsConstructors,");
+      // Emit the function to inject the code from '.native.js'.
+      builder.newLine();
+      builder.append(
+          format(
+              "'injectNativeJs': %s.injectNativeJs,", computeJsAlias(JS_INTEROP_RUNTIME_MODULE)));
       builder.closeBrace();
       builder.append(",");
       emitJsPrototypeFactory(builder);
@@ -257,12 +271,15 @@ public final class JsImportsGenerator {
   }
 
   private static class ImportCollector extends AbstractVisitor {
+    private final boolean enableJsInterop;
     private final ImmutableMap.Builder<MethodDescriptor, JsMethodImport> methodImports;
     private final ImmutableSet.Builder<String> moduleImports;
 
     ImportCollector(
+        boolean enableJsInterop,
         ImmutableMap.Builder<MethodDescriptor, JsMethodImport> methodImports,
         ImmutableSet.Builder<String> moduleImports) {
+      this.enableJsInterop = enableJsInterop;
       this.methodImports = methodImports;
       this.moduleImports = moduleImports;
     }
@@ -274,7 +291,7 @@ public final class JsImportsGenerator {
         return;
       }
 
-      JsMethodImport methodImport = JsMethodImport.create(method);
+      JsMethodImport methodImport = JsMethodImport.create(method, enableJsInterop);
       methodImports.put(methodDescriptor, methodImport);
       if (methodImport.getModuleDependency() != null) {
         moduleImports.add(methodImport.getModuleDependency());

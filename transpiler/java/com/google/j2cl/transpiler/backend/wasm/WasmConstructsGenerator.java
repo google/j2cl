@@ -368,7 +368,6 @@ public class WasmConstructsGenerator {
   private void renderMethodSignature(Method method) {
     MethodDescriptor methodDescriptor = method.getDescriptor();
     boolean isNativeConstructor = methodDescriptor.isConstructor() && methodDescriptor.isNative();
-    DeclaredTypeDescriptor enclosingTypeDescriptor = methodDescriptor.getEnclosingTypeDescriptor();
 
     // Emit parameters
     builder.indent();
@@ -391,8 +390,10 @@ public class WasmConstructsGenerator {
               methodDescriptor.getOrigin().isWasmJsExport()
                   // Export bridges are called from JavaScript with a receiver that is checked at
                   // the boundary, so the receiver can be non-nullable.
-                  ? format("(ref %s)", environment.getWasmTypeName(enclosingTypeDescriptor))
-                  : environment.getWasmType(enclosingTypeDescriptor)));
+                  ? format(
+                      "(ref %s)",
+                      environment.getWasmTypeName(methodDescriptor.getEnclosingTypeDescriptor()))
+                  : getReceiverWasmType(methodDescriptor)));
     }
 
     for (Variable parameter : method.getParameters()) {
@@ -413,6 +414,18 @@ public class WasmConstructsGenerator {
       builder.newLine();
       builder.append("(result " + environment.getWasmType(returnTypeDescriptor) + ")");
     }
+  }
+
+  private String getReceiverWasmType(MethodDescriptor methodDescriptor) {
+    DeclaredTypeDescriptor enclosingTypeDescriptor = methodDescriptor.getEnclosingTypeDescriptor();
+    if (environment.isCustomDescriptorsJsInteropEnabled()
+        && AstUtils.isWasmNativeJsMember(methodDescriptor)) {
+      // Handle injected members by making the receiver `anyref`. This avoids making the type (and
+      // all types under the same rec group) public, which prevents optimizations and causes errors
+      // with exposing types.
+      return "anyref";
+    }
+    return environment.getWasmType(enclosingTypeDescriptor);
   }
 
   private void renderMethodBody(Method method) {

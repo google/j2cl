@@ -1,0 +1,25 @@
+goog.module('nativeinjection.NativeClass.InnerClass');
+
+const $j2wasm$JsInteropRuntime = goog.require('j2wasm.JsInteropRuntime');
+const Class = goog.requireType('java.lang.Class');
+const j_l_Object = goog.requireType('java.lang.Object');
+
+/** @const {typeof $j2wasm$externs.nativeinjection_NativeClass_InnerClass} */
+const nativeinjection_NativeClass_InnerClass = $j2wasm$JsInteropRuntime.constructorProxy('nativeinjection.NativeClass.InnerClass');
+
+exports = nativeinjection_NativeClass_InnerClass;
+
+$j2wasm$JsInteropRuntime.nativeJsInjections.set(
+    'nativeinjection.NativeClass.InnerClass',
+    /** @param {typeof $j2wasm$externs.nativeinjection_NativeClass_InnerClass} nativeinjection_NativeClass_InnerClass */
+    (nativeinjection_NativeClass_InnerClass) => {
+  const InnerClass = nativeinjection_NativeClass_InnerClass;
+
+/**
+ * @return {string}
+ * @public
+ */
+InnerClass.prototype.nativeInstanceMethod = function() {
+  return 'nativeInstanceMethod';
+};
+});

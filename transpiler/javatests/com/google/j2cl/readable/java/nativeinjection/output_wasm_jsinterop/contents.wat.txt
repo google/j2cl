@@ -1,0 +1,320 @@
+
+(global $$class-initialized@nativeinjection.NativeClass (mut i32)
+ (i32.const 0)
+)
+(global $$class@nativeinjection.NativeClass (mut (ref null $java.lang.Class))
+ (ref.null $java.lang.Class)
+)
+(global $$class-initialized@nativeinjection.NativeClass.InnerClass (mut i32)
+ (i32.const 0)
+)
+(global $$class@nativeinjection.NativeClass.InnerClass (mut (ref null $java.lang.Class))
+ (ref.null $java.lang.Class)
+)
+(global $$class-initialized@nativeinjection.QualifiedNativeMatch (mut i32)
+ (i32.const 0)
+)
+(global $$class@nativeinjection.QualifiedNativeMatch (mut (ref null $java.lang.Class))
+ (ref.null $java.lang.Class)
+)
+(global $$class-initialized@nativeinjection.QualifiedNativeMatch.InnerClass (mut i32)
+ (i32.const 0)
+)
+(global $$class@nativeinjection.QualifiedNativeMatch.InnerClass (mut (ref null $java.lang.Class))
+ (ref.null $java.lang.Class)
+)
+(global $nativeinjection.NativeClass.vtable (ref (exact $nativeinjection.NativeClass.vtable))
+ (struct.new $nativeinjection.NativeClass.vtable
+  (global.get $nativeinjection.NativeClass.proto)
+  (ref.func $$getClassImpl__java_lang_Class@nativeinjection.NativeClass)
+  (ref.func $m_equals__java_lang_Object__boolean@java.lang.Object)
+  (ref.func $m_hashCode__int@java.lang.Object)
+  (ref.func $m_toString__java_lang_String@java.lang.Object)
+ )
+)
+(global $nativeinjection.NativeClass.InnerClass.vtable (ref (exact $nativeinjection.NativeClass.InnerClass.vtable))
+ (struct.new $nativeinjection.NativeClass.InnerClass.vtable
+  (global.get $nativeinjection.NativeClass.InnerClass.proto)
+  (ref.func $$getClassImpl__java_lang_Class@nativeinjection.NativeClass.InnerClass)
+  (ref.func $m_equals__java_lang_Object__boolean@java.lang.Object)
+  (ref.func $m_hashCode__int@java.lang.Object)
+  (ref.func $m_toString__java_lang_String@java.lang.Object)
+ )
+)
+(global $nativeinjection.QualifiedNativeMatch.vtable (ref (exact $nativeinjection.QualifiedNativeMatch.vtable))
+ (struct.new $nativeinjection.QualifiedNativeMatch.vtable
+  (global.get $some.other.pkg.SomeOtherName.proto)
+  (ref.func $$getClassImpl__java_lang_Class@nativeinjection.QualifiedNativeMatch)
+  (ref.func $m_equals__java_lang_Object__boolean@java.lang.Object)
+  (ref.func $m_hashCode__int@java.lang.Object)
+  (ref.func $m_toString__java_lang_String@java.lang.Object)
+ )
+)
+(global $nativeinjection.QualifiedNativeMatch.InnerClass.vtable (ref (exact $nativeinjection.QualifiedNativeMatch.InnerClass.vtable))
+ (struct.new $nativeinjection.QualifiedNativeMatch.InnerClass.vtable
+  (global.get $some.other.pkg.SomeOtherName.InnerClass.proto)
+  (ref.func $$getClassImpl__java_lang_Class@nativeinjection.QualifiedNativeMatch.InnerClass)
+  (ref.func $m_equals__java_lang_Object__boolean@java.lang.Object)
+  (ref.func $m_hashCode__int@java.lang.Object)
+  (ref.func $m_toString__java_lang_String@java.lang.Object)
+ )
+)
+
+
+;;; NativeClass NativeClass.$create()
+(func $$create__@nativeinjection.NativeClass
+ (result (ref null $nativeinjection.NativeClass))
+ (local $$instance (ref null $nativeinjection.NativeClass))
+ (block
+  (call $$clinit__void_<once>_@nativeinjection.NativeClass )
+  (local.set $$instance (struct.new_desc $nativeinjection.NativeClass (global.get $itable.empty) (i32.const 0) (global.get $nativeinjection.NativeClass.vtable)))
+  (call $$ctor__void_$p_nativeinjection_NativeClass@nativeinjection.NativeClass (ref.as_non_null (local.get $$instance)))
+  (return (local.get $$instance))
+ )
+)
+
+;;; void NativeClass.$ctor()
+(func $$ctor__void_$p_nativeinjection_NativeClass@nativeinjection.NativeClass
+ (param $this (ref null $nativeinjection.NativeClass))
+ (block
+  (call $$ctor__void_$p_java_lang_Object@java.lang.Object (ref.as_non_null (local.get $this)))
+ )
+)
+
+;;; void NativeClass.$clinit()
+(func $$clinit__void_<once>_@nativeinjection.NativeClass
+ (block
+  (if (global.get $$class-initialized@nativeinjection.NativeClass)
+   (then
+    (return )
+   )
+  )
+  (global.set $$class-initialized@nativeinjection.NativeClass (i32.const 1))
+  (call $$clinit__void_<once>_@java.lang.Object )
+ )
+)
+
+;;; Class<T> NativeClass.$getClassMetadata()
+(func $$getClassMetadata__java_lang_Class_<once>_@nativeinjection.NativeClass
+ (result (ref null $java.lang.Class))
+ (block
+  (if (i32.eqz (ref.is_null (global.get $$class@nativeinjection.NativeClass)))
+   (then
+    (return (global.get $$class@nativeinjection.NativeClass))
+   )
+  )
+  (global.set $$class@nativeinjection.NativeClass (call $m_createForClass__java_lang_String__java_lang_Class__java_lang_Class@java.lang.Class (call $$getString_|nativeinject...|__java_lang_String_<once>_@nativeinjection.NativeClass.$StringLiterals )(call $$getClassMetadata__java_lang_Class_<once>_@java.lang.Object )))
+  (return (global.get $$class@nativeinjection.NativeClass))
+ )
+)
+
+;;; Class<?> NativeClass.$getClassImpl()
+(func $$getClassImpl__java_lang_Class@nativeinjection.NativeClass
+ (type $function.$getClassImpl__java_lang_Class)
+ (param $this.untyped (ref $java.lang.Object))
+ (result (ref null $java.lang.Class))
+ (local $this (ref null $nativeinjection.NativeClass))
+ (local.set $this (ref.cast (ref $nativeinjection.NativeClass) (local.get $this.untyped)))
+ (block
+  (return (call $$getClassMetadata__java_lang_Class_<once>_@nativeinjection.NativeClass ))
+ )
+)
+(elem declare func $$getClassImpl__java_lang_Class@nativeinjection.NativeClass)
+
+;;; InnerClass InnerClass.$create()
+(func $$create__@nativeinjection.NativeClass.InnerClass
+ (result (ref null $nativeinjection.NativeClass.InnerClass))
+ (local $$instance (ref null $nativeinjection.NativeClass.InnerClass))
+ (block
+  (call $$clinit__void_<once>_@nativeinjection.NativeClass.InnerClass )
+  (local.set $$instance (struct.new_desc $nativeinjection.NativeClass.InnerClass (global.get $itable.empty) (i32.const 0) (global.get $nativeinjection.NativeClass.InnerClass.vtable)))
+  (call $$ctor__void_$p_nativeinjection_NativeClass_InnerClass@nativeinjection.NativeClass.InnerClass (ref.as_non_null (local.get $$instance)))
+  (return (local.get $$instance))
+ )
+)
+
+;;; void InnerClass.$ctor()
+(func $$ctor__void_$p_nativeinjection_NativeClass_InnerClass@nativeinjection.NativeClass.InnerClass
+ (param $this (ref null $nativeinjection.NativeClass.InnerClass))
+ (block
+  (call $$ctor__void_$p_java_lang_Object@java.lang.Object (ref.as_non_null (local.get $this)))
+ )
+)
+
+;;; void InnerClass.$clinit()
+(func $$clinit__void_<once>_@nativeinjection.NativeClass.InnerClass
+ (block
+  (if (global.get $$class-initialized@nativeinjection.NativeClass.InnerClass)
+   (then
+    (return )
+   )
+  )
+  (global.set $$class-initialized@nativeinjection.NativeClass.InnerClass (i32.const 1))
+  (call $$clinit__void_<once>_@java.lang.Object )
+ )
+)
+
+;;; Class<T> InnerClass.$getClassMetadata()
+(func $$getClassMetadata__java_lang_Class_<once>_@nativeinjection.NativeClass.InnerClass
+ (result (ref null $java.lang.Class))
+ (block
+  (if (i32.eqz (ref.is_null (global.get $$class@nativeinjection.NativeClass.InnerClass)))
+   (then
+    (return (global.get $$class@nativeinjection.NativeClass.InnerClass))
+   )
+  )
+  (global.set $$class@nativeinjection.NativeClass.InnerClass (call $m_createForClass__java_lang_String__java_lang_Class__java_lang_Class@java.lang.Class (call $$getString_|nativeinject...|__java_lang_String_<once>_@nativeinjection.NativeClass.InnerClass.$StringLiterals )(call $$getClassMetadata__java_lang_Class_<once>_@java.lang.Object )))
+  (return (global.get $$class@nativeinjection.NativeClass.InnerClass))
+ )
+)
+
+;;; Class<?> InnerClass.$getClassImpl()
+(func $$getClassImpl__java_lang_Class@nativeinjection.NativeClass.InnerClass
+ (type $function.$getClassImpl__java_lang_Class)
+ (param $this.untyped (ref $java.lang.Object))
+ (result (ref null $java.lang.Class))
+ (local $this (ref null $nativeinjection.NativeClass.InnerClass))
+ (local.set $this (ref.cast (ref $nativeinjection.NativeClass.InnerClass) (local.get $this.untyped)))
+ (block
+  (return (call $$getClassMetadata__java_lang_Class_<once>_@nativeinjection.NativeClass.InnerClass ))
+ )
+)
+(elem declare func $$getClassImpl__java_lang_Class@nativeinjection.NativeClass.InnerClass)
+
+;;; QualifiedNativeMatch QualifiedNativeMatch.$create()
+(func $$create__@nativeinjection.QualifiedNativeMatch
+ (result (ref null $nativeinjection.QualifiedNativeMatch))
+ (block
+  (call $$clinit__void_<once>_@nativeinjection.QualifiedNativeMatch )
+  (return (call $$create_$private__@nativeinjection.QualifiedNativeMatch ))
+ )
+)
+
+;;; QualifiedNativeMatch QualifiedNativeMatch.$create_$private()
+(func $$create_$private__@nativeinjection.QualifiedNativeMatch
+ (result (ref null $nativeinjection.QualifiedNativeMatch))
+ (local $$instance (ref null $nativeinjection.QualifiedNativeMatch))
+ (block
+  (local.set $$instance (struct.new_desc $nativeinjection.QualifiedNativeMatch (global.get $itable.empty) (i32.const 0) (global.get $nativeinjection.QualifiedNativeMatch.vtable)))
+  (call $$ctor__void_$p_nativeinjection_QualifiedNativeMatch@nativeinjection.QualifiedNativeMatch (ref.as_non_null (local.get $$instance)))
+  (return (local.get $$instance))
+ )
+)
+
+;;; void QualifiedNativeMatch.$ctor()
+(func $$ctor__void_$p_nativeinjection_QualifiedNativeMatch@nativeinjection.QualifiedNativeMatch
+ (param $this (ref null $nativeinjection.QualifiedNativeMatch))
+ (block
+  (call $$ctor__void_$p_java_lang_Object@java.lang.Object (ref.as_non_null (local.get $this)))
+ )
+)
+
+;;; QualifiedNativeMatch QualifiedNativeMatch.<init>()
+(@binaryen.js.called)
+(func $js_export_m_<init>__@nativeinjection.QualifiedNativeMatch
+ (result (ref null $nativeinjection.QualifiedNativeMatch))
+ (block
+  (call $$clinit__void_<once>_@nativeinjection.QualifiedNativeMatch )
+  (return (call $$create_$private__@nativeinjection.QualifiedNativeMatch ))
+ )
+)
+
+;;; void QualifiedNativeMatch.$clinit()
+(func $$clinit__void_<once>_@nativeinjection.QualifiedNativeMatch
+ (block
+  (if (global.get $$class-initialized@nativeinjection.QualifiedNativeMatch)
+   (then
+    (return )
+   )
+  )
+  (global.set $$class-initialized@nativeinjection.QualifiedNativeMatch (i32.const 1))
+  (call $$clinit__void_<once>_@java.lang.Object )
+ )
+)
+
+;;; Class<T> QualifiedNativeMatch.$getClassMetadata()
+(func $$getClassMetadata__java_lang_Class_<once>_@nativeinjection.QualifiedNativeMatch
+ (result (ref null $java.lang.Class))
+ (block
+  (if (i32.eqz (ref.is_null (global.get $$class@nativeinjection.QualifiedNativeMatch)))
+   (then
+    (return (global.get $$class@nativeinjection.QualifiedNativeMatch))
+   )
+  )
+  (global.set $$class@nativeinjection.QualifiedNativeMatch (call $m_createForClass__java_lang_String__java_lang_Class__java_lang_Class@java.lang.Class (call $$getString_|nativeinject...|__java_lang_String_<once>_@nativeinjection.QualifiedNativeMatch.$StringLiterals )(call $$getClassMetadata__java_lang_Class_<once>_@java.lang.Object )))
+  (return (global.get $$class@nativeinjection.QualifiedNativeMatch))
+ )
+)
+
+;;; Class<?> QualifiedNativeMatch.$getClassImpl()
+(func $$getClassImpl__java_lang_Class@nativeinjection.QualifiedNativeMatch
+ (type $function.$getClassImpl__java_lang_Class)
+ (param $this.untyped (ref $java.lang.Object))
+ (result (ref null $java.lang.Class))
+ (local $this (ref null $nativeinjection.QualifiedNativeMatch))
+ (local.set $this (ref.cast (ref $nativeinjection.QualifiedNativeMatch) (local.get $this.untyped)))
+ (block
+  (return (call $$getClassMetadata__java_lang_Class_<once>_@nativeinjection.QualifiedNativeMatch ))
+ )
+)
+(elem declare func $$getClassImpl__java_lang_Class@nativeinjection.QualifiedNativeMatch)
+
+;;; InnerClass InnerClass.$create()
+(func $$create__@nativeinjection.QualifiedNativeMatch.InnerClass
+ (result (ref null $nativeinjection.QualifiedNativeMatch.InnerClass))
+ (local $$instance (ref null $nativeinjection.QualifiedNativeMatch.InnerClass))
+ (block
+  (call $$clinit__void_<once>_@nativeinjection.QualifiedNativeMatch.InnerClass )
+  (local.set $$instance (struct.new_desc $nativeinjection.QualifiedNativeMatch.InnerClass (global.get $itable.empty) (i32.const 0) (global.get $nativeinjection.QualifiedNativeMatch.InnerClass.vtable)))
+  (call $$ctor__void_$p_nativeinjection_QualifiedNativeMatch_InnerClass@nativeinjection.QualifiedNativeMatch.InnerClass (ref.as_non_null (local.get $$instance)))
+  (return (local.get $$instance))
+ )
+)
+
+;;; void InnerClass.$ctor()
+(func $$ctor__void_$p_nativeinjection_QualifiedNativeMatch_InnerClass@nativeinjection.QualifiedNativeMatch.InnerClass
+ (param $this (ref null $nativeinjection.QualifiedNativeMatch.InnerClass))
+ (block
+  (call $$ctor__void_$p_java_lang_Object@java.lang.Object (ref.as_non_null (local.get $this)))
+ )
+)
+
+;;; void InnerClass.$clinit()
+(func $$clinit__void_<once>_@nativeinjection.QualifiedNativeMatch.InnerClass
+ (block
+  (if (global.get $$class-initialized@nativeinjection.QualifiedNativeMatch.InnerClass)
+   (then
+    (return )
+   )
+  )
+  (global.set $$class-initialized@nativeinjection.QualifiedNativeMatch.InnerClass (i32.const 1))
+  (call $$clinit__void_<once>_@java.lang.Object )
+ )
+)
+
+;;; Class<T> InnerClass.$getClassMetadata()
+(func $$getClassMetadata__java_lang_Class_<once>_@nativeinjection.QualifiedNativeMatch.InnerClass
+ (result (ref null $java.lang.Class))
+ (block
+  (if (i32.eqz (ref.is_null (global.get $$class@nativeinjection.QualifiedNativeMatch.InnerClass)))
+   (then
+    (return (global.get $$class@nativeinjection.QualifiedNativeMatch.InnerClass))
+   )
+  )
+  (global.set $$class@nativeinjection.QualifiedNativeMatch.InnerClass (call $m_createForClass__java_lang_String__java_lang_Class__java_lang_Class@java.lang.Class (call $$getString_|nativeinject...|__java_lang_String_<once>_@nativeinjection.QualifiedNativeMatch.InnerClass.$StringLiterals )(call $$getClassMetadata__java_lang_Class_<once>_@java.lang.Object )))
+  (return (global.get $$class@nativeinjection.QualifiedNativeMatch.InnerClass))
+ )
+)
+
+;;; Class<?> InnerClass.$getClassImpl()
+(func $$getClassImpl__java_lang_Class@nativeinjection.QualifiedNativeMatch.InnerClass
+ (type $function.$getClassImpl__java_lang_Class)
+ (param $this.untyped (ref $java.lang.Object))
+ (result (ref null $java.lang.Class))
+ (local $this (ref null $nativeinjection.QualifiedNativeMatch.InnerClass))
+ (local.set $this (ref.cast (ref $nativeinjection.QualifiedNativeMatch.InnerClass) (local.get $this.untyped)))
+ (block
+  (return (call $$getClassMetadata__java_lang_Class_<once>_@nativeinjection.QualifiedNativeMatch.InnerClass ))
+ )
+)
+(elem declare func $$getClassImpl__java_lang_Class@nativeinjection.QualifiedNativeMatch.InnerClass)
