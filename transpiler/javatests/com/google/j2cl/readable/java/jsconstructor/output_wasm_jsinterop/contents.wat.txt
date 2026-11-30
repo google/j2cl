@@ -1116,9 +1116,9 @@
  (param $this (ref null $jsconstructor.JsConstructorClass.Outer.I))
  (param $$outer_this (ref null $jsconstructor.JsConstructorClass.Outer))
  (block
+  (struct.set $jsconstructor.JsConstructorClass.Outer.I $$outer_this@jsconstructor.JsConstructorClass.Outer.I (local.get $this) (local.get $$outer_this))
   (call $$ctor__void_$p_jsconstructor_JsConstructorClass_G@jsconstructor.JsConstructorClass.G (ref.as_non_null (local.get $this)))
   (call $$init__void_$p_jsconstructor_JsConstructorClass_Outer_I@jsconstructor.JsConstructorClass.Outer.I (ref.as_non_null (local.get $this)))
-  (struct.set $jsconstructor.JsConstructorClass.Outer.I $$outer_this@jsconstructor.JsConstructorClass.Outer.I (local.get $this) (local.get $$outer_this))
  )
 )
 
@@ -1311,8 +1311,8 @@
  (param $$outer_this (ref null $jsconstructor.JsConstructorClass))
  (local $i i32)
  (block
-  (call $$ctor__jsconstructor_JsConstructorClass__int__void_$p_jsconstructor_JsConstructorClass_JsConstructorClassWithExplicitConstructor@jsconstructor.JsConstructorClass.JsConstructorClassWithExplicitConstructor (ref.as_non_null (local.get $this))(local.get $$outer_this)(i32.const 1))
   (struct.set $jsconstructor.JsConstructorClass.JsConstructorSubclass $$outer_this@jsconstructor.JsConstructorClass.JsConstructorSubclass (local.get $this) (local.get $$outer_this))
+  (call $$ctor__jsconstructor_JsConstructorClass__int__void_$p_jsconstructor_JsConstructorClass_JsConstructorClassWithExplicitConstructor@jsconstructor.JsConstructorClass.JsConstructorClassWithExplicitConstructor (ref.as_non_null (local.get $this))(local.get $$outer_this)(i32.const 1))
   (block $SWITCH.BREAK
    (block
     (block

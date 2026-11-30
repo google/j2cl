@@ -62,6 +62,8 @@ public class InnerClassCapture {
     }
 
     public class InnerExtendsJsConstructor extends BaseJsConstructor {
+      int capturedInFieldInit = i;
+
       @JsConstructor
       public InnerExtendsJsConstructor() {
         super();
@@ -98,16 +100,33 @@ public class InnerClassCapture {
     // J2CL cannot properly emulate the JVM semantics of ensuring the outer class binding is
     // resolved before calling the super constructor. This is due to a limitation of ES6 classes
     // where the instance cannot be referenced before the super ctor is called. The binding will be
-    // resolved just after the super constructor is called.
+    // resolved just after the super constructor is called, before instance initializers run.
     failedInCtor = false;
     Outer.InnerExtendsJsConstructor innerJsConstructor = outer.new InnerExtendsJsConstructor();
 
     if (!TestUtils.isJavaScript()) {
       assertFalse(failedInCtor);
       assertEquals(6, innerJsConstructor.getEnclosingValue());
+      assertEquals(6, innerJsConstructor.capturedInFieldInit);
     } else {
       assertTrue(failedInCtor);
       assertEquals(3, innerJsConstructor.getEnclosingValue());
+      assertEquals(3, innerJsConstructor.capturedInFieldInit);
     }
+
+    int capturedLocal = 10;
+    class LocalExtendsJsConstructor extends BaseJsConstructor {
+      int capturedInFieldInit = capturedLocal;
+
+      @JsConstructor
+      LocalExtendsJsConstructor() {
+        super();
+      }
+
+      @Override
+      public void callFromCtor() {}
+    }
+
+    assertEquals(10, new LocalExtendsJsConstructor().capturedInFieldInit);
   }
 }

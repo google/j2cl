@@ -18,6 +18,8 @@ package com.google.j2cl.transpiler.passes;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
+import static com.google.common.base.Predicates.not;
+import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.MoreCollectors.onlyElement;
 import static java.util.stream.Collectors.toList;
 
@@ -25,9 +27,11 @@ import com.google.common.collect.ImmutableList;
 import com.google.j2cl.common.SourcePosition;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.AstUtils;
+import com.google.j2cl.transpiler.ast.BinaryExpression;
 import com.google.j2cl.transpiler.ast.DeclaredTypeDescriptor;
 import com.google.j2cl.transpiler.ast.Expression;
 import com.google.j2cl.transpiler.ast.ExpressionStatement;
+import com.google.j2cl.transpiler.ast.FieldAccess;
 import com.google.j2cl.transpiler.ast.JsInfo;
 import com.google.j2cl.transpiler.ast.JsMemberType;
 import com.google.j2cl.transpiler.ast.Member;
@@ -262,7 +266,21 @@ public class NormalizeConstructors extends NormalizationPass {
       // Move any statements that occurred before the super() call into the synthesized constructor.
       // These are generally expressions that were originally in the super() call that may have been
       // lowered into preceding statements. This is generally allowable so long as they never
-      // reference the instance before the super() call occurs.
+      // reference the instance before the super() call occurs. The initialization of the captures
+      // needs the instance, so it stays in the $ctor method, where it runs before the instance
+      // initializers, e.g.
+      //
+      //   JsConstructor(args) {         constructor(args) {
+      //     this.$capture = $capture;     <pre super statements>
+      //     <pre super statements>  =>    super(superArgs);
+      //     super(superArgs);             <field declarations>
+      //     this.$init();                 this.$ctor(args);
+      //     <rest>                      }
+      //   }                             $ctor(args) {
+      //                                   this.$capture = $capture;
+      //                                   this.$init();
+      //                                   <rest>
+      //                                 }
       int superConstructorStatementIndex =
           jsConstructor
               .getBody()
@@ -270,11 +288,17 @@ public class NormalizeConstructors extends NormalizationPass {
               .indexOf(AstUtils.getConstructorInvocationStatement(jsConstructor));
       var preSuperCallStatements =
           jsConstructor.getBody().getStatements().subList(0, superConstructorStatementIndex);
+      var nonCaptureStatements =
+          preSuperCallStatements.stream()
+              .filter(not(NormalizeConstructors::isCaptureFieldAssignment))
+              .collect(toImmutableList());
+      // Move the statements other than the capture assignments before the es6 super() call and
+      // remove them from the $ctor method, which keeps only the capture assignments.
       body.addAll(
           0,
           AstUtils.replaceDeclarations(
-              jsConstructor.getParameters(), jsConstructorParameters, preSuperCallStatements));
-      preSuperCallStatements.clear();
+              jsConstructor.getParameters(), jsConstructorParameters, nonCaptureStatements));
+      preSuperCallStatements.removeIf(not(NormalizeConstructors::isCaptureFieldAssignment));
     }
 
     if (type.getTypeDescriptor().isAssignableTo(TypeDescriptors.get().javaLangThrowable)) {
@@ -293,6 +317,14 @@ public class NormalizeConstructors extends NormalizationPass {
             getConstructorRelatedJsDocDescription("JsConstructor", jsConstructor, type))
         .setSourcePosition(jsConstructorSourcePosition)
         .build();
+  }
+
+  private static boolean isCaptureFieldAssignment(Statement statement) {
+    return statement instanceof ExpressionStatement expressionStatement
+        && expressionStatement.getExpression() instanceof BinaryExpression binaryExpression
+        && binaryExpression.isSimpleAssignment()
+        && binaryExpression.getLeftOperand() instanceof FieldAccess fieldAccess
+        && fieldAccess.getTarget().isCapture();
   }
 
   private static Method synthesizePrivateConstructor(Type type) {
