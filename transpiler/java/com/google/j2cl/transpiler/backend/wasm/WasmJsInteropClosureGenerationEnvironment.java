@@ -89,11 +89,11 @@ class WasmJsInteropClosureGenerationEnvironment extends ClosureGenerationEnviron
     if (typeDeclaration.isExtern()) {
       return typeDeclaration.getQualifiedJsName();
     }
-    return computeJsAlias(typeDeclaration.getQualifiedJsName());
+    return computeJsAlias(typeDeclaration.getModuleName());
   }
 
-  public static String computeJsAlias(String qualifiedName) {
-    return qualifiedName.replace('.', '_');
+  public static String computeJsAlias(String moduleName) {
+    return moduleName.replace('.', '_');
   }
 
   /**
@@ -116,6 +116,6 @@ class WasmJsInteropClosureGenerationEnvironment extends ClosureGenerationEnviron
         .getEnclosingTypeDescriptor()
         .getTypeDeclaration()
         .getEnclosingModule()
-        .getQualifiedJsName();
+        .getModuleName();
   }
 }

@@ -18,7 +18,6 @@ package com.google.j2cl.transpiler.backend.wasm;
 import static com.google.common.base.Predicates.not;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.j2cl.transpiler.ast.AstUtils.isWasmJsExportedType;
-import static java.util.stream.Collectors.joining;
 
 import com.google.j2cl.common.OutputUtils.Output;
 import com.google.j2cl.common.SourcePosition;
@@ -65,8 +64,7 @@ final class JsExternsGenerator {
               // goog.require'd by the sources of the library, record them so that they can be
               // goog.requireType'd from the externs wiring. Otherwise the pruning in the
               // library level type checking might drop them and the types would be unknown.
-              referencedNativeModules.add(
-                  typeDeclaration.getEnclosingModule().getQualifiedJsName());
+              referencedNativeModules.add(typeDeclaration.getEnclosingModule().getModuleName());
             }
             return typeDeclaration.getQualifiedJsName();
           }
@@ -344,68 +342,61 @@ final class JsExternsGenerator {
 
   private String getExternsWiringContent() {
     TypeDeclaration typeDeclaration = type.getDeclaration();
+    SourceBuilder sb = new SourceBuilder();
 
+    appendModulePrologue(sb, typeDeclaration);
+
+    // Unique name for the type, used for the local, e.g., 'my_package_MyClass'.
+    String localAlias = closureEnvironment.longAliasForType(typeDeclaration);
+
+    if (type.getMembers().stream().anyMatch(AstUtils::isExposedToJsViaConstructor)) {
+      appendConstructorProxy(sb, typeDeclaration, localAlias);
+    } else {
+      appendTypeAlias(sb, typeDeclaration, localAlias);
+    }
+
+    appendExports(sb, localAlias);
+    return sb.build();
+  }
+
+  /** Appends the goog.module declaration of the externs wiring and its imports. */
+  private void appendModulePrologue(SourceBuilder sb, TypeDeclaration typeDeclaration) {
+    String moduleName = typeDeclaration.getModuleName();
+
+    sb.appendln("goog.module('%s');".formatted(moduleName));
+    sb.newLine();
+    sb.appendln("const $j2wasm$JsInteropRuntime = goog.require('j2wasm.JsInteropRuntime');");
+    referencedNativeModules.stream()
+        .filter(not(moduleName::equals))
+        .forEach(module -> sb.appendln("goog.requireType('%s');".formatted(module)));
+    sb.newLine();
+  }
+
+  private void appendConstructorProxy(
+      SourceBuilder sb, TypeDeclaration typeDeclaration, String localAlias) {
     // Name of the extern, e.g., '$j2wasm$externs.my_package_MyClass'.
     String externName = closureEnvironment.aliasForType(typeDeclaration);
-
-    // Unique name for the declaration, used for the local, e.g., 'my_package_MyClass'.
-    String longAliasName = closureEnvironment.longAliasForType(typeDeclaration);
-
-    String qualifiedJsName = typeDeclaration.getQualifiedJsName();
-    String moduleName = typeDeclaration.getModuleName();
-    String requireTypes = getRequireTypes(moduleName);
-    if (type.getMembers().stream().anyMatch(AstUtils::isExposedToJsViaConstructor)) {
-      return generateConstructorProxy(
-          moduleName, requireTypes, externName, longAliasName, qualifiedJsName);
-    } else {
-      return generateTypeAlias(moduleName, requireTypes, externName, longAliasName);
-    }
+    sb.appendln("/** @const {typeof %s} */".formatted(externName));
+    sb.appendln(
+        "const %s = $j2wasm$JsInteropRuntime.constructorProxy('%s');"
+            .formatted(
+                localAlias,
+                // The constructor key to get the proxy is the qualified JS name of the type, e.g.,
+                // 'my.package.MyClass'
+                typeDeclaration.getQualifiedJsName()));
+    sb.newLine();
   }
 
-  /**
-   * Returns the goog.requireType statements for the modules that define the native types referenced
-   * from the externs.
-   */
-  private String getRequireTypes(String moduleName) {
-    var requires =
-        referencedNativeModules.stream()
-            .filter(not(moduleName::equals))
-            .map("goog.requireType('%s');"::formatted)
-            .collect(joining("\n"));
-    return requires.isEmpty() ? "" : requires + "\n";
+  private void appendTypeAlias(
+      SourceBuilder sb, TypeDeclaration typeDeclaration, String localAlias) {
+    // Name of the extern, e.g., '$j2wasm$externs.my_package_MyClass'.
+    String externName = closureEnvironment.aliasForType(typeDeclaration);
+    sb.appendln("/** @typedef {%s} */".formatted(externName));
+    sb.appendln("let %s;".formatted(localAlias));
+    sb.newLine();
   }
 
-  private static String generateConstructorProxy(
-      String moduleName,
-      String requireTypes,
-      String externName,
-      String localName,
-      String qualifiedJsName) {
-    return """
-    goog.module('%1$s');
-
-    const $j2wasm$JsInteropRuntime = goog.require('j2wasm.JsInteropRuntime');
-    %2$s
-    /** @const {typeof %3$s} */
-    const %4$s = $j2wasm$JsInteropRuntime.constructorProxy('%5$s');
-
-    exports = %4$s;
-    """
-        .formatted(moduleName, requireTypes, externName, localName, qualifiedJsName);
-  }
-
-  private static String generateTypeAlias(
-      String moduleName, String requireTypes, String externName, String localName) {
-    return """
-    goog.module('%1$s');
-
-    const $j2wasm$JsInteropRuntime = goog.require('j2wasm.JsInteropRuntime');
-    %2$s
-    /** @typedef {%3$s} */
-    let %4$s;
-
-    exports = %4$s;
-    """
-        .formatted(moduleName, requireTypes, externName, localName);
+  private static void appendExports(SourceBuilder sb, String localAlias) {
+    sb.appendln("exports = %s;".formatted(localAlias));
   }
 }
