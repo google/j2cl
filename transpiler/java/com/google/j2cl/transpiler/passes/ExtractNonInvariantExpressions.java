@@ -41,25 +41,17 @@ public class ExtractNonInvariantExpressions extends NormalizationPass {
         new AbstractRewriter() {
           @Override
           public Expression rewriteInstanceOfExpression(InstanceOfExpression instanceOfExpression) {
-            Expression expression = instanceOfExpression.getExpression();
+            var expression = instanceOfExpression.getExpression();
 
             // instanceof Interface evaluates the expression twice.
-            if (!expression.isEffectivelyInvariant()
-                && instanceOfExpression.getTestTypeDescriptor().isInterface()) {
-              Variable qualifierVariable =
-                  Variable.builder()
-                      .setName("$expression")
-                      .setFinal(true)
-                      .setTypeDescriptor(expression.getTypeDescriptor())
-                      .build();
-              return MultiExpression.builder()
-                  .setExpressions(
-                      VariableDeclarationExpression.builder()
-                          .setVariable(qualifierVariable)
-                          .setInitializer(expression)
-                          .build(),
+            if (instanceOfExpression.getTestTypeDescriptor().isInterface()
+                && !expression.isEffectivelyInvariant()) {
+              var result = MultiExpression.builder();
+              var expressionVariable = result.addTemporaryVariable("$expression", expression);
+              return result
+                  .addExpressions(
                       instanceOfExpression.toBuilder()
-                          .setExpression(qualifierVariable.createReference())
+                          .setExpression(expressionVariable.createReference())
                           .build())
                   .build();
             }
@@ -68,34 +60,28 @@ public class ExtractNonInvariantExpressions extends NormalizationPass {
 
           @Override
           public Expression rewriteMethodCall(MethodCall methodCall) {
-            Expression qualifier = methodCall.getQualifier();
-
-            if (methodCall.isPolymorphic() && !qualifier.isEffectivelyInvariant()) {
-              Variable qualifierVariable =
-                  Variable.builder()
-                      .setName("$qualifier")
-                      .setFinal(true)
-                      .setTypeDescriptor(qualifier.getTypeDescriptor())
-                      .build();
-              return MultiExpression.builder()
-                  .setExpressions(
-                      VariableDeclarationExpression.builder()
-                          .setVariable(qualifierVariable)
-                          .setInitializer(qualifier)
-                          .build(),
-                      methodCall.toBuilder()
-                          .setQualifier(qualifierVariable.createReference())
-                          .build())
-                  .build();
+            if (!methodCall.isPolymorphic() || methodCall.getQualifier().isEffectivelyInvariant()) {
+              return methodCall;
             }
-            return methodCall;
+
+            // The qualifier is evaluated again after the arguments to retrieve the method to
+            // dispatch to, so it needs to be invariant to the side effects of the arguments.
+            var result = MultiExpression.builder();
+            var qualifierVariable =
+                result.addTemporaryVariable("$qualifier", methodCall.getQualifier());
+            return result
+                .addExpressions(
+                    methodCall.toBuilder()
+                        .setQualifier(qualifierVariable.createReference())
+                        .build())
+                .build();
           }
 
           @Override
           public Statement rewriteSwitchStatement(SwitchStatement switchStatement) {
-            Expression expression = switchStatement.getExpression();
+            var expression = switchStatement.getExpression();
             if (!expression.isEffectivelyInvariant()) {
-              Variable switchVariable =
+              var switchVariable =
                   Variable.builder()
                       .setName("$expression")
                       .setFinal(true)

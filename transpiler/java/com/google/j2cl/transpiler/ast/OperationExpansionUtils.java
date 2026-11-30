@@ -18,9 +18,6 @@ package com.google.j2cl.transpiler.ast;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * Utility functions for expanding assignment, increment and decrement expressions.
  *
@@ -40,24 +37,24 @@ public class OperationExpansionUtils {
   public static Expression expandCompoundExpression(BinaryExpression binaryExpression) {
     checkArgument(binaryExpression.getOperator().isCompoundAssignment());
 
-    BinaryOperator operator = binaryExpression.getOperator();
-    Expression leftOperand = binaryExpression.getLeftOperand();
-    Expression rightOperand = binaryExpression.getRightOperand();
+    var operator = binaryExpression.getOperator();
+    var leftOperand = binaryExpression.getLeftOperand();
+    var rightOperand = binaryExpression.getRightOperand();
 
-    List<VariableDeclarationExpression> temporaryVariableDeclarations = new ArrayList<>();
-    Expression lhs = decomposeLhs(leftOperand, temporaryVariableDeclarations);
+    var result = MultiExpression.builder();
+    var lhs = decomposeLhs(leftOperand, result);
 
-    return constructReturnedExpression(
-        temporaryVariableDeclarations,
-        assignToLeftOperand(lhs, operator.getUnderlyingBinaryOperator(), rightOperand));
+    return result
+        .addExpressions(
+            assignToLeftOperand(lhs, operator.getUnderlyingBinaryOperator(), rightOperand))
+        .build();
   }
 
   /**
    * Decomposes the lhs of a compound assignment (or the operand of a prefix/postfix expressions
    * introducing temporary variables if necessary.
    */
-  private static Expression decomposeLhs(
-      Expression lhs, List<VariableDeclarationExpression> temporaryVariableDeclarations) {
+  private static Expression decomposeLhs(Expression lhs, MultiExpression.Builder result) {
     if (lhs instanceof VariableReference) {
       // The lhs will be modified but it can be safely evaluated twice in a row without caring to
       // avoid double side-effects if expanded. See the counter example showing an incorrect
@@ -67,14 +64,13 @@ public class OperationExpansionUtils {
     }
 
     if (lhs instanceof ArrayAccess arrayAccess) {
-      return decomposeArrayAccess(arrayAccess, temporaryVariableDeclarations);
+      return decomposeArrayAccess(arrayAccess, result);
     }
     checkState(lhs instanceof FieldAccess);
-    return decomposeFieldAccess((FieldAccess) lhs, temporaryVariableDeclarations);
+    return decomposeFieldAccess((FieldAccess) lhs, result);
   }
 
-  private static FieldAccess decomposeFieldAccess(
-      FieldAccess lhs, List<VariableDeclarationExpression> temporaryVariableDeclarations) {
+  private static FieldAccess decomposeFieldAccess(FieldAccess lhs, MultiExpression.Builder result) {
 
     if (lhs.getTarget().isStatic()
         || lhs.getQualifier() == null
@@ -84,54 +80,23 @@ public class OperationExpansionUtils {
 
     // The qualifier is not guaranteed to be invariant, so evaluate it first and assign to a
     // temporary variable.
-    Expression qualifier = lhs.getQualifier();
-    Variable qualifierVariable =
-        createTemporaryVariableDeclaration(
-            qualifier.getTypeDescriptor(), "$qualifier", qualifier, temporaryVariableDeclarations);
+    var qualifierVariable = result.addTemporaryVariable("$qualifier", lhs.getQualifier());
     return lhs.toBuilder().setQualifier(qualifierVariable.createReference()).build();
   }
 
-  /** Creates a variable that holds the value of {@code expression} to avoid evaluating it twice. */
-  private static Variable createTemporaryVariableDeclaration(
-      TypeDescriptor variableType,
-      String variableName,
-      Expression expression,
-      List<VariableDeclarationExpression> temporaryVariableDeclarations) {
-
-    Variable qualifierVariable =
-        Variable.builder()
-            .setFinal(true)
-            .setName(variableName)
-            .setTypeDescriptor(variableType)
-            .build();
-    temporaryVariableDeclarations.add(
-        VariableDeclarationExpression.builder()
-            .setVariable(qualifierVariable)
-            .setInitializer(expression)
-            .build());
-    return qualifierVariable;
-  }
-
-  private static ArrayAccess decomposeArrayAccess(
-      ArrayAccess lhs, List<VariableDeclarationExpression> temporaryVariableDeclarations) {
-    Expression arrayExpression = lhs.getArrayExpression();
-    Expression indexExpression = lhs.getIndexExpression();
+  private static ArrayAccess decomposeArrayAccess(ArrayAccess lhs, MultiExpression.Builder result) {
+    var arrayExpression = lhs.getArrayExpression();
+    var indexExpression = lhs.getIndexExpression();
     if (arrayExpression.isEffectivelyInvariant() && indexExpression.isEffectivelyInvariant()) {
       return lhs;
     }
     if (!arrayExpression.isEffectivelyInvariant()) {
-      arrayExpression =
-          createTemporaryVariableDeclaration(
-                  arrayExpression.getTypeDescriptor(),
-                  "$array",
-                  arrayExpression,
-                  temporaryVariableDeclarations)
-              .createReference();
+      arrayExpression = result.addTemporaryVariable("$array", arrayExpression).createReference();
     }
     if (!indexExpression.isEffectivelyInvariant()) {
       indexExpression =
-          createTemporaryVariableDeclaration(
-                  PrimitiveTypes.INT, "$index", indexExpression, temporaryVariableDeclarations)
+          result
+              .addTemporaryVariable("$index", PrimitiveTypes.INT, indexExpression)
               .createReference();
     }
     return ArrayAccess.builder()
@@ -140,80 +105,64 @@ public class OperationExpansionUtils {
         .build();
   }
 
-  /**
-   * Returns a multiexpression that declares {@code temporaryVariableDeclarations} and executes
-   * {@code expressions}.
-   */
-  private static Expression constructReturnedExpression(
-      List<VariableDeclarationExpression> temporaryVariableDeclarations,
-      Expression... expressions) {
-
-    return MultiExpression.builder()
-        .addExpressions(temporaryVariableDeclarations)
-        .addExpressions(expressions)
-        .build();
-  }
-
   public static Expression expandExpression(PostfixExpression postfixExpression) {
-    Expression operand = postfixExpression.getOperand();
-    PostfixOperator operator = postfixExpression.getOperator();
+    var operand = postfixExpression.getOperand();
+    var operator = postfixExpression.getOperator();
 
-    List<VariableDeclarationExpression> temporaryVariableDeclarations = new ArrayList<>();
-    Expression lhs = decomposeLhs(operand, temporaryVariableDeclarations);
+    var result = MultiExpression.builder();
+    var lhs = decomposeLhs(operand, result);
 
-    Variable valueVariable =
-        createTemporaryVariableDeclaration(
-            operand.getTypeDescriptor(), "$value", lhs, temporaryVariableDeclarations);
+    var valueVariable = result.addTemporaryVariable("$value", operand.getTypeDescriptor(), lhs);
 
-    return constructReturnedExpression(
-        temporaryVariableDeclarations,
-        // a++; => (let $value = a, a = a + 1, $value)
-        assignToLeftOperand(
-            lhs.clone(),
-            operator.getUnderlyingBinaryOperator(),
-            createLiteralOne(operand.getTypeDescriptor())),
-        valueVariable.createReference());
+    return result
+        .addExpressions(
+            // a++; => (let $value = a, a = a + 1, $value)
+            assignToLeftOperand(
+                lhs.clone(),
+                operator.getUnderlyingBinaryOperator(),
+                createLiteralOne(operand.getTypeDescriptor())),
+            valueVariable.createReference())
+        .build();
   }
 
   public static Expression expandExpression(PrefixExpression prefixExpression) {
     checkArgument(prefixExpression.getOperator().hasSideEffect());
 
-    Expression operand = prefixExpression.getOperand();
-    PrefixOperator operator = prefixExpression.getOperator();
+    var operand = prefixExpression.getOperand();
+    var operator = prefixExpression.getOperator();
 
-    List<VariableDeclarationExpression> temporaryVariables = new ArrayList<>();
-    Expression lhs = decomposeLhs(operand, temporaryVariables);
-    return constructReturnedExpression(
-        temporaryVariables,
-        assignToLeftOperand(
-            lhs,
-            operator.getUnderlyingBinaryOperator(),
-            createLiteralOne(operand.getTypeDescriptor())));
+    var result = MultiExpression.builder();
+    var lhs = decomposeLhs(operand, result);
+    return result
+        .addExpressions(
+            assignToLeftOperand(
+                lhs,
+                operator.getUnderlyingBinaryOperator(),
+                createLiteralOne(operand.getTypeDescriptor())))
+        .build();
   }
 
   public static Expression expandAssignmentExpression(BinaryExpression binaryExpression) {
     checkArgument(binaryExpression.isSimpleAssignment());
 
-    List<VariableDeclarationExpression> temporaryVariables = new ArrayList<>();
-    Expression newLhs = decomposeLhs(binaryExpression.getLeftOperand(), temporaryVariables);
+    var result = MultiExpression.builder();
+    var newLhs = decomposeLhs(binaryExpression.getLeftOperand(), result);
 
     Variable returnedVariable;
-    Expression newRhs = binaryExpression.getRightOperand();
+    var newRhs = binaryExpression.getRightOperand();
     if (newLhs instanceof VariableReference variableReference) {
       // No need to introduce a temporary variable for the result since even if the rhs modifies it,
       // it will be overwritten by the assignment operation itself.
       returnedVariable = variableReference.getTarget();
     } else {
       returnedVariable =
-          createTemporaryVariableDeclaration(
-              newLhs.getTypeDescriptor(),
-              "$value",
-              binaryExpression.getRightOperand(),
-              temporaryVariables);
+          result.addTemporaryVariable(
+              "$value", newLhs.getTypeDescriptor(), binaryExpression.getRightOperand());
       newRhs = returnedVariable.createReference();
     }
-    return constructReturnedExpression(
-        temporaryVariables, newLhs.infixAssign(newRhs), returnedVariable.createReference());
+    return result
+        .addExpressions(newLhs.infixAssign(newRhs), returnedVariable.createReference())
+        .build();
   }
 
   /** Returns number literal with value 1. */

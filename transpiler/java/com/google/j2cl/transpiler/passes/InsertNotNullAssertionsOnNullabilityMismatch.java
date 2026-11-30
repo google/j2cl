@@ -34,8 +34,6 @@ import com.google.j2cl.transpiler.ast.StringLiteral;
 import com.google.j2cl.transpiler.ast.TypeDescriptor;
 import com.google.j2cl.transpiler.ast.TypeDescriptors;
 import com.google.j2cl.transpiler.ast.TypeVariable;
-import com.google.j2cl.transpiler.ast.Variable;
-import com.google.j2cl.transpiler.ast.VariableDeclarationExpression;
 import com.google.j2cl.transpiler.passes.ConversionContextVisitor.ContextRewriter;
 
 /**
@@ -170,20 +168,7 @@ public final class InsertNotNullAssertionsOnNullabilityMismatch extends Normaliz
     }
 
     MultiExpression.Builder elvisExpressionBuilder = MultiExpression.builder();
-    if (!expression.isEffectivelyInvariant()) {
-      Variable elvisVariable =
-          Variable.builder()
-              .setName("tmp")
-              .setFinal(true)
-              .setTypeDescriptor(expression.getTypeDescriptor())
-              .build();
-      elvisExpressionBuilder.addExpressions(
-          VariableDeclarationExpression.builder()
-              .setVariable(elvisVariable)
-              .setInitializer(expression)
-              .build());
-      expression = elvisVariable.createReference();
-    }
+    expression = elvisExpressionBuilder.addTemporaryVariableIfNotInvariant("tmp", expression);
 
     return elvisExpressionBuilder
         .addExpressions(

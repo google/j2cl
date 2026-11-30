@@ -141,6 +141,45 @@ public class MultiExpression extends Expression {
       return this;
     }
 
+    /**
+     * Adds the declaration of a final temporary variable initialized to {@code initializer} and
+     * returns the variable.
+     *
+     * <p>This is the preferred way to introduce temporary variables, e.g. to avoid evaluating an
+     * expression more than once. Backends that do not support declarations in expressions move the
+     * declaration to an enclosing block (see {@code VariableDeclarationHoister}).
+     */
+    public Variable addTemporaryVariable(String name, Expression initializer) {
+      return addTemporaryVariable(name, initializer.getTypeDescriptor(), initializer);
+    }
+
+    /**
+     * Adds the declaration of a final temporary variable of type {@code typeDescriptor} initialized
+     * to {@code initializer} and returns the variable.
+     */
+    public Variable addTemporaryVariable(
+        String name, TypeDescriptor typeDescriptor, Expression initializer) {
+      Variable variable =
+          Variable.builder().setName(name).setTypeDescriptor(typeDescriptor).setFinal(true).build();
+      expressions.add(
+          VariableDeclarationExpression.builder()
+              .setVariable(variable)
+              .setInitializer(initializer)
+              .build());
+      return variable;
+    }
+
+    /**
+     * Returns an expression with the value of {@code expression} that can be evaluated again at any
+     * later point, i.e. {@code expression} itself if it is effectively invariant or a reference to
+     * a temporary variable initialized to it otherwise.
+     */
+    public Expression addTemporaryVariableIfNotInvariant(String name, Expression expression) {
+      return expression.isEffectivelyInvariant()
+          ? expression
+          : addTemporaryVariable(name, expression).createReference();
+    }
+
     public Expression build() {
       checkState(!expressions.isEmpty());
       if (expressions.size() == 1) {

@@ -25,7 +25,6 @@ import com.google.j2cl.transpiler.ast.MethodDescriptor;
 import com.google.j2cl.transpiler.ast.MultiExpression;
 import com.google.j2cl.transpiler.ast.Node;
 import com.google.j2cl.transpiler.ast.Variable;
-import com.google.j2cl.transpiler.ast.VariableDeclarationExpression;
 import com.google.j2cl.transpiler.ast.VariableReference;
 
 /**
@@ -76,19 +75,11 @@ public class NormalizeJsFunctionPropertyInvocations extends NormalizationPass {
               return methodCall;
             }
 
-            Variable qualifierVariable =
-                Variable.builder()
-                    .setFinal(true)
-                    .setName("$function")
-                    .setTypeDescriptor(qualifier.getTypeDescriptor())
-                    .build();
-            return MultiExpression.builder()
-                .setExpressions(
-                    // Declare the temporary variable and initialize to the evaluated qualifier.
-                    VariableDeclarationExpression.builder()
-                        .setVariable(qualifierVariable)
-                        .setInitializer(qualifier)
-                        .build(),
+            MultiExpression.Builder result = MultiExpression.builder();
+            // Declare the temporary variable and initialize to the evaluated qualifier.
+            Variable qualifierVariable = result.addTemporaryVariable("$function", qualifier);
+            return result
+                .addExpressions(
                     methodCall.toBuilder()
                         .setQualifier(qualifierVariable.createReference())
                         .build())

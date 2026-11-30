@@ -125,17 +125,7 @@ public class DesugarInstanceOfPatterns extends NormalizationPass {
       expressionVariable = variableReference.getTarget();
     } else {
       // Create a new variable to avoid evaluating expression twice.
-      expressionVariable =
-          Variable.builder()
-              .setName("exp")
-              .setFinal(true)
-              .setTypeDescriptor(expression.getTypeDescriptor())
-              .build();
-      resultBuilder.addExpressions(
-          VariableDeclarationExpression.builder()
-              .setVariable(expressionVariable)
-              .setInitializer(expression)
-              .build());
+      expressionVariable = resultBuilder.addTemporaryVariable("exp", expression);
     }
 
     //  exp instanceof T && (T patternVariable = (T) exp, nextTerm)

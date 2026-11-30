@@ -407,22 +407,12 @@ public class NormalizeSwitchConstructs extends NormalizationPass {
     var switchExpression = MultiExpression.builder();
 
     Expression expression = switchStatement.getExpression();
-    if (hasCaseNull && !expression.isEffectivelyInvariant()) {
+    if (hasCaseNull) {
       // Avoid evaluating the switch expression twice.
       //
       // ($switchExpr = expression, ...)
-      Variable tempVariable =
-          Variable.builder()
-              .setTypeDescriptor(expression.getTypeDescriptor())
-              .setFinal(true)
-              .setName("$switchExpression")
-              .build();
-      switchExpression.addExpressions(
-          VariableDeclarationExpression.builder()
-              .setVariable(tempVariable)
-              .setInitializer(expression)
-              .build());
-      expression = tempVariable.createReference();
+      expression =
+          switchExpression.addTemporaryVariableIfNotInvariant("$switchExpression", expression);
     }
 
     switchExpression.addExpressions(

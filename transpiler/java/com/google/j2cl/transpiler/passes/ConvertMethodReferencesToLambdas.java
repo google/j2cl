@@ -39,8 +39,6 @@ import com.google.j2cl.transpiler.ast.Statement;
 import com.google.j2cl.transpiler.ast.SuperReference;
 import com.google.j2cl.transpiler.ast.TypeDescriptor;
 import com.google.j2cl.transpiler.ast.Variable;
-import com.google.j2cl.transpiler.ast.VariableDeclarationExpression;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -119,39 +117,26 @@ public class ConvertMethodReferencesToLambdas extends NormalizationPass {
       MethodDescriptor referencedMethodDescriptor,
       TypeDescriptor expressionTypeDescriptor,
       MethodDescriptor functionalMethodDescriptor) {
-    List<Expression> result = new ArrayList<>();
+    MultiExpression.Builder result = MultiExpression.builder();
 
-    if (qualifier != null && !qualifier.isEffectivelyInvariant()) {
+    if (qualifier != null) {
       // The semantics require that the qualifier be evaluated in the context where the method
       // reference appears, so here we introduce a temporary variable to store the evaluated
-      // qualifier.
-      Variable variable =
-          Variable.builder()
-              .setFinal(true)
-              .setName("$$q")
-              .setTypeDescriptor(qualifier.getTypeDescriptor())
-              .build();
-      // Declare the temporary variable and initialize to the evaluated qualifier.
-      result.add(
-          VariableDeclarationExpression.builder()
-              .setVariable(variable)
-              .setInitializer(qualifier)
-              .build());
-      // Use the newly introduced variable as a qualifier when forwarding the call within the
-      // lambda expression.
-      qualifier = variable.createReference();
+      // qualifier, and use it as a qualifier when forwarding the call within the lambda
+      // expression.
+      qualifier = result.addTemporaryVariableIfNotInvariant("$$q", qualifier);
     }
 
-    result.add(
-        createForwardingFunctionExpression(
-            sourcePosition,
-            expressionTypeDescriptor,
-            functionalMethodDescriptor,
-            qualifier,
-            referencedMethodDescriptor,
-            false));
-
-    return MultiExpression.builder().setExpressions(result).build();
+    return result
+        .addExpressions(
+            createForwardingFunctionExpression(
+                sourcePosition,
+                expressionTypeDescriptor,
+                functionalMethodDescriptor,
+                qualifier,
+                referencedMethodDescriptor,
+                false))
+        .build();
   }
 
   /**

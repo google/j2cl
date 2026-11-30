@@ -35,9 +35,6 @@ import com.google.j2cl.transpiler.ast.RuntimeMethods;
 import com.google.j2cl.transpiler.ast.TypeDescriptor;
 import com.google.j2cl.transpiler.ast.TypeDescriptors;
 import com.google.j2cl.transpiler.ast.Variable;
-import com.google.j2cl.transpiler.ast.VariableDeclarationExpression;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Normalizes array creations for wasm.
@@ -172,26 +169,17 @@ public class NormalizeArrayCreationsWasm extends NormalizationPass {
 
     // Wasm lacks a literal initialization construct for external JS objects.
     // We simulate array literals by sequentially setting its elements.
-    List<Expression> expressions = new ArrayList<>();
+    MultiExpression.Builder result = MultiExpression.builder();
 
     // var nativeArray = new Array(size)
     Variable variable =
-        Variable.builder()
-            .setName("nativeArray")
-            .setTypeDescriptor(getWasmExernArrayType())
-            .setFinal(true)
-            .build();
-    expressions.add(
-        VariableDeclarationExpression.builder()
-            .setVariable(variable)
-            .setInitializer(newArray)
-            .build());
+        result.addTemporaryVariable("nativeArray", getWasmExernArrayType(), newArray);
 
     // tmp[0] = literal_0
     // tmp[1] = literal_1
     // ...
     for (int i = 0; i < size; i++) {
-      expressions.add(
+      result.addExpressions(
           ArrayAccess.builder()
               .setArrayExpression(variable.createReference())
               .setIndexExpression(NumberLiteral.fromInt(i))
@@ -200,8 +188,7 @@ public class NormalizeArrayCreationsWasm extends NormalizationPass {
     }
 
     // return tmp
-    expressions.add(variable.createReference());
-    return MultiExpression.builder().setExpressions(expressions).build();
+    return result.addExpressions(variable.createReference()).build();
   }
 
   private static NewArray newNativeJsTypeArrayCall(int size) {

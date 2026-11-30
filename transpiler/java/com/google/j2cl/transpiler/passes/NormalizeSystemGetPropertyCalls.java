@@ -28,7 +28,6 @@ import com.google.j2cl.transpiler.ast.Node;
 import com.google.j2cl.transpiler.ast.StringLiteral;
 import com.google.j2cl.transpiler.ast.TypeDescriptors;
 import com.google.j2cl.transpiler.ast.Variable;
-import com.google.j2cl.transpiler.ast.VariableDeclarationExpression;
 import java.util.List;
 
 /** Rewrite System.getProperty() calls based on values passed to the transpiler */
@@ -60,28 +59,15 @@ public class NormalizeSystemGetPropertyCalls extends NormalizationPass {
             }
 
             Expression defaultValue = arguments.get(1);
+            MultiExpression.Builder result = MultiExpression.builder();
             Variable propertyValueVariable =
-                Variable.builder()
-                    .setName("$propertyValue")
-                    .setFinal(true)
-                    .setTypeDescriptor(TypeDescriptors.get().javaLangString)
-                    .build();
+                result.addTemporaryVariable(
+                    "$propertyValue", TypeDescriptors.get().javaLangString, propertyGetterCall);
             Variable defaultValueVariable =
-                Variable.builder()
-                    .setName("$defaultValue")
-                    .setFinal(true)
-                    .setTypeDescriptor(TypeDescriptors.get().javaLangString)
-                    .build();
-            return MultiExpression.builder()
+                result.addTemporaryVariable(
+                    "$defaultValue", TypeDescriptors.get().javaLangString, defaultValue);
+            return result
                 .addExpressions(
-                    VariableDeclarationExpression.builder()
-                        .setVariable(propertyValueVariable)
-                        .setInitializer(propertyGetterCall)
-                        .build(),
-                    VariableDeclarationExpression.builder()
-                        .setVariable(defaultValueVariable)
-                        .setInitializer(defaultValue)
-                        .build(),
                     ConditionalExpression.builder()
                         .setTypeDescriptor(TypeDescriptors.get().javaLangString)
                         .setConditionExpression(

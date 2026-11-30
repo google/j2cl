@@ -33,7 +33,6 @@ import com.google.j2cl.transpiler.ast.SwitchExpression;
 import com.google.j2cl.transpiler.ast.SwitchStatement;
 import com.google.j2cl.transpiler.ast.TypeDescriptor;
 import com.google.j2cl.transpiler.ast.Variable;
-import com.google.j2cl.transpiler.ast.VariableDeclarationExpression;
 import com.google.j2cl.transpiler.ast.VariableReference;
 
 /**
@@ -102,18 +101,8 @@ public class NormalizeSwitchPatternsJ2kt extends NormalizationPass {
     var rewrittenSelector = MultiExpression.builder();
     var selectorExpression = switchConstruct.getExpression();
     if (!(selectorExpression instanceof VariableReference)) {
-      var selectorVariable =
-          Variable.builder()
-              .setName("$selector")
-              .setTypeDescriptor(selectorExpression.getTypeDescriptor())
-              .setFinal(true)
-              .build();
-      rewrittenSelector.addExpressions(
-          VariableDeclarationExpression.builder()
-              .setVariable(selectorVariable)
-              .setInitializer(selectorExpression)
-              .build());
-      selectorExpression = selectorVariable.createReference();
+      selectorExpression =
+          rewrittenSelector.addTemporaryVariable("$selector", selectorExpression).createReference();
     }
     rewrittenSelector.addExpressions(selectorExpression);
 
