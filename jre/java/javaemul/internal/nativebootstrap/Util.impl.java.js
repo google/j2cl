@@ -169,7 +169,7 @@ class Util {
     // name JSCompiler assigned the class/function to. This allows for manual
     // deobfuscation of the class name.
     const constructorName = ctor.name;
-    const nextUniqId = Util.$nextUniqIdByName_.get(constructorName) ?? 0;
+    const nextUniqId = Util.$nextUniqIdByName_.get(constructorName) || 0;
     Util.$nextUniqIdByName_.set(constructorName, nextUniqId + 1);
     const generatedClassName =
         'Class$obf_' + constructorName + '_' + nextUniqId;

@@ -67,7 +67,9 @@ function getSystemProperty(name, defaultValue = null) {
   }
   // For backwards compatibility, fallback to goog.getObjectByName if it's not
   // in the registry.
-  rv = rv ?? goog.getObjectByName(name);
+  if (rv == null) {
+    rv = goog.getObjectByName(name);
+  }
   return rv == null ? defaultValue : String(rv);
 }
 
