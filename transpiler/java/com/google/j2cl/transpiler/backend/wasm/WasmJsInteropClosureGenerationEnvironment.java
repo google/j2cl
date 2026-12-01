@@ -68,9 +68,13 @@ class WasmJsInteropClosureGenerationEnvironment extends ClosureGenerationEnviron
     return fieldDescriptor.isFinal();
   }
 
+  String getJsEnumValueTypeName(TypeDeclaration typeDeclaration) {
+    return aliasForType(typeDeclaration) + "$value_type";
+  }
+
   @Override
   protected String getJsEnumValueType(TypeDeclaration typeDeclaration) {
-    return aliasForType(typeDeclaration) + "$value_type";
+    return "!" + getJsEnumValueTypeName(typeDeclaration);
   }
 
   /**

@@ -19,6 +19,7 @@ import static com.google.common.base.Predicates.not;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.j2cl.transpiler.ast.AstUtils.isWasmJsExportedType;
+import static com.google.j2cl.transpiler.backend.closure.ClosureGenerationEnvironment.isDeprecated;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.j2cl.common.OutputUtils.Output;
@@ -166,8 +167,41 @@ final class JsExternsGenerator {
   }
 
   private void appendExtern(SourceBuilder sb) {
+    if (type.isJsEnum()) {
+      appendJsEnum(sb);
+      return;
+    }
     appendConstructor(sb);
     appendMembers(sb);
+  }
+
+  private void appendJsEnum(SourceBuilder sb) {
+    TypeDeclaration typeDeclaration = type.getDeclaration();
+    String valueTypeName = closureEnvironment.getJsEnumValueTypeName(typeDeclaration);
+    // Emit an interface so that the value type for the JsEnum is opaque.
+    sb.newLine();
+    sb.appendln("/**");
+    sb.appendln(" * @interface");
+    sb.appendln(" */");
+    sb.appendln(String.format("%s = function() {};", valueTypeName));
+
+    sb.newLine();
+    sb.appendln("/**");
+    appendJsDoc(sb, closureEnvironment.getJsDocForType(type));
+    sb.appendln(" */");
+    sb.append(String.format("%s = ", closureEnvironment.aliasForType(typeDeclaration)));
+    sb.openBrace();
+    typeDeclaration.getDeclaredFieldDescriptors().stream()
+        .filter(FieldDescriptor::isEnumConstant)
+        .forEach(f -> {
+          sb.newLine();
+          if (isDeprecated(f)) {
+            sb.appendln("/** @deprecated */");
+          }
+          sb.append(String.format("%s: {},", f.getSimpleJsName()));
+        });
+    sb.closeBrace();
+    sb.appendln(";");
   }
 
   /** Appends the constructor extern for the type. */
@@ -187,23 +221,6 @@ final class JsExternsGenerator {
                 .setAbstract(factoryMethod == null || type.isAbstract())
                 .build());
     sb.appendln("");
-    if (type.isJsEnum()) {
-      // Emit an interface so that the value type for the JsEnum is opaque.
-      sb.appendln("/**");
-      sb.appendln(" * @interface");
-      sb.appendln(" */");
-      sb.appendln(
-          String.format(
-              "%s = function() {};", closureEnvironment.getJsEnumValueType(type.getDeclaration())));
-
-      sb.appendln("");
-      sb.appendln("/**");
-      appendJsDoc(sb, jsDoc);
-      sb.appendln(" */");
-      sb.appendln(
-          String.format("%s = {};", closureEnvironment.aliasForType(type.getDeclaration())));
-      return;
-    }
     sb.appendln("/**");
     appendJsDoc(sb, jsDoc);
     if (!type.isInterface()) {
