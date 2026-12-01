@@ -18,6 +18,7 @@ package com.google.j2cl.transpiler.passes;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.collect.ImmutableSet;
+import com.google.j2cl.transpiler.ast.DeclaredTypeDescriptor;
 import com.google.j2cl.transpiler.ast.FieldDescriptor;
 import com.google.j2cl.transpiler.ast.Library;
 import com.google.j2cl.transpiler.ast.MethodDescriptor;
@@ -45,11 +46,21 @@ public class OptimizeStandardDataClass extends LibraryNormalizationPass {
   }
 
   private static int getObjectMethodsMask(Type type) {
-    // RemoveDataClassSyntheticOverrides already stripped kotlinc-synthesized Object methods in the
-    // frontend, so any Object method still declared on the type is user-provided.
     int mask = ValueTypeOptimizer.ALL_METHODS_MASK;
-    for (MethodDescriptor method : type.getDeclaration().getDeclaredMethodDescriptors()) {
-      if (method.isOrOverridesJavaLangObjectMethod()) {
+    DeclaredTypeDescriptor typeDescriptor = type.getTypeDescriptor();
+    for (MethodDescriptor method : typeDescriptor.getPolymorphicMethods()) {
+      if (!method.isOrOverridesJavaLangObjectMethod()) {
+        continue;
+      }
+      // Exclude Object methods that are either user-provided on the type
+      // (RemoveDataClassSyntheticOverrides already stripped kotlinc-synthesized ones) or declared
+      // final in a superclass (kotlinc does not synthesize overrides for them).
+      //
+      // Data classes with superclasses in other libraries keep their synthesized Object methods
+      // (see RemoveDataClassSyntheticOverrides), so the mask is 0 for them.
+      DeclaredTypeDescriptor enclosingType = method.getEnclosingTypeDescriptor();
+      if (enclosingType.isSameBaseType(typeDescriptor)
+          || (!TypeDescriptors.isJavaLangObject(enclosingType) && method.isFinal())) {
         mask &= ~ValueTypeOptimizer.getMethodMask(method);
       }
     }
@@ -87,11 +98,6 @@ public class OptimizeStandardDataClass extends LibraryNormalizationPass {
         && !typeDeclaration.isJavaRecord()
         // TODO(b/576822823): Support local data classes (whose synthetic capture fields are added
         // later by ResolveCaptures).
-        && !typeDeclaration.isLocal()
-        // TODO(b/576824526): Support data classes that extend a superclass other than Object.
-        // kotlinc does not synthesize overrides for Object methods declared final in a superclass,
-        // so getObjectMethodsMask would need to exclude them from the ValueType mixin.
-        && TypeDescriptors.isJavaLangObject(
-            typeDeclaration.getSuperTypeDeclaration().toRawTypeDescriptor());
+        && !typeDeclaration.isLocal();
   }
 }

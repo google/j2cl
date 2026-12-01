@@ -2,11 +2,9 @@ goog.module('dataclass.PolymorphicDataType$impl');
 
 const AbstractType = goog.require('dataclass.AbstractType$impl');
 const InterfaceType = goog.require('dataclass.InterfaceType$impl');
+const reflect = goog.require('goog.reflect');
+const ValueType = goog.require('javaemul.internal.ValueType$impl');
 const $Util = goog.require('nativebootstrap.Util$impl');
-
-let Integer = goog.forwardDeclare('java.lang.Integer$impl');
-let $Equality = goog.forwardDeclare('nativebootstrap.Equality$impl');
-let $Objects = goog.forwardDeclare('vmbootstrap.Objects$impl');
 
 /**
  * @final
@@ -36,6 +34,7 @@ class PolymorphicDataType extends AbstractType {
   this.f_a__dataclass_PolymorphicDataType_ = a;
   this.f_b__dataclass_PolymorphicDataType_ = b;
   this.f_c__dataclass_PolymorphicDataType_ = c;
+  $J2CL_PRESERVE$(this.f_a__dataclass_PolymorphicDataType_, this.f_b__dataclass_PolymorphicDataType_, this.f_c__dataclass_PolymorphicDataType_);
  }
  /** @override @nodts @return {number} */
  m_getA__int() {
@@ -76,37 +75,6 @@ class PolymorphicDataType extends AbstractType {
   let c$defaulted = $Util.$isUndefined(c) ? $this.f_c__dataclass_PolymorphicDataType_ : c;
   return $this.m_copy__int__int__int__dataclass_PolymorphicDataType(a$defaulted, b$defaulted, c$defaulted);
  }
- /** @override @return {string} */
- toString() {
-  return '' + 'PolymorphicDataType(' + 'a=' + this.f_a__dataclass_PolymorphicDataType_ + ', ' + 'b=' + this.f_b__dataclass_PolymorphicDataType_ + ', ' + 'c=' + this.f_c__dataclass_PolymorphicDataType_ + ')';
- }
- /** @override @return {number} */
- hashCode() {
-  let result = $Objects.m_hashCode__java_lang_Object__int(Integer.valueOf(this.f_a__dataclass_PolymorphicDataType_));
-  result = Math.imul(result, 31) + $Objects.m_hashCode__java_lang_Object__int(Integer.valueOf(this.f_b__dataclass_PolymorphicDataType_)) | 0;
-  result = Math.imul(result, 31) + $Objects.m_hashCode__java_lang_Object__int(Integer.valueOf(this.f_c__dataclass_PolymorphicDataType_)) | 0;
-  return result;
- }
- /** @override @return {boolean} */
- equals(/** * */ other) {
-  if ($Equality.$same(this, other)) {
-   return true;
-  }
-  if (!PolymorphicDataType.$isInstance(other)) {
-   return false;
-  }
-  let tmp0_other_with_cast = /**@type {!PolymorphicDataType}*/ (other);
-  if (this.f_a__dataclass_PolymorphicDataType_ != tmp0_other_with_cast.f_a__dataclass_PolymorphicDataType_) {
-   return false;
-  }
-  if (this.f_b__dataclass_PolymorphicDataType_ != tmp0_other_with_cast.f_b__dataclass_PolymorphicDataType_) {
-   return false;
-  }
-  if (this.f_c__dataclass_PolymorphicDataType_ != tmp0_other_with_cast.f_c__dataclass_PolymorphicDataType_) {
-   return false;
-  }
-  return true;
- }
  /** @nodts */
  static $clinit() {
   PolymorphicDataType.$clinit = () =>{};
@@ -119,12 +87,9 @@ class PolymorphicDataType extends AbstractType {
  }
  
  /** @nodts */
- static $loadModules() {
-  Integer = goog.module.get('java.lang.Integer$impl');
-  $Equality = goog.module.get('nativebootstrap.Equality$impl');
-  $Objects = goog.module.get('vmbootstrap.Objects$impl');
- }
+ static $loadModules() {}
 }
+ValueType.mixin(PolymorphicDataType, ValueType, 7, reflect.objectProperty('f_d__dataclass_AbstractType_', PolymorphicDataType));
 InterfaceType.$markImplementor(PolymorphicDataType);
 $Util.$setClassMetadata(PolymorphicDataType, 'dataclass.PolymorphicDataType');
 

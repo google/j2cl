@@ -53,6 +53,8 @@ final class ValueTypeOptimizer {
    */
   static List<FieldDescriptor> getAllInstanceFields(TypeDeclaration type) {
     List<FieldDescriptor> fields = new ArrayList<>();
+    // TODO(b/588636580): Private fields (and in Kotlin, delegated/overridden fields) from
+    // supertypes in other libraries may not be visible here.
     for (TypeDeclaration current = type;
         !TypeDescriptors.isJavaLangObject(current.toRawTypeDescriptor());
         current = current.getSuperTypeDeclaration()) {

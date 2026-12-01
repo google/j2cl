@@ -1,6 +1,8 @@
 goog.module('dataclass.DataClassWithFields$impl');
 
 const Parent = goog.require('dataclass.Parent$impl');
+const reflect = goog.require('goog.reflect');
+const ValueType = goog.require('javaemul.internal.ValueType$impl');
 const $Util = goog.require('nativebootstrap.Util$impl');
 
 let Integer = goog.forwardDeclare('java.lang.Integer$impl');
@@ -12,9 +14,7 @@ let Function1 = goog.forwardDeclare('kotlin.jvm.functions.Function1$impl');
 let Intrinsics = goog.forwardDeclare('kotlin.jvm.internal.Intrinsics$impl');
 let MutableKProperty1Impl = goog.forwardDeclare('kotlin.jvm.internal.MutableKProperty1Impl$impl');
 let KProperty = goog.forwardDeclare('kotlin.reflect.KProperty$impl');
-let $Equality = goog.forwardDeclare('nativebootstrap.Equality$impl');
 let $Casts = goog.forwardDeclare('vmbootstrap.Casts$impl');
-let $Objects = goog.forwardDeclare('vmbootstrap.Objects$impl');
 
 /**
  * @final
@@ -49,6 +49,7 @@ class DataClassWithFields extends Parent {
   this.f_lazyField$delegate__dataclass_DataClassWithFields_ = LazyKt.m_lazy__kotlin_jvm_functions_Function0__kotlin_Lazy(Function0.$adapt(/**  @return {!Integer}*/ (() =>{
    return Integer.valueOf(Math.imul(this.m_getIntField__int(), 2));
   })));
+  $J2CL_PRESERVE$(this.f_intField__dataclass_DataClassWithFields_);
  }
  /** @final @nodts @return {number} */
  m_getIntField__int() {
@@ -96,28 +97,6 @@ class DataClassWithFields extends Parent {
   let intField$defaulted = $Util.$isUndefined(intField) ? $this.f_intField__dataclass_DataClassWithFields_ : intField;
   return $this.m_copy__int__dataclass_DataClassWithFields(intField$defaulted);
  }
- /** @override @return {string} */
- toString() {
-  return '' + 'DataClassWithFields(' + 'intField=' + this.f_intField__dataclass_DataClassWithFields_ + ')';
- }
- /** @override @return {number} */
- hashCode() {
-  return $Objects.m_hashCode__java_lang_Object__int(Integer.valueOf(this.f_intField__dataclass_DataClassWithFields_));
- }
- /** @override @return {boolean} */
- equals(/** * */ other) {
-  if ($Equality.$same(this, other)) {
-   return true;
-  }
-  if (!DataClassWithFields.$isInstance(other)) {
-   return false;
-  }
-  let tmp0_other_with_cast = /**@type {!DataClassWithFields}*/ (other);
-  if (this.f_intField__dataclass_DataClassWithFields_ != tmp0_other_with_cast.f_intField__dataclass_DataClassWithFields_) {
-   return false;
-  }
-  return true;
- }
  /** @nodts @return {number} */
  static m_getCompanionField__int() {
   DataClassWithFields.$clinit();
@@ -149,11 +128,10 @@ class DataClassWithFields extends Parent {
   Function1 = goog.module.get('kotlin.jvm.functions.Function1$impl');
   Intrinsics = goog.module.get('kotlin.jvm.internal.Intrinsics$impl');
   MutableKProperty1Impl = goog.module.get('kotlin.jvm.internal.MutableKProperty1Impl$impl');
-  $Equality = goog.module.get('nativebootstrap.Equality$impl');
   $Casts = goog.module.get('vmbootstrap.Casts$impl');
-  $Objects = goog.module.get('vmbootstrap.Objects$impl');
  }
 }
+ValueType.mixin(DataClassWithFields, ValueType, 7, reflect.objectProperty('f_bodyField__dataclass_DataClassWithFields_', DataClassWithFields), reflect.objectProperty('f_jvmField__dataclass_DataClassWithFields', DataClassWithFields), reflect.objectProperty('f_lateinitField__dataclass_DataClassWithFields', DataClassWithFields), reflect.objectProperty('f_lazyField$delegate__dataclass_DataClassWithFields_', DataClassWithFields), reflect.objectProperty('f_parentField__dataclass_Parent_', DataClassWithFields));
 /**@type {number} @nodts*/
 DataClassWithFields.f_companionField__dataclass_DataClassWithFields_ = 0;
 $Util.$setClassMetadata(DataClassWithFields, 'dataclass.DataClassWithFields');

@@ -35,6 +35,7 @@ fun main(vararg unused: String) {
   testArrayMembers()
   testFloatingPoint()
   testJvmRecordDataClass()
+  testCrossLibrarySuperType()
 }
 
 data class Foo(val bar: Int, val buzz: String?, var optional: Int = 10) {
@@ -247,7 +248,7 @@ fun testInheritance() {
   otherChild.c = 3
   assertEquals(child, otherChild)
   assertEquals(child.hashCode(), otherChild.hashCode())
-  assertEquals("Child(a=1, b=2)", child.toString())
+  assertToString(child, 1, 2)
 }
 
 fun testLocalDataClassWithCaptures() {
@@ -284,6 +285,12 @@ open class BaseWithObjectOverrides {
 
 data class SubDataClassWithObjectOverrides(val x: Int) : BaseWithObjectOverrides()
 
+open class MidWithObjectOverrides : BaseWithObjectOverrides()
+
+data class GrandChildDataClassWithObjectOverrides(val x: Int) : MidWithObjectOverrides() {
+  override fun hashCode() = 42
+}
+
 fun testOverriddenObjectMethods() {
   val d = DataClassWithCustomObjectMethods(10)
   assertEquals(d, DataClassWithCustomObjectMethods(10))
@@ -301,6 +308,12 @@ fun testOverriddenObjectMethods() {
   // The superclass overrides toString() as final, so the data class can't override it. No
   // toString() is generated and the superclass version is inherited.
   assertEquals("BaseOpenToString", subDataClass.toString())
+
+  val grandChild: BaseWithObjectOverrides = GrandChildDataClassWithObjectOverrides(10)
+  assertEquals(grandChild, GrandChildDataClassWithObjectOverrides(10))
+  assertNotEquals(grandChild, GrandChildDataClassWithObjectOverrides(20))
+  assertEquals(42, grandChild.hashCode())
+  assertEquals("BaseOpenToString", grandChild.toString())
 }
 
 data class FloatData(val f: Float, val d: Double) {}
@@ -364,6 +377,21 @@ fun testJvmRecordDataClass() {
   assertEquals(o, JvmRecordDataClass(1, "2"))
   assertNotEquals(o, JvmRecordDataClass(1, "3"))
   assertEquals(o.hashCode(), JvmRecordDataClass(1, "2").hashCode())
+}
+
+open class LocalMidWithExternalSuperType : SuperTypeInOtherLibrary()
+
+// Extend the external superclass via a local class to ensure the full superclass chain is checked.
+data class DataClassWithExternalSuperType(val x: Int) : LocalMidWithExternalSuperType()
+
+fun testCrossLibrarySuperType() {
+  val a = DataClassWithExternalSuperType(1)
+  val b = DataClassWithExternalSuperType(1)
+  assertEquals(1, b.mutatePrivateField())
+  assertEquals(a, b)
+  assertEquals(a.hashCode(), b.hashCode())
+  assertNotEquals(a, DataClassWithExternalSuperType(2))
+  assertEquals("DataClassWithExternalSuperType(x=1)", a.toString())
 }
 
 private fun isJavaScriptCompiled(): Boolean = System.getProperty("COMPILED") == "true"

@@ -25,6 +25,8 @@ import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
+import org.jetbrains.kotlin.ir.util.file
+import org.jetbrains.kotlin.ir.util.fileOrNull
 import org.jetbrains.kotlin.ir.util.hasAnnotation
 import org.jetbrains.kotlin.ir.util.isLocal
 import org.jetbrains.kotlin.ir.util.isMethodOfAny
@@ -55,8 +57,11 @@ internal class RemoveDataClassSyntheticOverrides : IrVisitorVoid(), FileLowering
         // TODO(b/576822823): Support local data classes (whose synthetic capture fields are added
         // later by ResolveCaptures).
         !declaration.isLocal &&
-        // TODO(b/576824526): Support data classes that extend non-Object types.
-        (declaration.superClass == null || declaration.hasAnnotation(JVM_RECORD_ANNOTATION_FQ_NAME))
+        // TODO(b/588636580): Support data classes with superclasses in other libraries (whose
+        // private, delegated, or overridden fields may not be visible across compilation
+        // boundaries).
+        (declaration.hasAnnotation(JVM_RECORD_ANNOTATION_FQ_NAME) ||
+          declaration.hasOnlySameModuleSuperClasses())
     ) {
       declaration.declarations.removeIf {
         it.origin == IrDeclarationOrigin.GENERATED_DATA_CLASS_MEMBER &&
@@ -66,4 +71,7 @@ internal class RemoveDataClassSyntheticOverrides : IrVisitorVoid(), FileLowering
     }
     super.visitClass(declaration)
   }
+
+  private fun IrClass.hasOnlySameModuleSuperClasses(): Boolean =
+    generateSequence(superClass) { it.superClass }.all { it.fileOrNull?.module == file.module }
 }

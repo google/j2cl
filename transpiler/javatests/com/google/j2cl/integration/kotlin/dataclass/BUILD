@@ -1,5 +1,6 @@
 load(
     "//transpiler/javatests/com/google/j2cl/integration:integration_test.bzl",
+    "integration_library",
     "integration_test",
 )
 
@@ -8,4 +9,14 @@ package(
     licenses = ["reciprocal"],
 )
 
-integration_test(srcs = glob(["*.kt"]))
+integration_library(
+    name = "supertype-in-other-library",
+    srcs = ["SuperTypeInOtherLibrary.kt"],
+    enable_kt = False,
+    enable_wasm = False,
+)
+
+integration_test(
+    srcs = ["Main.kt"],
+    deps = [":supertype-in-other-library"],
+)
