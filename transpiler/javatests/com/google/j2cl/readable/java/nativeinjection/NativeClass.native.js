@@ -12,6 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+/** @suppress {extraRequire} */
+const JavaLangObject = goog.requireType('java.lang.Object');
+const SomeOtherName = goog.requireType('some.other.pkg.SomeOtherName');
+
 /**
  * Replaces the native instance method 'nativeInstanceMethod' in NativeClass.
  * @return {string}
@@ -38,4 +42,14 @@ NativeClass.nativeStaticMethod = function() {
  */
 NativeClass.notPublicNativeStaticMethod = function() {
   return null;
+};
+
+/**
+ * Accepts and returns another exposed type imported by this file.
+ * @param {?SomeOtherName} value
+ * @return {?SomeOtherName}
+ * @public
+ */
+NativeClass.takesOtherType = function(value) {
+  return value;
 };

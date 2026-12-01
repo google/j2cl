@@ -55,5 +55,9 @@ open class NativeClass @JsConstructor constructor() {
     @JsProperty @JvmStatic external fun getNativeInitializationCount(): Int
 
     @JsMethod @JvmStatic external fun callsConstructor(): Int
+
+    @JsMethod
+    @JvmStatic
+    external fun takesOtherType(value: QualifiedNativeMatch): QualifiedNativeMatch
   }
 }

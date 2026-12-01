@@ -32,5 +32,9 @@ class NativeClass {
     @JvmStatic @JsMethod external fun nativeStaticMethod(): NativeClass
 
     @JvmStatic @JsMethod internal external fun notPublicNativeStaticMethod(): NativeClass
+
+    @JvmStatic
+    @JsMethod
+    external fun takesOtherType(value: QualifiedNativeMatch): QualifiedNativeMatch
   }
 }

@@ -42,6 +42,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 
@@ -424,6 +425,15 @@ final class JsExternsGenerator {
     return sb.build();
   }
 
+  /**
+   * Finds Closure imports, e.g. {@code const Foo = goog.require('Foo');}.
+   *
+   * <p>Closure only allows these calls as statements by themselves or as the initializer of a
+   * declaration at the top level of the module, so a line containing one is an import statement.
+   */
+  private static final Pattern GOOG_IMPORT =
+      Pattern.compile("\\bgoog\\.(require|requireType|forwardDeclare)\\([^)]+\\);$");
+
   /** Appends the goog.module declaration of the externs wiring and its imports. */
   private void appendModulePrologue(SourceBuilder sb, TypeDeclaration typeDeclaration) {
     String moduleName = typeDeclaration.getModuleName();
@@ -431,6 +441,9 @@ final class JsExternsGenerator {
     sb.appendln("goog.module('%s');".formatted(moduleName));
     sb.newLine();
     sb.appendln("const $j2wasm$JsInteropRuntime = goog.require('j2wasm.JsInteropRuntime');");
+
+    // For imports, emit matching lines as is near the top of the module.
+    getNativeJsLines().filter(GOOG_IMPORT.asPredicate()).forEach(sb::appendln);
 
     closureImportAliasByModule.forEach((module, alias) -> {
       if (!module.equals(moduleName)) {
@@ -546,11 +559,14 @@ final class JsExternsGenerator {
 
   /** Appends the code from the '.native.js' file. */
   private void appendNativeJsContent(SourceBuilder sb) {
-    // Emit the native code. We don't do any indentation which preserves multi-line literals.
-    String content = nativeJavaScriptFile.getContent();
-    sb.append(content);
-    if (!content.endsWith("\n")) {
-      sb.newLine();
-    }
+    // Emit the native code, skipping imports. We don't do any indentation which preserves
+    // multi-line literals.
+    getNativeJsLines().filter(GOOG_IMPORT.asPredicate().negate()).forEach(sb::appendln);
+  }
+
+  private Stream<String> getNativeJsLines() {
+    return nativeJavaScriptFile == null
+        ? Stream.empty()
+        : nativeJavaScriptFile.getContent().lines();
   }
 }

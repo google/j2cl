@@ -3,6 +3,8 @@ goog.module('nativeinjection.NativeClass$impl');
 const j_l_Object = goog.require('java.lang.Object$impl');
 const $Util = goog.require('nativebootstrap.Util$impl');
 
+let QualifiedNativeMatch = goog.forwardDeclare('some.other.pkg.SomeOtherName$impl');
+
 class NativeClass extends j_l_Object {
  /** @protected @nodts */
  constructor() {
@@ -25,6 +27,8 @@ class NativeClass extends j_l_Object {
  // native static nativeStaticMethod() 
  // /** @return {NativeClass} */
  // native static notPublicNativeStaticMethod() 
+ // /** @return {QualifiedNativeMatch} */
+ // native static takesOtherType(/** QualifiedNativeMatch */ value) 
  /** @nodts */
  static $clinit() {
   NativeClass.$clinit = () =>{};
@@ -59,6 +63,10 @@ const nativeinjection_NativeClass = NativeClass;
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+/** @suppress {extraRequire} */
+const JavaLangObject = goog.requireType('java.lang.Object');
+const SomeOtherName = goog.requireType('some.other.pkg.SomeOtherName');
+
 /**
  * Replaces the native instance method 'nativeInstanceMethod' in NativeClass.
  * @return {string}
@@ -85,6 +93,16 @@ NativeClass.nativeStaticMethod = function() {
  */
 NativeClass.notPublicNativeStaticMethod = function() {
   return null;
+};
+
+/**
+ * Accepts and returns another exposed type imported by this file.
+ * @param {?SomeOtherName} value
+ * @return {?SomeOtherName}
+ * @public
+ */
+NativeClass.takesOtherType = function(value) {
+  return value;
 };
 
 

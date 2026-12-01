@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+const SomeOtherName = goog.requireType('some.other.pkg.SomeOtherName');
+
 /**
  * Replaces the native instance method 'nativeInstanceMethod' in NativeClass.
  * @param {number} a
@@ -74,4 +76,13 @@ NativeClass.nativeInitializationCount = (NativeClass.nativeInitializationCount |
  */
 NativeClass.callsConstructor = function() {
   return new NativeClass().instanceMember();
+};
+
+/**
+ * @param {?SomeOtherName} value
+ * @return {?SomeOtherName}
+ * @public
+ */
+NativeClass.takesOtherType = function(value) {
+  return value;
 };

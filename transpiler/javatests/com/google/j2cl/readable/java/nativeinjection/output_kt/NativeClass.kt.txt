@@ -23,6 +23,7 @@ import jsinterop.annotations.JsMethod
 import kotlin.String
 import kotlin.Suppress
 import kotlin.jvm.JvmStatic
+import nativeinjection.QualifiedNativeMatch
 
 open class NativeClass {
  @JsMethod
@@ -36,6 +37,10 @@ open class NativeClass {
   @JvmStatic
   @JsMethod
   internal external fun notPublicNativeStaticMethod(): NativeClass?
+  
+  @JvmStatic
+  @JsMethod
+  external fun takesOtherType(value: QualifiedNativeMatch?): QualifiedNativeMatch?
  }
  
  open class InnerClass {

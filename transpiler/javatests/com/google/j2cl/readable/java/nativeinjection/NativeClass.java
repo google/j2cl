@@ -27,6 +27,9 @@ public class NativeClass {
   @JsMethod
   static native NativeClass notPublicNativeStaticMethod();
 
+  @JsMethod
+  public static native QualifiedNativeMatch takesOtherType(QualifiedNativeMatch value);
+
   public static class InnerClass {
     @JsMethod
     public native String nativeInstanceMethod();

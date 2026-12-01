@@ -76,4 +76,7 @@ public class NativeClass {
 
   @JsMethod
   public static native int callsConstructor();
+
+  @JsMethod
+  public static native QualifiedNativeMatch takesOtherType(QualifiedNativeMatch value);
 }

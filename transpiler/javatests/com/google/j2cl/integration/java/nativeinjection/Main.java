@@ -17,6 +17,7 @@ package nativeinjection;
 
 import static com.google.j2cl.integration.testing.Asserts.assertEquals;
 import static com.google.j2cl.integration.testing.Asserts.assertNull;
+import static com.google.j2cl.integration.testing.Asserts.assertSame;
 import static com.google.j2cl.integration.testing.Asserts.assertTrue;
 
 import javaemul.internal.annotations.Wasm;
@@ -35,6 +36,7 @@ public class Main {
     testMatchInSuperSourceRoot();
     testMatchByQualifiedName();
     testNativeCodeCallingMembers();
+    testNativeMethodWithOtherExposedType();
     testNativeMembersInSuperclass();
     testNativeMemberImplementedByExposedMember();
     testLongAlias();
@@ -75,6 +77,11 @@ public class Main {
     assertEquals(11, new NativeClass().callsInstanceMember());
     assertEquals(30, NativeClass.callsStaticMember(15));
     assertEquals(10, NativeClass.callsConstructor());
+  }
+
+  private static void testNativeMethodWithOtherExposedType() {
+    QualifiedNativeMatch value = new QualifiedNativeMatch();
+    assertSame(value, NativeClass.takesOtherType(value));
   }
 
   private static void testNativeMembersInSuperclass() {

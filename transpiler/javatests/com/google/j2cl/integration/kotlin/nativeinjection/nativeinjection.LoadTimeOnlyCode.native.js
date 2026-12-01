@@ -12,4 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-goog.global['loadTimeOnlyCodeValue'] = 'initialized';
+const helper = goog.require('nativeinjection.helper');
+
+goog.global['loadTimeOnlyCodeValue'] = helper.LOAD_TIME_ONLY_CODE_VALUE;

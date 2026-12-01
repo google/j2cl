@@ -15,6 +15,12 @@
 goog.module('nativeinjection.helper');
 
 /**
+ * The value set by the '.native.js' file of LoadTimeOnlyCode.
+ * @const {string}
+ */
+exports.LOAD_TIME_ONLY_CODE_VALUE = 'initialized';
+
+/**
  * @return {string}
  * @public
  */

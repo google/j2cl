@@ -4,6 +4,7 @@ const j_l_Object = goog.require('java.lang.Object$impl');
 const $Util = goog.require('nativebootstrap.Util$impl');
 
 let NativeClass = goog.forwardDeclare('nativeinjection.NativeClass$impl');
+let QualifiedNativeMatch = goog.forwardDeclare('some.other.pkg.SomeOtherName$impl');
 
 /**
  * @final
@@ -30,6 +31,10 @@ class Companion extends j_l_Object {
  /** @final @nodts @return {!NativeClass} */
  m_notPublicNativeStaticMethod__nativeinjection_NativeClass() {
   return NativeClass.notPublicNativeStaticMethod();
+ }
+ /** @final @nodts @return {!QualifiedNativeMatch} */
+ m_takesOtherType__nativeinjection_QualifiedNativeMatch__nativeinjection_QualifiedNativeMatch(/** !QualifiedNativeMatch */ value) {
+  return NativeClass.takesOtherType(value);
  }
  /** @nodts @return {!Companion} */
  static get f_Companion__nativeinjection_NativeClass_Companion() {

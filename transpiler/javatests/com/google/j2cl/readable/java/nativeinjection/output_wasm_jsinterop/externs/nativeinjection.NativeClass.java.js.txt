@@ -1,8 +1,11 @@
 goog.module('nativeinjection.NativeClass');
 
 const $j2wasm$JsInteropRuntime = goog.require('j2wasm.JsInteropRuntime');
+const JavaLangObject = goog.requireType('java.lang.Object');
+const SomeOtherName = goog.requireType('some.other.pkg.SomeOtherName');
 const Class = goog.requireType('java.lang.Class');
 const j_l_Object = goog.requireType('java.lang.Object');
+const QualifiedNativeMatch = goog.requireType('some.other.pkg.SomeOtherName');
 
 /** @const {typeof $j2wasm$externs.nativeinjection_NativeClass} */
 const nativeinjection_NativeClass = $j2wasm$JsInteropRuntime.constructorProxy('nativeinjection.NativeClass');
@@ -28,6 +31,8 @@ $j2wasm$JsInteropRuntime.nativeJsInjections.set(
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+
+/** @suppress {extraRequire} */
 
 /**
  * Replaces the native instance method 'nativeInstanceMethod' in NativeClass.
@@ -55,5 +60,15 @@ NativeClass.nativeStaticMethod = function() {
  */
 NativeClass.notPublicNativeStaticMethod = function() {
   return null;
+};
+
+/**
+ * Accepts and returns another exposed type imported by this file.
+ * @param {?SomeOtherName} value
+ * @return {?SomeOtherName}
+ * @public
+ */
+NativeClass.takesOtherType = function(value) {
+  return value;
 };
 });

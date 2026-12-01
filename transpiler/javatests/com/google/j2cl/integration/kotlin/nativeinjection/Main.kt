@@ -17,6 +17,7 @@ package nativeinjection
 
 import com.google.j2cl.integration.testing.Asserts.assertEquals
 import com.google.j2cl.integration.testing.Asserts.assertNull
+import com.google.j2cl.integration.testing.Asserts.assertSame
 import com.google.j2cl.integration.testing.Asserts.assertTrue
 import javaemul.internal.annotations.Wasm
 import jsinterop.annotations.JsConstructor
@@ -30,6 +31,7 @@ fun main(vararg unused: String) {
   testMatchInSuperSourceRoot()
   testMatchByQualifiedName()
   testNativeCodeCallingMembers()
+  testNativeMethodWithOtherExposedType()
   testNativeMembersInSuperclass()
   testNativeMemberImplementedByExposedMember()
   testLongAlias()
@@ -70,6 +72,10 @@ private fun testNativeCodeCallingMembers() {
   assertEquals(11, NativeClass().callsInstanceMember())
   assertEquals(30, NativeClass.callsStaticMember(15))
   assertEquals(10, NativeClass.callsConstructor())
+}
+
+private fun testNativeMethodWithOtherExposedType() {
+  assertSame(QualifiedNativeMatch, NativeClass.takesOtherType(QualifiedNativeMatch))
 }
 
 private fun testNativeMembersInSuperclass() {
