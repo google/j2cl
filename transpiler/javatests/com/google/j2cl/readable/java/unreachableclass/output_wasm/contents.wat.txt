@@ -87,11 +87,16 @@
  (local $e (ref null $java.lang.RuntimeException))
  (local $$qualifier (ref null $unreachableclass.Main.1A))
  (block
-  (try (do
-   (block
+  (block ;; target for normal completion of the try block
+   (local.set $__$jsexc
+    (block (result externref) ;; catch target, receives the exception
+     (try_table (catch $exception.event 0)
+      (block
+      )
+     )
+     (br 1) ;; the try block completed normally, skip the catch block
+    )
    )
-  ) (catch $exception.event
-   (local.set $__$jsexc (pop externref))
    (block
     (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
     (if (ref.test (ref $java.lang.RuntimeException) (local.get $__$exc))
@@ -111,7 +116,7 @@
      )
     )
    )
-  ))
+  )
  )
 )
 

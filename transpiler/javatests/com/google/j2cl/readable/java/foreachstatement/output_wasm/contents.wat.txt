@@ -289,12 +289,17 @@
  (local $$qualifier_2 (ref null $java.lang.Object))
  (local $o_2 i64)
  (block
-  (try (do
-   (block
-    (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
+  (block ;; target for normal completion of the try block
+   (local.set $__$jsexc
+    (block (result externref) ;; catch target, receives the exception
+     (try_table (catch $exception.event 0)
+      (block
+       (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
+      )
+     )
+     (br 1) ;; the try block completed normally, skip the catch block
+    )
    )
-  ) (catch $exception.event
-   (local.set $__$jsexc (pop externref))
    (block
     (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
     (if (if (result i32) (ref.test (ref $foreachstatement.ForEachStatement.Exception1) (local.get $__$exc)) (then (i32.const 1)) (else (ref.test (ref $foreachstatement.ForEachStatement.Exception2) (local.get $__$exc))))
@@ -347,13 +352,18 @@
      )
     )
    )
-  ))
-  (try (do
-   (block
-    (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
+  )
+  (block ;; target for normal completion of the try block
+   (local.set $__$jsexc_1
+    (block (result externref) ;; catch target, receives the exception
+     (try_table (catch $exception.event 0)
+      (block
+       (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
+      )
+     )
+     (br 1) ;; the try block completed normally, skip the catch block
+    )
    )
-  ) (catch $exception.event
-   (local.set $__$jsexc_1 (pop externref))
    (block
     (local.set $__$exc_1 (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc_1)))
     (if (if (result i32) (ref.test (ref $foreachstatement.ForEachStatement.Exception2) (local.get $__$exc_1)) (then (i32.const 1)) (else (ref.test (ref $foreachstatement.ForEachStatement.Exception3) (local.get $__$exc_1))))
@@ -383,7 +393,7 @@
      )
     )
    )
-  ))
+  )
  )
 )
 

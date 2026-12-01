@@ -478,26 +478,64 @@ final class StatementTranspiler {
       public boolean enterTryStatement(TryStatement tryStatement) {
         builder.newLine();
         CatchClause catchClause = Iterables.getOnlyElement(tryStatement.getCatchClauses(), null);
-        if (catchClause != null) {
-          builder.append("(try (do");
-          builder.indent();
+        if (catchClause == null) {
           render(tryStatement.getBody());
-          builder.unindent();
-          builder.newLine();
-          builder.append(") (catch $exception.event");
-          builder.indent();
-          builder.newLine();
-          builder.append(
-              String.format(
-                  "(local.set %s (pop externref))",
-                  environment.getDeclarationName(catchClause.getExceptionVariable())));
-          render(catchClause.getBody());
-          builder.unindent();
-          builder.newLine();
-          builder.append("))");
-        } else {
-          render(tryStatement.getBody());
+          checkState(tryStatement.getFinallyBlock() == null);
+          return false;
         }
+
+        // A try/catch statement is emitted using standard exception handling as:
+        //
+        //  (block ;; target for normal completion of the try block
+        //    (local.set $exception
+        //      (block (result externref) ;; catch target, receives the exception
+        //        (try_table (catch $exception.event 0)
+        //          ...try body...
+        //        )
+        //        (br 1) ;; the try block completed normally, skip the catch block
+        //      )
+        //    )
+        //    ...catch body...
+        //  )
+        //
+        // When an exception is thrown in the try body, `try_table` branches to the inner block
+        // (relative depth 0 from the catch clause) leaving the exception on the stack, which is
+        // then stored in the exception variable before executing the catch body. If the try body
+        // completes normally, the unconditional branch skips over the catch body.
+
+        // Open the outer block, target of the branch on normal completion of the try block.
+        builder.openParens("block ;; target for normal completion of the try block");
+
+        // Store the caught exception, which is the result of the inner block.
+        String exceptionVariableName =
+            environment.getDeclarationName(catchClause.getExceptionVariable());
+        builder.newLine();
+        builder.openParens(String.format("local.set %s", exceptionVariableName));
+
+        // Open the inner block, target of the catch clause in try_table.
+        builder.newLine();
+        builder.openParens("block (result externref) ;; catch target, receives the exception");
+
+        // Emit the try body, catching exceptions with the JS tag into the inner block.
+        builder.newLine();
+        builder.openParens("try_table (catch $exception.event 0)");
+        render(tryStatement.getBody());
+        builder.closeParens();
+
+        // If the try body completed normally, skip the exception assignment and catch body.
+        builder.newLine();
+        builder.append("(br 1) ;; the try block completed normally, skip the catch block");
+
+        // Close the inner block and the local.set.
+        builder.closeParens();
+        builder.closeParens();
+
+        // Emit the catch body, which runs only when an exception was caught.
+        render(catchClause.getBody());
+
+        // Close the outer block.
+        builder.closeParens();
+
         checkState(tryStatement.getFinallyBlock() == null);
         return false;
       }
