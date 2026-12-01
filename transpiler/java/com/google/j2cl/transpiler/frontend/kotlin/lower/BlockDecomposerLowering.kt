@@ -917,6 +917,20 @@ class BlockDecomposerTransformer(
       newStatements +=
         destructureComposite(expression.statements.last().transformStatement(expressionTransformer))
 
+      // MODIFIED BY GOOGLE
+      // The inlined function block is replaced by a composite, so `FlattenInlinedBlocks` never sees
+      // it. Record the file entry of the inlined function on its statements here so that they are
+      // not attributed to the file of the call site.
+      if (expression is IrInlinedFunctionBlock) {
+        for (statement in newStatements) {
+          // Statements coming from a nested inlined block already point to their own file.
+          if (statement.inlinedFunctionFileEntry == null) {
+            statement.inlinedFunctionFileEntry = expression.inlinedFunctionFileEntry
+          }
+        }
+      }
+      // END OF MODIFICATIONS
+
       return JsIrBuilder.buildComposite(expression.type, newStatements)
     }
 
