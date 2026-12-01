@@ -39,12 +39,22 @@ public class OptimizeStandardDataClass extends LibraryNormalizationPass {
   public void applyTo(Library library) {
     library
         .streamTypes()
-        .filter(t -> isOptimizableStandardDataClass(t.getDeclaration()))
+        .filter(t -> t.isKotlinDataClass() && !t.isJavaRecord())
         .forEach(type ->
             ValueTypeOptimizer.optimizeAsValueType(
                 type, getObjectMethodsMask(type), getExcludedFields(type)));
   }
 
+  /**
+   * Returns the mask of {@code Object} methods that {@code ValueType} should implement: the ones
+   * that are neither declared on the type nor declared final in a superclass.
+   *
+   * <p>This pass has no optimizability check of its own and relies on this mask instead. A data
+   * class is only missing an {@code Object} method if {@code RemoveDataClassSyntheticOverrides}
+   * removed it, or if a superclass declares it final and kotlinc never synthesized it. With the
+   * final ones excluded, the mask covers exactly what the frontend removed, so it is 0 for every
+   * data class the frontend skipped.
+   */
   private static int getObjectMethodsMask(Type type) {
     int mask = ValueTypeOptimizer.ALL_METHODS_MASK;
     DeclaredTypeDescriptor typeDescriptor = type.getTypeDescriptor();
@@ -52,12 +62,6 @@ public class OptimizeStandardDataClass extends LibraryNormalizationPass {
       if (!method.isOrOverridesJavaLangObjectMethod()) {
         continue;
       }
-      // Exclude Object methods that are either user-provided on the type
-      // (RemoveDataClassSyntheticOverrides already stripped kotlinc-synthesized ones) or declared
-      // final in a superclass (kotlinc does not synthesize overrides for them).
-      //
-      // Data classes with superclasses in other libraries keep their synthesized Object methods
-      // (see RemoveDataClassSyntheticOverrides), so the mask is 0 for them.
       DeclaredTypeDescriptor enclosingType = method.getEnclosingTypeDescriptor();
       if (enclosingType.isSameBaseType(typeDescriptor)
           || (!TypeDescriptors.isJavaLangObject(enclosingType) && method.isFinal())) {
@@ -87,17 +91,5 @@ public class OptimizeStandardDataClass extends LibraryNormalizationPass {
     excludedFields.addAll(
         ValueTypeOptimizer.getAllInstanceFields(typeDeclaration.getSuperTypeDeclaration()));
     return excludedFields;
-  }
-
-  private static boolean isOptimizableStandardDataClass(TypeDeclaration typeDeclaration) {
-    // TODO(b/582872366): Unify the optimizability check in this pass and
-    // `RemoveDataClassSyntheticOverrides`.
-    return typeDeclaration.isKotlinDataClass()
-        // @JvmRecord data classes already extend java.lang.Record (which extends ValueType) and are
-        // handled by ImplementRecordClasses.
-        && !typeDeclaration.isJavaRecord()
-        // TODO(b/576822823): Support local data classes (whose synthetic capture fields are added
-        // later by ResolveCaptures).
-        && !typeDeclaration.isLocal();
   }
 }

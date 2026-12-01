@@ -39,12 +39,9 @@ import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_RECORD_ANNOTATION_FQ_NA
 /**
  * Removes the synthetic java.lang.Object overrides from data classes.
  *
- * This pass relies on the backend reimplementing the removed methods via the ValueType
- * optimization: `ImplementRecordClasses` for @JvmRecord data classes (runs in both the Closure and
- * Wasm backends) and `OptimizeStandardDataClass` for standard data classes (runs in the Closure
- * backend only, which is fine for now since the Kotlin frontend does not target Wasm).
- *
- * TODO(b/582872366): Unify the optimizability check in this pass and `OptimizeStandardDataClass`.
+ * <p>This pass is the only place that decides which data classes are optimized.
+ * `OptimizeStandardDataClass` implements exactly the methods removed here, so a data class this
+ * pass skips keeps its synthesized methods and is left alone.
  */
 internal class RemoveDataClassSyntheticOverrides : IrVisitorVoid(), FileLoweringPass {
   override fun lower(irFile: IrFile) = irFile.acceptVoid(this)
