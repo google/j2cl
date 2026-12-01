@@ -281,18 +281,21 @@ class BlockDecomposerTransformer(
 
   private inner class BreakContinueUpdater(val breakLoop: IrLoop, val continueLoop: IrLoop) :
     IrTransformer<IrLoop>() {
-    override fun visitBreak(jump: IrBreak, data: IrLoop) =
-      jump.apply { if (loop == data) loop = breakLoop }
+    override fun visitBreak(jump: IrBreak, data: IrLoop) = jump.apply {
+      if (loop == data) loop = breakLoop
+    }
 
-    override fun visitContinue(jump: IrContinue, data: IrLoop) =
-      jump.apply { if (loop == data) loop = continueLoop }
+    override fun visitContinue(jump: IrContinue, data: IrLoop) = jump.apply {
+      if (loop == data) loop = continueLoop
+    }
   }
 
   private inner class StatementTransformer : IrElementTransformerVoid() {
     override fun visitBlockBody(body: IrBlockBody) = body.apply { processStatements(statements) }
 
-    override fun visitContainerExpression(expression: IrContainerExpression) =
-      expression.apply { processStatements(statements) }
+    override fun visitContainerExpression(expression: IrContainerExpression) = expression.apply {
+      processStatements(statements)
+    }
 
     override fun visitExpression(expression: IrExpression) =
       expression.transform(expressionTransformer, null)
@@ -345,19 +348,18 @@ class BlockDecomposerTransformer(
         result.statements += receiverResult.statements.run { subList(0, lastIndex) }
         result.statements += irVar
         result.statements += valueResult.statements.run { subList(0, lastIndex) }
-        result.statements +=
-          expression.run {
-            IrSetFieldImpl(
-              startOffset,
-              endOffset,
-              symbol,
-              JsIrBuilder.buildGetValue(irVar.symbol),
-              setValue,
-              type,
-              origin,
-              superQualifierSymbol,
-            )
-          }
+        result.statements += expression.run {
+          IrSetFieldImpl(
+            startOffset,
+            endOffset,
+            symbol,
+            JsIrBuilder.buildGetValue(irVar.symbol),
+            setValue,
+            type,
+            origin,
+            superQualifierSymbol,
+          )
+        }
         return result
       }
 
@@ -542,13 +544,12 @@ class BlockDecomposerTransformer(
         }
 
       if (compositeCount == 0) {
-        val branches =
-          results.memoryOptimizedMap { (cond, res, orig) ->
-            when {
-              isElseBranch(orig) -> IrElseBranchImpl(orig.startOffset, orig.endOffset, cond, res)
-              else /* IrBranch */ -> IrBranchImpl(orig.startOffset, orig.endOffset, cond, res)
-            }
+        val branches = results.memoryOptimizedMap { (cond, res, orig) ->
+          when {
+            isElseBranch(orig) -> IrElseBranchImpl(orig.startOffset, orig.endOffset, cond, res)
+            else /* IrBranch */ -> IrBranchImpl(orig.startOffset, orig.endOffset, cond, res)
           }
+        }
         return expression.run { IrWhenImpl(startOffset, endOffset, type, origin, branches) }
       }
 
@@ -597,8 +598,9 @@ class BlockDecomposerTransformer(
 
   private inner class ExpressionTransformer : IrElementTransformerVoid() {
 
-    override fun visitExpression(expression: IrExpression) =
-      expression.apply { transformChildrenVoid() }
+    override fun visitExpression(expression: IrExpression) = expression.apply {
+      transformChildrenVoid()
+    }
 
     override fun visitGetField(expression: IrGetField): IrExpression {
       expression.transformChildrenVoid(expressionTransformer)
@@ -656,15 +658,14 @@ class BlockDecomposerTransformer(
       val newStatements = mutableListOf<IrStatement>()
       val arguments = mapArguments(expression.arguments, compositeCount, newStatements)
 
-      newStatements +=
-        expression.run {
-          IrStringConcatenationImpl(
-            startOffset,
-            endOffset,
-            type,
-            arguments.memoryOptimizedMap { it!! },
-          )
-        }
+      newStatements += expression.run {
+        IrStringConcatenationImpl(
+          startOffset,
+          endOffset,
+          type,
+          arguments.memoryOptimizedMap { it!! },
+        )
+      }
       return JsIrBuilder.buildComposite(expression.type, newStatements)
     }
 
@@ -792,8 +793,9 @@ class BlockDecomposerTransformer(
           (v as? IrSpreadElement)?.run { IrSpreadElementImpl(startOffset, endOffset, expr) } ?: expr
         }
 
-      newStatements +=
-        expression.run { IrVarargImpl(startOffset, endOffset, type, varargElementType, arguments) }
+      newStatements += expression.run {
+        IrVarargImpl(startOffset, endOffset, type, varargElementType, arguments)
+      }
       return expression.run { IrCompositeImpl(startOffset, endOffset, type, null, newStatements) }
     }
 
@@ -961,10 +963,9 @@ class BlockDecomposerTransformer(
           IrCatchImpl(it.startOffset, it.endOffset, it.catchParameter, newCatchBody, it.origin)
         }
 
-      val newTry =
-        aTry.run {
-          IrTryImpl(startOffset, endOffset, unitType, newTryResult, newCatches, finallyExpression)
-        }
+      val newTry = aTry.run {
+        IrTryImpl(startOffset, endOffset, unitType, newTryResult, newCatches, finallyExpression)
+      }
       newTry.transformChildrenVoid(statementTransformer)
 
       val newStatements = listOf(irVar, newTry, JsIrBuilder.buildGetValue(irVar.symbol))
@@ -1015,16 +1016,15 @@ class BlockDecomposerTransformer(
         // END OF MODIFICATIONS
         val irVar = makeTempVar(expression.type)
 
-        val newBranches =
-          decomposedResults.memoryOptimizedMap { (branch, condition, result) ->
-            val newResult = wrap(result, irVar)
-            when {
-              isElseBranch(branch) ->
-                IrElseBranchImpl(branch.startOffset, branch.endOffset, condition, newResult)
-              else /* IrBranch  */ ->
-                IrBranchImpl(branch.startOffset, branch.endOffset, condition, newResult)
-            }
+        val newBranches = decomposedResults.memoryOptimizedMap { (branch, condition, result) ->
+          val newResult = wrap(result, irVar)
+          when {
+            isElseBranch(branch) ->
+              IrElseBranchImpl(branch.startOffset, branch.endOffset, condition, newResult)
+            else /* IrBranch  */ ->
+              IrBranchImpl(branch.startOffset, branch.endOffset, condition, newResult)
           }
+        }
 
         val newWhen =
           expression
@@ -1036,15 +1036,14 @@ class BlockDecomposerTransformer(
           listOf(irVar, newWhen, JsIrBuilder.buildGetValue(irVar.symbol)),
         )
       } else {
-        val newBranches =
-          decomposedResults.memoryOptimizedMap { (branch, condition, result) ->
-            when {
-              isElseBranch(branch) ->
-                IrElseBranchImpl(branch.startOffset, branch.endOffset, condition, result)
-              else /* IrBranch  */ ->
-                IrBranchImpl(branch.startOffset, branch.endOffset, condition, result)
-            }
+        val newBranches = decomposedResults.memoryOptimizedMap { (branch, condition, result) ->
+          when {
+            isElseBranch(branch) ->
+              IrElseBranchImpl(branch.startOffset, branch.endOffset, condition, result)
+            else /* IrBranch  */ ->
+              IrBranchImpl(branch.startOffset, branch.endOffset, condition, result)
           }
+        }
 
         // MODIFIED BY GOOGLE.
         // As we do not decompose branches of `if/else` returning Unit. We need to be sure that the
@@ -1055,8 +1054,9 @@ class BlockDecomposerTransformer(
         // ]
         // original code:
         // return expression.run { IrWhenImpl(startOffset, endOffset, type, origin, newBranches) }
-        val newWhen =
-          expression.run { IrWhenImpl(startOffset, endOffset, type, origin, newBranches) }
+        val newWhen = expression.run {
+          IrWhenImpl(startOffset, endOffset, type, origin, newBranches)
+        }
         return if (hasComposites) {
           check(expression.type == unitType)
           JsIrBuilder.buildComposite(expression.type, listOf(newWhen, unitValue))
