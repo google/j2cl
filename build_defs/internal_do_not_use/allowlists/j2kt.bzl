@@ -63,3 +63,9 @@ EXEMPT_FROM_NULLMARKED_ALLOWLIST = allowlists.of_packages([
 WEBASYNC_COROUTINES_ALLOWLIST = allowlists.of_packages([
     "//transpiler/javatests/com/google/j2cl/readable/java/j2ktwebasync",
 ])
+
+# Packages for which the K2K Kotlin cleaner post-processes J2KT-transpiled Kotlin sources.
+K2K_CLEANER_ALLOWLIST = allowlists.of_packages([
+    "//transpiler/javatests/com/google/j2cl/integration/...",
+    "//transpiler/javatests/com/google/j2cl/readable/...",
+])

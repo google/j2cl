@@ -1,5 +1,7 @@
 """Stub implementation containing j2kt_provider helpers."""
 
+J2KT_CLEANER_ATTRS = {}
+
 def _to_j2kt_jvm_name(name):
     """Convert a label name used in j2cl to be used in j2kt jvm"""
     if name.endswith("-j2cl"):
