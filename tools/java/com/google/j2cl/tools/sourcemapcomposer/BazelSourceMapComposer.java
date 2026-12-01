@@ -25,6 +25,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.kohsuke.args4j.Option;
 
@@ -34,6 +35,13 @@ final class BazelSourceMapComposer extends BazelWorker {
       name = "-excludeTargetExtension",
       usage = "Target source file extensions to exclude from the output.")
   List<String> excludeTargetExtensions = new ArrayList<>();
+
+  @Option(
+      name = "-copyIntermediateSourceMaps",
+      usage =
+          "Copy the intermediate source maps to the output, unless a composed source map is"
+              + " generated at the same path.")
+  boolean copyIntermediateSourceMaps = false;
 
   @Option(
       name = "-intermediate",
@@ -64,6 +72,15 @@ final class BazelSourceMapComposer extends BazelWorker {
       PartitionedSources target = separateOutSourceMaps(targetPaths);
 
       intermediate.sources.stream().forEach(f -> output.copyFile(f.sourcePath(), f.originalPath()));
+
+      if (copyIntermediateSourceMaps) {
+        // Copy the intermediate source maps that are not replaced by a composed source map.
+        Set<String> composedSourceMapPaths =
+            target.sourceMaps.stream().map(FileInfo::originalPath).collect(Collectors.toSet());
+        intermediate.sourceMaps.stream()
+            .filter(f -> !composedSourceMapPaths.contains(f.originalPath()))
+            .forEach(f -> output.copyFile(f.sourcePath(), f.originalPath()));
+      }
 
       target.sources.stream()
           .filter(f -> shouldCopySource(f, excludeTargetExtensions))
