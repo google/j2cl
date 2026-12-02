@@ -23,25 +23,23 @@ def _compile(
     Args:
       deps: List of dependency providers. This should be a list of `J2wasmInfo` and `JsInfo`s.
       exports: List of export providers. This should be a list of `J2wasmInfo` and `JsInfo`s.
-      artifact_suffix: The artifact suffix for the default feature set. Other feature sets will add
-        an additional suffix.
+      artifact_suffix: The artifact suffix for the feature set specified by the build setting.
+        Other feature sets add an additional suffix.
 
     Returns:
       A J2wasmInfo provider that contains a map from each feature set to the compilation struct
       for that compilation.
     """
 
-    build_setting_feature_set = ctx.attr._j2wasm_feature_set[BuildSettingInfo].value
+    build_setting_feature_set = _get_build_setting_feature_set(ctx)
 
     def _compile_for_feature_set(feature_set):
-        # Reduce redundancy by returning the identical compilation info if the requested feature set
-        # is the same as the build setting or is not present.
-        naming_feature_set = feature_set
-        if feature_set == build_setting_feature_set or feature_set == J2WASM_FEATURE_SET.DEFAULT:
-            naming_feature_set = ""
-            feature_set = build_setting_feature_set
+        feature_set_suffix = "-%s" % feature_set
 
-        feature_set_suffix = "-%s" % naming_feature_set if naming_feature_set else ""
+        # The feature set selected by the build setting produces the unsuffixed artifacts.
+        if feature_set == build_setting_feature_set:
+            feature_set_suffix = ""
+
         feature_artifact_suffix = artifact_suffix + feature_set_suffix
 
         # At this point, deps/exports are J2wasmInfo or JsInfo. j2cl_common.compile does not accept
@@ -128,6 +126,8 @@ def _create_j2wasm_feature_set_provider(mapping_fn):
             feature_set_map = {
                 feature_set: mapping_fn(feature_set)
                 for feature_set in J2WASM_FEATURE_SET_VALUES
+                # UNSPECIFIED is only a build setting value and is always resolved to DEFAULT.
+                if feature_set != J2WASM_FEATURE_SET.UNSPECIFIED
             },
         ),
         _is_j2wasm_provider = 1,
@@ -142,9 +142,16 @@ def _to_j2wasm_name(name):
         name = name[:-5]
     return "%s-j2wasm" % name
 
+def _get_build_setting_feature_set(ctx):
+    feature_set = ctx.attr._j2wasm_feature_set[BuildSettingInfo].value
+    if feature_set == J2WASM_FEATURE_SET.UNSPECIFIED:
+        return J2WASM_FEATURE_SET.DEFAULT
+    return feature_set
+
 j2wasm_common = struct(
     compile = _compile,
     create_j2wasm_info = _create_j2wasm_feature_set_provider,
+    get_build_setting_feature_set = _get_build_setting_feature_set,
     to_j2wasm_name = _to_j2wasm_name,
 )
 
@@ -171,7 +178,10 @@ J2WASM_TOOLCHAIN_ATTRS.update({
 })
 
 J2WASM_FEATURE_SET = struct(
-    DEFAULT = "",
+    # Defers to the build setting. If the build setting is also unspecified, DEFAULT is used.
+    UNSPECIFIED = "",
+    # No extra features enabled.
+    DEFAULT = "default",
     CUSTOM_DESCRIPTORS = "custom_descriptors",
     CUSTOM_DESCRIPTORS_JSINTEROP = "custom_descriptors_jsinterop",
 )

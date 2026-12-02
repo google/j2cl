@@ -4,10 +4,9 @@ Takes Java source, translates it into Wasm.
 This is an experimental tool and should not be used.
 """
 
-load("@bazel_skylib//rules:common_settings.bzl", "BuildSettingInfo")
 load(":j2cl_common.bzl", "get_bootclasspath", "get_java_toolchain", "get_jdk_system")
 load(":j2cl_js_common.bzl", "J2CL_JS_TOOLCHAIN_ATTRS", "j2cl_js_provider")
-load(":j2wasm_common.bzl", "J2WASM_FEATURE_SET", "J2WASM_TOOLCHAIN_ATTRS")
+load(":j2wasm_common.bzl", "J2WASM_FEATURE_SET", "J2WASM_TOOLCHAIN_ATTRS", "j2wasm_common")
 load(":provider.bzl", "J2wasmInfo")
 
 visibility(["//build_defs/..."])
@@ -96,8 +95,8 @@ exports = {compile, compileStreaming, instantiate, instantiateStreaming, instant
 
 def _impl_j2wasm_application(ctx):
     feature_set = ctx.attr.feature_set
-    if feature_set == J2WASM_FEATURE_SET.DEFAULT:
-        feature_set = ctx.attr._j2wasm_feature_set[BuildSettingInfo].value
+    if feature_set == J2WASM_FEATURE_SET.UNSPECIFIED:
+        feature_set = j2wasm_common.get_build_setting_feature_set(ctx)
 
     deps = _get_j2cl_infos_for_feature_set(ctx.attr.deps, feature_set)
     classpath = _get_all_classjars(deps).to_list()
@@ -350,7 +349,7 @@ _J2WASM_APP_ATTRS = {
     "source_map_base_url": attr.string(),
     # TODO(b/296477606): Remove when symbol map file can be linked from the binary for debugging.
     "enable_debug_info": attr.bool(default = False),
-    "feature_set": attr.string(default = J2WASM_FEATURE_SET.DEFAULT),
+    "feature_set": attr.string(default = J2WASM_FEATURE_SET.UNSPECIFIED),
     "_binaryen": attr.label(
         cfg = "exec",
         executable = True,

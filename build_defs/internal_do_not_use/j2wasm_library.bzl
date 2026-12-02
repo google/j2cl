@@ -8,7 +8,7 @@ load("@rules_java//java:defs.bzl", "JavaPluginInfo")
 load("//build_defs/internal_do_not_use:provider.bzl", "J2wasmInfo")
 load(":j2cl_js_common.bzl", "JsInfo")
 load(":j2cl_library_build_test.bzl", "build_test")
-load(":j2wasm_common.bzl", "J2WASM_FEATURE_SET", "J2WASM_TOOLCHAIN_ATTRS", "j2wasm_common")
+load(":j2wasm_common.bzl", "J2WASM_TOOLCHAIN_ATTRS", "j2wasm_common")
 
 visibility(["//build_defs/..."])
 
@@ -45,9 +45,10 @@ def _impl_j2wasm_library_rule(ctx):
     outputs = [
         ctx.outputs.jar,
     ]
-    default_feature_output = j2wasm_provider._private_.feature_set_map[J2WASM_FEATURE_SET.DEFAULT]._private_.output
-    if default_feature_output:
-        outputs.append(default_feature_output)
+    feature_set = j2wasm_common.get_build_setting_feature_set(ctx)
+    feature_output = j2wasm_provider._private_.feature_set_map[feature_set]._private_.output
+    if feature_output:
+        outputs.append(feature_output)
 
     return [DefaultInfo(files = depset(outputs)), j2wasm_provider]
 

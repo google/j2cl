@@ -64,7 +64,7 @@ config_setting(
 
 string_flag(
     name = "j2wasm_feature_set",
-    build_setting_default = J2WASM_FEATURE_SET.DEFAULT,
+    build_setting_default = J2WASM_FEATURE_SET.UNSPECIFIED,
     values = J2WASM_FEATURE_SET_VALUES,
 )
 
