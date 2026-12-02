@@ -16,6 +16,7 @@
 package autoboxing;
 
 import static com.google.j2cl.integration.testing.Asserts.assertEquals;
+import static com.google.j2cl.integration.testing.Asserts.assertNotSame;
 import static com.google.j2cl.integration.testing.Asserts.assertThrowsClassCastException;
 import static com.google.j2cl.integration.testing.Asserts.assertThrowsNullPointerException;
 import static com.google.j2cl.integration.testing.Asserts.assertTrue;
@@ -96,6 +97,11 @@ public class Main {
     assertTrue(boxToObject((short) 100) instanceof Short);
     assertTrue(boxToObject(true) instanceof Boolean);
     assertTrue(boxToObject('a') instanceof Character);
+
+    // Unary numeric promotion promotes byte, short, and char to int before boxing.
+    assertEquals(Integer.valueOf(100), boxToObject(+b));
+    assertEquals(Integer.valueOf(100), boxToObject(+s));
+    assertEquals(Integer.valueOf('a'), boxToObject(+c));
   }
 
   private static void testBox_numberAsDouble() {
@@ -388,6 +394,10 @@ public class Main {
   private static void testUnbox_byOperator() {
     // non side effect prefix operations
     Integer i = new Integer(1111);
+    if (!isJ2Kt()) {
+      // new Integer(...) does not create a distinct instance in J2KT.
+      assertNotSame(i, +i);
+    }
     i = +i;
     assertTrue(i.intValue() == 1111);
     i = -i;
@@ -397,6 +407,19 @@ public class Main {
     Boolean bool = new Boolean(true);
     bool = !bool;
     assertTrue(!bool.booleanValue());
+
+    Double boxedZero = 0.0;
+    assertEquals(Double.NEGATIVE_INFINITY, 1 / -boxedZero);
+    Float boxedFloatZero = 0.0f;
+    assertEquals(Float.NEGATIVE_INFINITY, 1 / -boxedFloatZero);
+
+    Byte boxedB = 1;
+    Short boxedS = 2;
+    Character boxedC = 'a';
+    assertEquals(1, +boxedB);
+    assertEquals(2, +boxedS);
+    assertEquals((int) 'a', +boxedC);
+    assertEquals("97", "" + +boxedC);
 
     // non side effect binary operations
     Integer i1 = new Integer(100);
@@ -482,6 +505,13 @@ public class Main {
     Ref<String> integerInStringRef = (Ref) new Ref<Integer>(1);
 
     assertThrowsClassCastException(() -> booleanInIntegerRef.field++, Integer.class);
+
+    assertThrowsClassCastException(
+        () -> {
+          Object unused = +booleanInIntegerRef.field;
+          throw new AssertionError(unused);
+        },
+        Integer.class);
 
     assertThrowsClassCastException(
         () -> {

@@ -17,6 +17,7 @@ package autoboxing
 
 import com.google.j2cl.integration.testing.Asserts.assertEquals
 import com.google.j2cl.integration.testing.Asserts.assertFalse
+import com.google.j2cl.integration.testing.Asserts.assertNotSame
 import com.google.j2cl.integration.testing.Asserts.assertThrowsClassCastException
 import com.google.j2cl.integration.testing.Asserts.assertThrowsNullPointerException
 import com.google.j2cl.integration.testing.Asserts.assertTrue
@@ -35,6 +36,8 @@ fun main(vararg unused: String) {
   testUnbox_byParameter()
   testUnbox_byAssignment()
   testUnbox_byOperator()
+  testUnbox_byOperator_throwsNPE()
+  testUnbox_byOperator_throwsCCE()
   testUnbox_fromTypeVariable<Long>()
   testUnbox_fromIntersectionType<Long>()
   testUnbox_conditionals()
@@ -80,6 +83,12 @@ private fun testBox_byParameter() {
   assertTrue(boxToObject(100.toShort()) is Short)
   assertTrue(boxToObject(true) is Boolean)
   assertTrue(boxToObject('a') is Char)
+
+  // Unary numeric promotion promotes Byte and Short to Int before boxing.
+  assertEquals(boxToObject(100), boxToObject(+b))
+  assertEquals(boxToObject(100), boxToObject(+s))
+  // Char does not define unary + operator in Kotlin.
+  // assertEquals(boxToObject('a'.code), boxToObject(+c))
 }
 
 private fun testBox_numberAsDouble() {
@@ -359,6 +368,23 @@ private fun testUnbox_byOperator() {
   bool.field = !bool.field
   assertTrue(!bool.field)
 
+  val uncachedInt: Int? = java.lang.Integer(1000) as Int?
+  assertNotSame(uncachedInt, +uncachedInt!!)
+
+  val boxedZero = Ref(0.0)
+  assertEquals(Double.NEGATIVE_INFINITY, 1 / -boxedZero.field)
+  val boxedFloatZero = Ref(0.0f)
+  assertEquals(Float.NEGATIVE_INFINITY, 1 / -boxedFloatZero.field)
+
+  val boxedB = Ref(1.toByte())
+  val boxedS = Ref(2.toShort())
+  // Char does not define unary + operator in Kotlin.
+  // val boxedC = Ref('a')
+  assertEquals(1, +boxedB.field)
+  assertEquals(2, +boxedS.field)
+  // assertEquals('a'.code, +boxedC.field)
+  assertEquals("1", "" + +boxedB.field)
+
   // non side effect binary operations
   val i1 = Ref(100)
   val i2 = Ref(200)
@@ -443,6 +469,14 @@ private fun testUnbox_byOperator_throwsCCE() {
   val expectedNumberClass = if (isJvm()) Number::class.java else Int::class.javaObjectType
   // Unboxing can cause ClassCastException.
   assertThrowsClassCastException({ booleanInIntegerRef.field++ }, expectedNumberClass)
+
+  assertThrowsClassCastException(
+    {
+      val unused: Any = +booleanInIntegerRef.field
+      throw AssertionError(unused)
+    },
+    expectedNumberClass,
+  )
 
   assertThrowsClassCastException(
     {
