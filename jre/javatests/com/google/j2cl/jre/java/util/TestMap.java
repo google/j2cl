@@ -772,6 +772,22 @@ abstract class TestMap extends TestObject {
     it2.next();
     map.clear();
     assertThrows(ConcurrentModificationException.class, () -> it2.next());
+
+    resetFull();
+    var it3 = map.entrySet().iterator();
+    Map.Entry val3 = it3.next();
+    int expectedSize = map.size() - 1;
+    map.remove(val3.getKey());
+    assertThrows(ConcurrentModificationException.class, () -> it3.remove());
+    assertEquals(expectedSize, map.size());
+
+    resetFull();
+    var it4 = map.entrySet().iterator();
+    it4.next();
+    map.clear();
+    assertThrows(ConcurrentModificationException.class, () -> it4.remove());
+    assertTrue(map.isEmpty());
+    assertEquals(0, map.size());
   }
 
   public void testFailFastKeySet() {
@@ -792,6 +808,22 @@ abstract class TestMap extends TestObject {
     it2.next();
     map.clear();
     assertThrows(ConcurrentModificationException.class, () -> it2.next());
+
+    resetFull();
+    var it3 = map.keySet().iterator();
+    Object val3 = it3.next();
+    int expectedSize = map.size() - 1;
+    map.remove(val3);
+    assertThrows(ConcurrentModificationException.class, () -> it3.remove());
+    assertEquals(expectedSize, map.size());
+
+    resetFull();
+    var it4 = map.keySet().iterator();
+    it4.next();
+    map.clear();
+    assertThrows(ConcurrentModificationException.class, () -> it4.remove());
+    assertTrue(map.isEmpty());
+    assertEquals(0, map.size());
   }
 
   public void testFailFastValues() {
@@ -812,6 +844,22 @@ abstract class TestMap extends TestObject {
     it2.next();
     map.clear();
     assertThrows(ConcurrentModificationException.class, () -> it2.next());
+
+    resetFull();
+    var it3 = map.values().iterator();
+    it3.next();
+    int expectedSize = map.size() - 1;
+    map.remove(map.keySet().iterator().next());
+    assertThrows(ConcurrentModificationException.class, () -> it3.remove());
+    assertEquals(expectedSize, map.size());
+
+    resetFull();
+    var it4 = map.values().iterator();
+    it4.next();
+    map.clear();
+    assertThrows(ConcurrentModificationException.class, () -> it4.remove());
+    assertTrue(map.isEmpty());
+    assertEquals(0, map.size());
   }
 
   public void testCompute() {

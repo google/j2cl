@@ -725,6 +725,7 @@ public class TreeMap<K, V> extends AbstractMap<K, V>
     @Override
     public void remove() {
       checkState(last != null);
+      checkConcurrentModification(modCount, expectedModCount);
       removeInternal(last);
       expectedModCount = modCount;
       last = null;

@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.ConcurrentModificationException;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -796,6 +797,59 @@ abstract class TreeMapTest<K extends @Nullable Object, V extends @Nullable Objec
       it.remove();
     }
     assertThrows(NoSuchElementException.class, () -> it.next());
+    _assertEmpty(map);
+  }
+
+  public void testFailFastIteratorRemove() {
+    K[] keys = getSortedKeys();
+    V[] values = getSortedValues();
+
+    // Single-element map (next == null after next()), followed by clear() then remove().
+    NavigableMap<K, V> map = createNavigableMap();
+    map.put(keys[0], values[0]);
+    Iterator<Entry<K, V>> it = map.entrySet().iterator();
+    it.next();
+    map.clear();
+    assertThrows(ConcurrentModificationException.class, () -> it.remove());
+    _assertEmpty(map);
+
+    // Two-element map where last is the root with a right child: clear() then remove() must not
+    // decrement size below 0 or resurrect the child as root.
+    map.put(keys[0], values[0]);
+    map.put(keys[1], values[1]);
+    Iterator<Entry<K, V>> it2 = map.entrySet().iterator();
+    assertEquals(keys[0], it2.next().getKey());
+    map.clear();
+    assertThrows(ConcurrentModificationException.class, () -> it2.remove());
+    _assertEmpty(map);
+
+    // Bounded submap iterator.remove() after put() and after clear().
+    map.put(keys[0], values[0]);
+    map.put(keys[1], values[1]);
+    Iterator<Entry<K, V>> subIt = map.tailMap(keys[1], true).entrySet().iterator();
+    assertEquals(keys[1], subIt.next().getKey());
+    map.put(keys[2], values[2]);
+    assertThrows(ConcurrentModificationException.class, () -> subIt.remove());
+    assertEquals(3, map.size());
+    map.clear();
+    assertThrows(ConcurrentModificationException.class, () -> subIt.remove());
+    _assertEmpty(map);
+
+    // Descending iterator.remove() after clear().
+    map.put(keys[0], values[0]);
+    map.put(keys[1], values[1]);
+    Iterator<K> descIt = map.navigableKeySet().descendingIterator();
+    assertEquals(keys[1], descIt.next());
+    map.clear();
+    assertThrows(ConcurrentModificationException.class, () -> descIt.remove());
+    _assertEmpty(map);
+
+    // Calling remove() before next() throws IllegalStateException even after concurrent
+    // modification.
+    map.put(keys[0], values[0]);
+    Iterator<K> freshIt = map.keySet().iterator();
+    map.clear();
+    assertThrows(IllegalStateException.class, () -> freshIt.remove());
     _assertEmpty(map);
   }
 
@@ -3269,11 +3323,6 @@ abstract class TreeMapTest<K extends @Nullable Object, V extends @Nullable Objec
 
   protected boolean isNaturalOrder() {
     return comparator == null;
-  }
-
-  @Override
-  protected boolean isFailFastExpected() {
-    return false;
   }
 
   @Override
