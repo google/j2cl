@@ -19,6 +19,7 @@
 package nativeinjection
 
 import javaemul.lang.*
+import jsinterop.annotations.JsEnum
 import jsinterop.annotations.JsMethod
 import kotlin.String
 import kotlin.Suppress
@@ -41,6 +42,16 @@ open class NativeClass {
   @JvmStatic
   @JsMethod
   external fun takesOtherType(value: QualifiedNativeMatch?): QualifiedNativeMatch?
+  
+  @JvmStatic
+  @JsMethod
+  external fun nativeStaticMethodWithJsEnum(e: SomeJsEnum?)
+ }
+ 
+ @JsEnum
+ enum class SomeJsEnum {
+  ONE,
+  TWO;
  }
  
  open class InnerClass {

@@ -3,6 +3,8 @@ goog.module('nativeinjection.NativeClass$impl');
 const j_l_Object = goog.require('java.lang.Object$impl');
 const $Util = goog.require('nativebootstrap.Util$impl');
 
+let BoxedComparableLightEnum = goog.forwardDeclare('javaemul.internal.Enums.BoxedComparableLightEnum$impl');
+let SomeJsEnum = goog.forwardDeclare('nativeinjection.NativeClass.SomeJsEnum$impl');
 let QualifiedNativeMatch = goog.forwardDeclare('some.other.pkg.SomeOtherName$impl');
 
 /**
@@ -32,6 +34,8 @@ class NativeClass extends j_l_Object {
  // native static notPublicNativeStaticMethod() 
  // /** @return {!QualifiedNativeMatch} */
  // native static takesOtherType(/** !QualifiedNativeMatch */ value) 
+ // 
+ // native static nativeStaticMethodWithJsEnum(/** ?SomeJsEnum */ e) 
  /** @nodts */
  static $clinit() {
   NativeClass.$clinit = () =>{};
@@ -107,6 +111,14 @@ NativeClass.notPublicNativeStaticMethod = function() {
 NativeClass.takesOtherType = function(value) {
   return value;
 };
+
+/**
+ * Replaces the native static method 'nativeStaticMethodWithJsEnum' in
+ * NativeClass.
+ * @param {?SomeJsEnum} e
+ * @public
+ */
+NativeClass.nativeStaticMethodWithJsEnum = function(e) {};
 
 
 exports = NativeClass;

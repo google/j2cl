@@ -5,6 +5,7 @@ const JavaLangObject = goog.requireType('java.lang.Object');
 const SomeOtherName = goog.requireType('some.other.pkg.SomeOtherName');
 const Class = goog.requireType('java.lang.Class');
 const j_l_Object = goog.requireType('java.lang.Object');
+const SomeJsEnum = goog.requireType('nativeinjection.NativeClass.SomeJsEnum');
 const QualifiedNativeMatch = goog.requireType('some.other.pkg.SomeOtherName');
 
 /** @const {typeof $j2wasm$externs.nativeinjection_NativeClass} */
@@ -71,4 +72,12 @@ NativeClass.notPublicNativeStaticMethod = function() {
 NativeClass.takesOtherType = function(value) {
   return value;
 };
+
+/**
+ * Replaces the native static method 'nativeStaticMethodWithJsEnum' in
+ * NativeClass.
+ * @param {?SomeJsEnum} e
+ * @public
+ */
+NativeClass.nativeStaticMethodWithJsEnum = function(e) {};
 });

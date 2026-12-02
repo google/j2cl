@@ -528,7 +528,7 @@ public class TypeDescriptors {
   }
 
   public static TypeDescriptor getEnumBoxType(TypeDescriptor typeDescriptor) {
-    checkState(AstUtils.isNonNativeJsEnum(typeDescriptor));
+    checkState(AstUtils.isBoxableJsEnumType(typeDescriptor));
     TypeDescriptor boxType =
         typeDescriptor.getJsEnumInfo().supportsComparable()
             ? TypeDescriptors.get().javaemulInternalBoxedComparableLightEnum

@@ -53,3 +53,11 @@ NativeClass.notPublicNativeStaticMethod = function() {
 NativeClass.takesOtherType = function(value) {
   return value;
 };
+
+/**
+ * Replaces the native static method 'nativeStaticMethodWithJsEnum' in
+ * NativeClass.
+ * @param {?SomeJsEnum} e
+ * @public
+ */
+NativeClass.nativeStaticMethodWithJsEnum = function(e) {};

@@ -15,6 +15,7 @@
  */
 package nativeinjection
 
+import jsinterop.annotations.JsEnum
 import jsinterop.annotations.JsMethod
 
 /**
@@ -28,6 +29,12 @@ class NativeClass {
     @JsMethod external fun nativeInstanceMethod(): String
   }
 
+  @JsEnum
+  enum class SomeJsEnum {
+    ONE,
+    TWO,
+  }
+
   companion object {
     @JvmStatic @JsMethod external fun nativeStaticMethod(): NativeClass
 
@@ -36,5 +43,7 @@ class NativeClass {
     @JvmStatic
     @JsMethod
     external fun takesOtherType(value: QualifiedNativeMatch): QualifiedNativeMatch
+
+    @JvmStatic @JsMethod external fun nativeStaticMethodWithJsEnum(e: SomeJsEnum?)
   }
 }

@@ -3,6 +3,7 @@
 (import "prototypes" "$nativeinjection.NativeClass.InnerClass.proto" (global $nativeinjection.NativeClass.InnerClass.proto (ref extern)))
 (import "prototypes" "$some.other.pkg.SomeOtherName.proto" (global $some.other.pkg.SomeOtherName.proto (ref extern)))
 (import "prototypes" "$some.other.pkg.SomeOtherName.InnerClass.proto" (global $some.other.pkg.SomeOtherName.InnerClass.proto (ref extern)))
+(import "prototypes" "$nativeinjection.NativeClass.SomeJsEnum.proto" (global $nativeinjection.NativeClass.SomeJsEnum.proto (ref extern)))
 
 ;;; NativeString NativeClass.nativeInstanceMethod()
 (func $js_import_m_nativeInstanceMethod__java_lang_String@nativeinjection.NativeClass (import "imports" "nativeinjection.NativeClass.nativeInstanceMethod#0#i")
@@ -24,6 +25,11 @@
 (func $js_import_m_takesOtherType__nativeinjection_QualifiedNativeMatch__nativeinjection_QualifiedNativeMatch@nativeinjection.NativeClass (import "imports" "nativeinjection.NativeClass.takesOtherType#1")
  (param $value (ref null extern))
  (result (ref null extern))
+)
+
+;;; void NativeClass.nativeStaticMethodWithJsEnum(WasmExtern e)
+(func $js_import_m_nativeStaticMethodWithJsEnum__nativeinjection_NativeClass_SomeJsEnum__void@nativeinjection.NativeClass (import "imports" "nativeinjection.NativeClass.nativeStaticMethodWithJsEnum#1")
+ (param $e (ref null extern))
 )
 
 ;;; NativeString InnerClass.nativeInstanceMethod()

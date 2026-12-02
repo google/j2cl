@@ -15,6 +15,7 @@
  */
 package nativeinjection;
 
+import jsinterop.annotations.JsEnum;
 import jsinterop.annotations.JsMethod;
 
 public class NativeClass {
@@ -29,6 +30,15 @@ public class NativeClass {
 
   @JsMethod
   public static native QualifiedNativeMatch takesOtherType(QualifiedNativeMatch value);
+
+  @JsEnum
+  public enum SomeJsEnum {
+    ONE,
+    TWO
+  }
+
+  @JsMethod
+  public static native void nativeStaticMethodWithJsEnum(SomeJsEnum e);
 
   public static class InnerClass {
     @JsMethod

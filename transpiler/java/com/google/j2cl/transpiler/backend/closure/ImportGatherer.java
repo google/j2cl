@@ -313,7 +313,7 @@ public class ImportGatherer extends AbstractVisitor {
           ImportCategory.AJD_DEPENDENCY);
     }
 
-    if (AstUtils.isNonNativeJsEnum(typeDescriptor)) {
+    if (AstUtils.isBoxableJsEnumType(typeDescriptor)) {
       collectForJsDoc(TypeDescriptors.getEnumBoxType(typeDescriptor.toRawTypeDescriptor()));
     }
 

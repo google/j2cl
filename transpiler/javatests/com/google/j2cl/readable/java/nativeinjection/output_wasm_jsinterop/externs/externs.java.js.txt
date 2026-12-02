@@ -28,6 +28,23 @@ $j2wasm$externs.nativeinjection_NativeClass.notPublicNativeStaticMethod = functi
 $j2wasm$externs.nativeinjection_NativeClass.takesOtherType = function(/** $j2wasm$externs.some_other_pkg_SomeOtherName */ value) {};
 
 /**
+ */
+$j2wasm$externs.nativeinjection_NativeClass.nativeStaticMethodWithJsEnum = function(/** ?$j2wasm$externs.nativeinjection_NativeClass_SomeJsEnum */ e) {};
+
+/**
+ * @interface
+ */
+$j2wasm$externs.nativeinjection_NativeClass_SomeJsEnum$value_type = function() {};
+
+/**
+ * @enum {!$j2wasm$externs.nativeinjection_NativeClass_SomeJsEnum$value_type}
+ */
+$j2wasm$externs.nativeinjection_NativeClass_SomeJsEnum = {
+ ONE: {},
+ TWO: {},
+};
+
+/**
  * @abstract
  * @extends {$j2wasm$externs.java_lang_Object}
  * @constructor
