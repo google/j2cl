@@ -462,6 +462,8 @@ def j2wasm_application(name, defines = dict(), **kwargs):
             "--partial-inlining-ifs=4",
             "-fimfs=25",
             # Specific list of passes:
+            # Two cycles of GUFA followed by two rounds of -O3.
+            # First cycle:
             "--gufa",
             "--unsubtyping",
             "-O3",
@@ -470,9 +472,8 @@ def j2wasm_application(name, defines = dict(), **kwargs):
             "-O3",
             "--cfp-reftest",
             "--optimize-j2cl",
-            "-O3",
-            "--cfp-reftest",
-            "--optimize-j2cl",
+
+            # Second cycle (global effects are generated for its last -O3 round):
             "--gufa",
             "--unsubtyping",
             "-O3",
