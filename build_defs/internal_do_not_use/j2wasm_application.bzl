@@ -31,17 +31,11 @@ const options = { "builtins": ["js-string", "js-prototypes"] , "importedStringCo
  * @suppress {checkTypes} Externs are missing options parameter (phase 2)
  */
 async function instantiateStreaming(urlOrResponse) {
-  const useMagicStringImports = %USE_MAGIC_STRING_IMPORTS%;
-  if (useMagicStringImports) {
-    // Shortcut for magic import case.
-    const response = typeof urlOrResponse == "string" ? fetch(urlOrResponse) : urlOrResponse;
-    // Must set j2wasmJsConstructors before instantiating because it is read by the start function.
-    globalThis.j2wasmJsConstructors = jsConstructors;
-    const {instance} = await WebAssembly.instantiateStreaming(response, getImports(), options);
-    return instance;
-  }
-  const module = await compileStreaming(urlOrResponse);
-  return instantiate(module);
+  const response = typeof urlOrResponse == "string" ? fetch(urlOrResponse) : urlOrResponse;
+  // Must set j2wasmJsConstructors before instantiating because it is read by the start function.
+  globalThis.j2wasmJsConstructors = jsConstructors;
+  const {instance} = await WebAssembly.instantiateStreaming(response, getImports(), options);
+  return instance;
 }
 
 /**
@@ -72,7 +66,7 @@ async function compile(moduleBuffer) {
 async function instantiate(module) {
   // Must set j2wasmJsConstructors before instantiating because it is read by the start function.
   globalThis.j2wasmJsConstructors = jsConstructors;
-  const instance = await WebAssembly.instantiate(module, prepareImports(module));
+  const instance = await WebAssembly.instantiate(module, getImports());
   return instance;
 }
 
@@ -93,22 +87,8 @@ function instantiateBlocking(moduleBuffer) {
   const module = new WebAssembly.Module(moduleBuffer, options);
   // Must set j2wasmJsConstructors before instantiating because it is read by the start function.
   globalThis.j2wasmJsConstructors = jsConstructors;
-  const instance = new WebAssembly.Instance(module, prepareImports(module));
+  const instance = new WebAssembly.Instance(module, getImports());
   return instance;
-}
-
-/**
- * @param {!WebAssembly.Module} module
- * @return {!Object<string, *>}
- */
-function prepareImports(module) {
-  const imports = getImports();
-  const stringConsts = WebAssembly.Module.customSections(module, "string.consts")[0];
-  if (stringConsts) {
-    const decodedConsts = new TextDecoder().decode(stringConsts);
-    imports["string.const"] = JSON.parse(decodedConsts);
-  }
-  return imports;
 }
 
 exports = {compile, compileStreaming, instantiate, instantiateStreaming, instantiateBlocking};
@@ -190,11 +170,7 @@ def _impl_j2wasm_application(ctx):
     input = ctx.outputs.wat
     input_source_map = None
     binaryen_symbolmap = ctx.actions.declare_file(ctx.label.name + ".binaryen.symbolmap")
-    binaryen_args = ctx.attr.binaryen_args
-    if ctx.attr.use_magic_string_imports:
-        magic_imports_flag = "--string-lowering-magic-imports-assert"
-        binaryen_args = [magic_imports_flag if x == "--string-lowering" else x for x in binaryen_args]
-    stages = _extract_stages(binaryen_args)
+    stages = _extract_stages(ctx.attr.binaryen_args)
     current_stage = 0
     for stage_args in stages:
         current_stage += 1
@@ -293,13 +269,11 @@ def _impl_j2wasm_application(ctx):
     # Make the actual JS imports mapping file using the template.
     js_module = ctx.actions.declare_file(ctx.label.name + ".js")
     module_name = ctx.label.name.replace("-", "_")
-    use_magic_string_imports = str(ctx.attr.use_magic_string_imports).lower()
     ctx.actions.run_shell(
         inputs = [ctx.outputs.jsimports],
         outputs = [js_module],
         command = "echo '%s' " % _JS_IMPORTS_TEMPLATE +
                   "| sed -e 's/%%MODULE_NAME%%/%s/g' " % module_name +
-                  "| sed -e 's/%%USE_MAGIC_STRING_IMPORTS%%/%s/g' " % use_magic_string_imports +
                   "| sed -e '/%%IMPORTS%%/r %s' -e '//d ' " % ctx.outputs.jsimports.path +
                   ">> %s" % js_module.path,
         mnemonic = "J2wasmApp",
@@ -376,7 +350,6 @@ _J2WASM_APP_ATTRS = {
     "source_map_base_url": attr.string(),
     # TODO(b/296477606): Remove when symbol map file can be linked from the binary for debugging.
     "enable_debug_info": attr.bool(default = False),
-    "use_magic_string_imports": attr.bool(default = False),
     "feature_set": attr.string(default = J2WASM_FEATURE_SET.DEFAULT),
     "_binaryen": attr.label(
         cfg = "exec",
@@ -549,7 +522,7 @@ def j2wasm_application(name, defines = dict(), **kwargs):
             # Final round: lower strings, clean up the types and finish with a size
             # focused round (which includes remove-unused-module-elements and
             # reorder-globals).
-            "--string-lowering",
+            "--string-lowering-magic-imports-assert",
             "--unsubtyping",
             "--type-merging",
         ] + round_prelude + [
@@ -578,7 +551,7 @@ def j2wasm_application(name, defines = dict(), **kwargs):
         binaryen_args = [
             "--debuginfo",
             "--intrinsic-lowering",
-            "--string-lowering",
+            "--string-lowering-magic-imports-assert",
             # Remove the intrinsic import declarations which are not removed by lowering itself.
             "--remove-unused-module-elements",
         ],

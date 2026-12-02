@@ -83,13 +83,6 @@ if (typeof isJetStreamDriver !== 'undefined') {
 }
 
 function addPolyfills() {
-  // Add a simple TextDecoder polyfill. Will be removed soon with magic-string imports.
-  goog.global['TextDecoder'] = class {
-    /** @suppress {checkTypes} JSC_ILLEGAL_PROPERTY_ACCESS */
-    ["decode"](buffer) {
-      return String.fromCharCode.apply(null, new Uint8Array(buffer));
-    }
-  };
   // Add placeholders for atob and btoa. These are only available in browser, but are not used.
   goog.global['atob'] = (a) => {
     throw new Error('atob not supported');
