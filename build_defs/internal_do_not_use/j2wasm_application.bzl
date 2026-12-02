@@ -443,15 +443,12 @@ def j2wasm_application(name, defines = dict(), **kwargs):
             # The pass that merges itables into vtables needs to be run only once as the first pass.
             "--merge-j2cl-itables",
             "-O3",
-            "--cfp-reftest",
             "--optimize-j2cl",
             "--gufa",
             "--unsubtyping",
             "-O3",
-            "--cfp-reftest",
             "--optimize-j2cl",
             "-O3",
-            "--cfp-reftest",
             "--optimize-j2cl",
 
             # Stage 2
@@ -467,21 +464,17 @@ def j2wasm_application(name, defines = dict(), **kwargs):
             "--gufa",
             "--unsubtyping",
             "-O3",
-            "--cfp-reftest",
             "--optimize-j2cl",
             "-O3",
-            "--cfp-reftest",
             "--optimize-j2cl",
 
             # Second cycle (global effects are generated for its last -O3 round):
             "--gufa",
             "--unsubtyping",
             "-O3",
-            "--cfp-reftest",
             "--optimize-j2cl",
             "--generate-global-effects",
             "-O3",
-            "--cfp-reftest",
             "--optimize-j2cl",
 
             # Stage 3
@@ -504,12 +497,10 @@ def j2wasm_application(name, defines = dict(), **kwargs):
             "--unsubtyping",
             # Get several rounds of -O3 after intrinsic lowering.
             "-O3",
-            "--cfp-reftest",
             "--optimize-j2cl",
         ] + round_prelude + [
             "-O3",
             "--optimize-j2cl",
-            "--cfp-reftest",
             # Specialize functions for their call contexts, e.g. for constant
             # arguments.
             "--monomorphize",
@@ -517,6 +508,8 @@ def j2wasm_application(name, defines = dict(), **kwargs):
             "--generate-global-effects",
         ] + round_prelude + [
             "-O3",
+            # -O3 already runs cfp-reftest before its function passes, but the final -Os
+            # round only runs cfp. Run it once more after the last -O3 round.
             "--cfp-reftest",
             "--optimize-j2cl",
 
