@@ -1,4 +1,3 @@
-load("@rules_closure//closure:defs.bzl", "closure_js_library")
 load("@rules_license//rules:license.bzl", "license")
 load("//build_defs:rules.bzl", "j2cl_alias")
 
@@ -20,10 +19,9 @@ license(
 exports_files(["LICENSE"])
 
 # JRE emulation
-# This is not an alias since it is intended only for js targets not j2cl targets
-closure_js_library(
+alias(
     name = "jre",
-    exports = ["//jre/java:jre"],
+    actual = "//jre/java:jre",
 )
 
 alias(
