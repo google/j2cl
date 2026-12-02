@@ -105,7 +105,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
@@ -2830,8 +2829,7 @@ public class JsInteropRestrictionsChecker {
     }
 
     // The qualifier and the arguments of the call are also evaluated before the instance exists.
-    Stream.concat(Stream.of(ctorCall.getQualifier()), ctorCall.getArguments().stream())
-        .filter(Objects::nonNull)
+    Stream.concat(Stream.ofNullable(ctorCall.getQualifier()), ctorCall.getArguments().stream())
         .forEach(expression ->
             expression.accept(
                 new AbstractVisitor() {

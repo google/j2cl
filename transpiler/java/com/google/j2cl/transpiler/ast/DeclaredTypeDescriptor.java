@@ -1524,8 +1524,8 @@ public abstract non-sealed class DeclaredTypeDescriptor extends TypeDescriptor {
       checkState(superTypeDescriptor == null);
       superTypeDescriptor = TypeDescriptors.get().javaLangObject;
     }
-    return Stream.concat(getInterfaceTypeDescriptors().stream(), Stream.of(superTypeDescriptor))
-        .filter(Predicates.notNull());
+    return Stream.concat(
+        getInterfaceTypeDescriptors().stream(), Stream.ofNullable(superTypeDescriptor));
   }
 
   /** Returns all the supertypes of this type including itself. */

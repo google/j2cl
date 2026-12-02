@@ -216,15 +216,13 @@ abstract class WasmTypeLayout {
             ? getJavaType().getSuperInterfaceTypeDescriptors()
             : getTypeDescriptor().getInterfaceTypeDescriptors();
     // Follows the same order as TypeDeclaration.getAllSuperInterfaces().
-    WasmTypeLayout wasmSupertypeLayout = getWasmSupertypeLayout();
     return Stream.concat(
             declaredInterfaces.stream()
                 .map(DeclaredTypeDescriptor::getTypeDeclaration)
                 .flatMap(i -> Stream.concat(Stream.of(i), i.getAllSuperInterfaces().stream()))
                 .filter(not(TypeDeclaration::isNative)),
-            wasmSupertypeLayout == null
-                ? Stream.empty()
-                : wasmSupertypeLayout.getAllSuperInterfaces().stream())
+            Stream.ofNullable(getWasmSupertypeLayout())
+                .flatMap(s -> s.getAllSuperInterfaces().stream()))
         .collect(toImmutableSet());
   }
 

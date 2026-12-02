@@ -23,7 +23,6 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.MoreCollectors.toOptional;
 import static java.util.function.Predicate.isEqual;
 
-import com.google.common.base.Predicates;
 import com.google.common.collect.ImmutableList;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.j2cl.common.HasSourcePosition;
@@ -288,8 +287,7 @@ public class Type extends Node implements HasSourcePosition, HasJsNameInfo, HasR
       superTypeDescriptor = TypeDescriptors.get().javaLangObject;
     }
     return Stream.concat(
-            getSuperInterfaceTypeDescriptors().stream(), Stream.of(superTypeDescriptor))
-        .filter(Predicates.notNull());
+        getSuperInterfaceTypeDescriptors().stream(), Stream.ofNullable(superTypeDescriptor));
   }
 
   public TypeDeclaration getDeclaration() {

@@ -22,7 +22,6 @@ import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import com.google.auto.value.AutoValue;
 import com.google.auto.value.extension.memoized.Memoized;
 import com.google.common.base.Joiner;
-import com.google.common.base.Predicates;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -581,8 +580,8 @@ public abstract class TypeDeclaration
     // backend. That superclass is not reflected in the type model, so the depth is adjusted here to
     // preserve the ordering invariant.
     return (isJsFunctionImplementation() ? 2 : 1)
-        + Stream.concat(Stream.of(getSuperTypeDescriptor()), getInterfaceTypeDescriptors().stream())
-            .filter(Predicates.notNull())
+        + Stream.concat(
+                Stream.ofNullable(getSuperTypeDescriptor()), getInterfaceTypeDescriptors().stream())
             .mapToInt(i -> i.getTypeDeclaration().getTypeHierarchyDepth())
             .max()
             .orElse(0);
