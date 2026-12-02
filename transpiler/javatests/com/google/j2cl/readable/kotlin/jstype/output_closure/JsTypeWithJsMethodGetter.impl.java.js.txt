@@ -1,0 +1,53 @@
+goog.module('jstype.JsTypeWithJsMethodGetter$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let Integer = goog.forwardDeclare('java.lang.Integer$impl');
+
+/**
+ * @final
+ */
+class JsTypeWithJsMethodGetter extends j_l_Object {
+ 
+ constructor() {
+  JsTypeWithJsMethodGetter.$clinit();
+  super();
+  /**@type {Integer} @nodts*/
+  this.f_foo__jstype_JsTypeWithJsMethodGetter_;
+  this.$ctor__jstype_JsTypeWithJsMethodGetter__void();
+ }
+ /** @nodts */
+ $ctor__jstype_JsTypeWithJsMethodGetter__void() {
+  this.$ctor__java_lang_Object__void();
+  this.f_foo__jstype_JsTypeWithJsMethodGetter_ = Integer.valueOf(0);
+ }
+ /** @final @return {Integer} */
+ getRenamedFoo() {
+  return this.f_foo__jstype_JsTypeWithJsMethodGetter_;
+ }
+ 
+ set foo(/** Integer */ set__) {
+  this.f_foo__jstype_JsTypeWithJsMethodGetter_ = set__;
+ }
+ /** @nodts */
+ static $clinit() {
+  JsTypeWithJsMethodGetter.$clinit = () =>{};
+  JsTypeWithJsMethodGetter.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof JsTypeWithJsMethodGetter;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  Integer = goog.module.get('java.lang.Integer$impl');
+ }
+}
+$Util.$setClassMetadata(JsTypeWithJsMethodGetter, 'jstype.JsTypeWithJsMethodGetter');
+
+exports = JsTypeWithJsMethodGetter;
+
+//# sourceMappingURL=JsTypeWithJsMethodGetter.js.map

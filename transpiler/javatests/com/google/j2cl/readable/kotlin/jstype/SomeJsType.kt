@@ -15,6 +15,7 @@
  */
 package jstype
 
+import jsinterop.annotations.JsMethod
 import jsinterop.annotations.JsPackage
 import jsinterop.annotations.JsType
 
@@ -75,6 +76,12 @@ open class SomeJvmFields<T>() {
   private var privateField: Int = 0
   @JvmField internal var packageField: Int = 0
   @JvmField protected var protectedField: Int = 0
+}
+
+@JsType
+class JsTypeWithJsMethodGetter {
+  // Tests changing the default JsProperty behavior only for the getter.
+  @get:JsMethod(name = "getRenamedFoo") var foo: Int? = 0
 }
 
 private fun testAccessingSeparatelyCompiledJsProperty() {
