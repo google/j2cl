@@ -719,11 +719,21 @@ public class WasmConstructsGenerator {
    * Returns the type that owns the JavaScript prototype for this type. It might be itself or a
    * superclass.
    *
-   * <p>If no supertype has a JS prototype, returns null.
+   * <p>Returns null if no supertype has a JS prototype or if the type is represented as a JS
+   * primitive.
    */
   @Nullable
   private static TypeDeclaration getOwnerOfJsPrototype(@Nullable TypeDeclaration typeDeclaration) {
     if (typeDeclaration == null) {
+      return null;
+    }
+    if (TypeDescriptors.isBoxedTypeAsJsPrimitives(typeDeclaration.toDescriptor())) {
+      // Types represented as JS primitives are converted in Object.toJs and never escape to JS as
+      // Wasm structs. Leaving their vtable prototype as null avoids referencing the imported
+      // Object prototype global, which blocks Binaryen Precompute constant folding of String
+      // literals.
+      // TODO(b/592346138): Remove this workaround once Binaryen Precompute handles struct fields
+      // initialized from imported globals.
       return null;
     }
     if (hasOwnWasmJsPrototype(typeDeclaration)) {
