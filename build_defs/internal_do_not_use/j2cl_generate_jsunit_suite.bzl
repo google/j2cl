@@ -18,8 +18,8 @@ j2cl_generate_jsunit_suite(
 
 jsunit_test(
   name = "test",
-  srcs = [":CodeGen.js.zip"],
-  deps = [":CodeGen"],
+  srcs = [":CodeGen"],
+  deps = [":CodeGen_lib"],
   ...
 )
 
@@ -38,7 +38,7 @@ def j2cl_generate_jsunit_suite(name, test_class, deps, tags = []):
 
     # This target triggers our Java annotation processor and generates the
     # plumbing between a jsunit_test and transpiled JUnit tests
-    # It's outputs are:
+    # Its outputs are:
     #  - test_summary.json that lists all jsunit test suites
     #  - A .testsuite file for every JUnit test containing a jsunit tests suite
     #  - A Java class (JsType) that contains the bridge between the jsunit test
@@ -70,42 +70,44 @@ def j2cl_generate_jsunit_suite(name, test_class, deps, tags = []):
         generate_j2wasm_library = False,
     )
 
-    native.filegroup(
-        name = name + "_test_artifacts",
-        srcs = [":%s_lib" % name],
-        output_group = "test_artifacts",
-        testonly = True,
-        tags = tags,
-        visibility = ["//visibility:private"],
+    _extract_jsunit_suite(
+        name = name,
+        test_lib = ":%s_lib" % name,
+        testonly = 1,
+        tags = ["manual", "notap"] + (tags or []),
     )
 
-    # The Java annotation processor on the above target generates jsunit suites
+def _extract_jsunit_suite_impl(ctx):
+    # The Java annotation processor on test_lib generates jsunit suites
     # (.testsuite files), but the same jar file also contains unrelated things
-    # (e.g. class files), this genrules takes the jar file as input and creates
-    # a new zip file that only contains the generated javascript (.testsuite
-    # renamed to .js) and the test_summary.json file.
-    # This is the format that jsunit_test will later expect.
-    # TODO(goktug): use j2cl_library directly from jsunit_test instead of
-    # extracting files from jar (output js zip can include all the required
-    # files.)
-    native.genrule(
-        name = name,
-        srcs = [":%s_test_artifacts" % name],
-        outs = [name + ".js.zip"],
-        cmd = """
-            set -u
-            TMP=$$(mktemp -d)
-            OUTPUT_ZIP="$$(pwd)/$@"
-            unzip -q $< "*.testsuite" "*.json" -d $$TMP
-            (
-              cd $$TMP
-              for f in $$(find . -name "*.testsuite"); do
-                mv $$f $${f/.testsuite/.js}
-              done
-              zip -q -r "$$OUTPUT_ZIP" .
-            )
-            rm -rf $$TMP
-        """,
-        testonly = 1,
-        tags = ["manual", "notap"],
+    # (e.g. class files). This action takes the jar file as input and creates
+    # a tree artifact directory that only contains the generated javascript
+    # (.testsuite renamed to .js) and the test_summary.json file.
+    test_artifacts = ctx.attr.test_lib[OutputGroupInfo].test_artifacts.to_list()
+    output_js = ctx.actions.declare_directory("%s.js" % ctx.label.name)
+    ctx.actions.run_shell(
+        inputs = test_artifacts,
+        outputs = [output_js],
+        command = """
+            set -eu
+            unzip -q %s "*.testsuite" "*.json" -d %s
+            for f in $(find %s -name "*.testsuite"); do
+              mv "$f" "${f/.testsuite/.js}"
+            done
+        """ % (test_artifacts[0].path, output_js.path, output_js.path),
+        mnemonic = "J2clExtractJsUnitSuite",
     )
+
+    return [
+        DefaultInfo(files = depset([output_js])),
+    ]
+
+_extract_jsunit_suite = rule(
+    implementation = _extract_jsunit_suite_impl,
+    attrs = {
+        "test_lib": attr.label(
+            mandatory = True,
+            providers = [OutputGroupInfo],
+        ),
+    },
+)

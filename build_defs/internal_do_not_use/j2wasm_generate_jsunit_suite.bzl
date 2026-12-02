@@ -120,29 +120,49 @@ def j2wasm_generate_jsunit_suite(
     wasm_module_name = wasm_target.replace("-", "_") + ".j2wasm"
     processed_wasm_path = wasm_path.replace("/", "\\/")
 
-    native.genrule(
+    _extract_j2wasm_jsunit_suite(
         name = name,
-        srcs = [out_jar],
-        outs = [name + ".js.zip"],
-        cmd = """
-            set -u
-            TMP=$$(mktemp -d)
-            OUTPUT_ZIP="$$(pwd)/$@"
-            unzip -q $< "*.testsuite" "*.json" -d $$TMP
-            (
-                cd $$TMP
-                for f in $$(find . -name "*.testsuite"); do
-                    sed -i -e 's/REPLACEMENT_MODULE_NAME_PLACEHOLDER/{wasm_module_name}/' $$f
-                    sed -i -e 's/REPLACEMENT_BUILD_PATH_PLACEHOLDER/{processed_wasm_path}/' $$f
-                    mv $$f $${{f/.testsuite/.js}}
-                done
-                zip -q -r "$$OUTPUT_ZIP" .
-            )
-            rm -rf $$TMP
-        """.format(
-            wasm_module_name = wasm_module_name,
-            processed_wasm_path = processed_wasm_path,
-        ),
+        jar = out_jar,
+        wasm_module_name = wasm_module_name,
+        processed_wasm_path = processed_wasm_path,
         testonly = 1,
         tags = tags + ["manual", "notap"],
     )
+
+def _extract_j2wasm_jsunit_suite_impl(ctx):
+    output_js = ctx.actions.declare_directory("%s.js" % ctx.label.name)
+    ctx.actions.run_shell(
+        inputs = [ctx.file.jar],
+        outputs = [output_js],
+        command = """
+            set -eu
+            unzip -q {jar} "*.testsuite" "*.json" -d {out}
+            for f in $(find {out} -name "*.testsuite"); do
+                sed -i -e 's/REPLACEMENT_MODULE_NAME_PLACEHOLDER/{wasm_module_name}/' "$f"
+                sed -i -e 's/REPLACEMENT_BUILD_PATH_PLACEHOLDER/{processed_wasm_path}/' "$f"
+                mv "$f" "${{f/.testsuite/.js}}"
+            done
+        """.format(
+            jar = ctx.file.jar.path,
+            out = output_js.path,
+            wasm_module_name = ctx.attr.wasm_module_name,
+            processed_wasm_path = ctx.attr.processed_wasm_path,
+        ),
+        mnemonic = "J2wasmExtractJsUnitSuite",
+    )
+
+    return [
+        DefaultInfo(files = depset([output_js])),
+    ]
+
+_extract_j2wasm_jsunit_suite = rule(
+    implementation = _extract_j2wasm_jsunit_suite_impl,
+    attrs = {
+        "jar": attr.label(
+            mandatory = True,
+            allow_single_file = [".jar"],
+        ),
+        "wasm_module_name": attr.string(mandatory = True),
+        "processed_wasm_path": attr.string(mandatory = True),
+    },
+)

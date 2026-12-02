@@ -16,6 +16,7 @@ def j2cl_js_provider(
         deps = [],
         exports = [],
         artifact_suffix = "",
+        # buildifier: disable=unused-variable
         generate_ijs_tree_artifact_for_tree_artifact_srcs = True):
     """ Creates a js provider from provided sources, deps and exports. """
 
@@ -111,8 +112,8 @@ def j2cl_web_test(
 
     testsuite_file_name = name + "_test.js"
 
-    # unzip generated_suite.js.zip and take 1 testsuite js file
-    # fail if multiple testsuites or suiteclasses are provided
+    # Extract 1 testsuite js file from generated_suite.js directory.
+    # Fail if multiple testsuites or suiteclasses are provided.
     native.genrule(
         name = "gen" + name + "_test.js",
         srcs = [src],
@@ -120,10 +121,8 @@ def j2cl_web_test(
             testsuite_file_name,
         ],
         cmd = "\n".join([
-            "TMP=$$(mktemp -d)",
             "WD=$$(pwd)",
-            "unzip -q -o $(locations %s) *.js -d $$TMP" % src,
-            "cd $$TMP",
+            "cd $(execpath %s)" % src,
             "if [ $$(find . -name *.js | wc -l) -ne 1 ]; then",
             "  echo \"%s\"" % fail_multiple_testsuites,
             "  exit 1",
@@ -133,8 +132,7 @@ def j2cl_web_test(
             "  echo \"%s\"" % fail_suiteclass,
             "  exit 1",
             "fi",
-            "mv \"$$testsuite\" $$WD/$@;",
-            "rm -rf $$TMP",
+            "cp \"$$testsuite\" $$WD/$@;",
         ]),
         testonly = 1,
     )
