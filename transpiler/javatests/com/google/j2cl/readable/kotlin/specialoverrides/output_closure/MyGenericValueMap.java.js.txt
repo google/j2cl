@@ -1,0 +1,16 @@
+goog.module('specialoverrides.MyGenericValueMap');
+
+goog.require('java.lang.Object');
+goog.require('java.lang.String');
+goog.require('java.util.Collection');
+goog.require('java.util.Map');
+goog.require('java.util.Map.Entry');
+goog.require('java.util.Set');
+goog.require('java.util.function.BiConsumer');
+goog.require('java.util.function.BiFunction');
+goog.require('java.util.function.Function');
+goog.require('nativebootstrap.Util');
+goog.require('vmbootstrap.Casts');
+
+const MyGenericValueMap = goog.require('specialoverrides.MyGenericValueMap$impl');
+exports = MyGenericValueMap;

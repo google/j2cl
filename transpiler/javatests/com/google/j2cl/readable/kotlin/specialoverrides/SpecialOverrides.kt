@@ -174,6 +174,18 @@ abstract class SpecializesMyGeneric : MyGenericList<String>() {
   }
 }
 
+abstract class MyGenericValueMap<V> : MutableMap<String, V> {
+  override fun get(key: String): V? {
+    return null
+  }
+}
+
+abstract class SpecializesMyGenericValueMap : MyGenericValueMap<String>() {
+  override fun get(key: String): String? {
+    return null
+  }
+}
+
 fun callRemove(list: MutableList<String>, intList: MutableList<Int>) {
   // Calls java.util.List.remove(Object), which must not be confused with List.remove(int) (i.e.
   // Kotlin's `removeAt`).

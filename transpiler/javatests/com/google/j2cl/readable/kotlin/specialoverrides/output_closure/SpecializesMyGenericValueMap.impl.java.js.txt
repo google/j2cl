@@ -1,0 +1,108 @@
+goog.module('specialoverrides.SpecializesMyGenericValueMap$impl');
+
+const $Util = goog.require('nativebootstrap.Util$impl');
+const MyGenericValueMap = goog.require('specialoverrides.MyGenericValueMap$impl');
+
+let j_l_String = goog.forwardDeclare('java.lang.String$impl');
+let Map = goog.forwardDeclare('java.util.Map$impl');
+let $Casts = goog.forwardDeclare('vmbootstrap.Casts$impl');
+
+/**
+ * @abstract
+ * @extends {MyGenericValueMap<string>}
+ */
+class SpecializesMyGenericValueMap extends MyGenericValueMap {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts */
+ $ctor__specialoverrides_SpecializesMyGenericValueMap__void() {
+  this.$ctor__specialoverrides_MyGenericValueMap__void();
+ }
+ /** @nodts @return {?string} */
+ m_get__java_lang_String__java_lang_String(/** string */ key) {
+  return null;
+ }
+ /** @final @override @return {?string} */
+ get(/** * */ key) {
+  if (!j_l_String.$isInstance(key)) {
+   return null;
+  }
+  return this.m_get__java_lang_String__java_lang_String(/**@type {string}*/ (key));
+ }
+ /** @abstract @nodts @return {?string} */
+ m_remove__java_lang_String__java_lang_String(/** string */ key) {}
+ /** @final @override @return {?string} */
+ remove(/** * */ key) {
+  if (!j_l_String.$isInstance(key)) {
+   return null;
+  }
+  return this.m_remove__java_lang_String__java_lang_String(/**@type {string}*/ (key));
+ }
+ /** @abstract @nodts @return {boolean} */
+ m_containsValue__java_lang_String__boolean(/** string */ value) {}
+ /** @final @override @return {boolean} */
+ containsValue(/** * */ value) {
+  if (!j_l_String.$isInstance(value)) {
+   return false;
+  }
+  return this.m_containsValue__java_lang_String__boolean(/**@type {string}*/ (value));
+ }
+ /** @nodts @return {string} */
+ m_getOrDefault__java_lang_String__java_lang_String__java_lang_String(/** string */ key, /** string */ defaultValue) {
+  return /**@type {string}*/ ($Casts.$to(Map.m_getOrDefault__$default__java_util_Map__java_lang_Object__java_lang_Object__java_lang_Object(this, /**@type {?}*/ (key), /**@type {?}*/ (defaultValue)), j_l_String));
+ }
+ /** @final @nodts @return {string} */
+ m_getOrDefault__java_lang_Object__java_lang_String__java_lang_String(/** * */ key, /** string */ defaultValue) {
+  if (!j_l_String.$isInstance(key)) {
+   return defaultValue;
+  }
+  return this.m_getOrDefault__java_lang_String__java_lang_String__java_lang_String(/**@type {string}*/ (key), defaultValue);
+ }
+ //Bridge method.
+ /** @final @override @suppress{visibility} @return {string} */
+ getOrDefault(/** * */ key, /** string */ defaultValue) {
+  return this.m_getOrDefault__java_lang_Object__java_lang_String__java_lang_String(key, /**@type {string}*/ ($Casts.$to(defaultValue, j_l_String)));
+ }
+ //Bridge method.
+ /** @final @override @nodts @suppress{visibility} @return {?string} */
+ m_get__java_lang_String__java_lang_Object(/** string */ key) {
+  return this.m_get__java_lang_String__java_lang_String(key);
+ }
+ //Bridge method.
+ /** @final @override @nodts @suppress{visibility} @return {?string} */
+ m_remove__java_lang_String__java_lang_Object(/** string */ key) {
+  return this.m_remove__java_lang_String__java_lang_String(key);
+ }
+ /** @nodts */
+ static $clinit() {
+  SpecializesMyGenericValueMap.$clinit = () =>{};
+  SpecializesMyGenericValueMap.$loadModules();
+  MyGenericValueMap.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof SpecializesMyGenericValueMap;
+ }
+ /** @abstract @override @suppress{visibility} */
+ clear() {}
+ /** @abstract @override @suppress{visibility} @return {boolean} */
+ isEmpty() {}
+ /** @abstract @override @suppress{visibility} @return {string} */
+ put(/** string */ key, /** string */ value) {}
+ /** @abstract @override @suppress{visibility} */
+ putAll(/** Map<?, ?> */ t) {}
+ 
+ /** @nodts */
+ static $loadModules() {
+  j_l_String = goog.module.get('java.lang.String$impl');
+  Map = goog.module.get('java.util.Map$impl');
+  $Casts = goog.module.get('vmbootstrap.Casts$impl');
+ }
+}
+$Util.$setClassMetadata(SpecializesMyGenericValueMap, 'specialoverrides.SpecializesMyGenericValueMap');
+
+exports = SpecializesMyGenericValueMap;
+
+//# sourceMappingURL=SpecializesMyGenericValueMap.js.map
