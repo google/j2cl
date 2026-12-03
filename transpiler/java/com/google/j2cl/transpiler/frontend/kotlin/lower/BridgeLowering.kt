@@ -574,7 +574,17 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
     addFunction {
         startOffset = this@addSpecialBridge.startOffset
         endOffset = this@addSpecialBridge.startOffset
-        modality = if (specialBridge.isFinal) Modality.FINAL else Modality.OPEN
+        // MODIFIED BY GOOGLE
+        // Generic special bridges can be re-emitted in subclasses with a narrower return type
+        // (different JVM descriptor, same JS method name). Keep them non-final so Closure does not
+        // reject the override (javac still sees final in kotlinc's ABI jar).
+        //
+        // Original code:
+        // modality = if (specialBridge.isFinal) Modality.FINAL else Modality.OPEN
+        modality =
+          if (specialBridge.isFinal && !specialBridge.needsGenericSignature) Modality.FINAL
+          else Modality.OPEN
+        // END OF MODIFICATIONS
         origin =
           if (specialBridge.isSynthetic) IrDeclarationOrigin.BRIDGE
           else IrDeclarationOrigin.BRIDGE_SPECIAL

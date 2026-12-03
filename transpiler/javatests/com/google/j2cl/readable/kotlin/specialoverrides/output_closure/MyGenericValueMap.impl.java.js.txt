@@ -31,7 +31,7 @@ class MyGenericValueMap extends j_l_Object {
  m_get__java_lang_String__java_lang_Object(/** string */ key) {
   return null;
  }
- /** @final @override @return {?V} */
+ /** @override @return {?V} */
  get(/** * */ key) {
   if (!j_l_String.$isInstance(key)) {
    return null;
@@ -40,7 +40,7 @@ class MyGenericValueMap extends j_l_Object {
  }
  /** @abstract @nodts @return {?V} */
  m_remove__java_lang_String__java_lang_Object(/** string */ key) {}
- /** @final @override @return {?V} */
+ /** @override @return {?V} */
  remove(/** * */ key) {
   if (!j_l_String.$isInstance(key)) {
    return null;
@@ -49,19 +49,19 @@ class MyGenericValueMap extends j_l_Object {
  }
  /** @abstract @nodts @return {!Set<string>} */
  m_getKeys__java_util_Set() {}
- /** @final @override @return {!Set<string>} */
+ /** @override @return {!Set<string>} */
  keySet() {
   return this.m_getKeys__java_util_Set();
  }
  /** @abstract @nodts @return {!Collection<V>} */
  m_getValues__java_util_Collection() {}
- /** @final @override @return {!Collection<V>} */
+ /** @override @return {!Collection<V>} */
  values() {
   return this.m_getValues__java_util_Collection();
  }
  /** @abstract @nodts @return {!Set<!Entry<string, V>>} */
  m_getEntries__java_util_Set() {}
- /** @final @override @return {!Set<!Entry<string, V>>} */
+ /** @override @return {!Set<!Entry<string, V>>} */
  entrySet() {
   return this.m_getEntries__java_util_Set();
  }

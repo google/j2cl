@@ -42,7 +42,7 @@ class MyIntIntMap extends j_l_Object {
   }
   return this.m_containsKey__int__boolean((/**@type {!Integer}*/ ($Casts.$to(key, Integer))).intValue());
  }
- /** @final @nodts @return {number} */
+ /** @nodts @return {number} */
  m_getOrDefault__java_lang_Object__int__int(/** * */ key, /** number */ defaultValue) {
   if (!Integer.$isInstance(key)) {
    return defaultValue;
@@ -51,7 +51,7 @@ class MyIntIntMap extends j_l_Object {
  }
  /** @abstract @nodts @return {Integer} */
  m_remove__int__java_lang_Integer(/** number */ key) {}
- /** @final @override @return {Integer} */
+ /** @override @return {Integer} */
  remove(/** * */ key) {
   if (!Integer.$isInstance(key)) {
    return null;
@@ -60,19 +60,19 @@ class MyIntIntMap extends j_l_Object {
  }
  /** @abstract @nodts @return {!Set<!Integer>} */
  m_getKeys__java_util_Set() {}
- /** @final @override @return {!Set<!Integer>} */
+ /** @override @return {!Set<!Integer>} */
  keySet() {
   return this.m_getKeys__java_util_Set();
  }
  /** @abstract @nodts @return {!Collection<!Integer>} */
  m_getValues__java_util_Collection() {}
- /** @final @override @return {!Collection<!Integer>} */
+ /** @override @return {!Collection<!Integer>} */
  values() {
   return this.m_getValues__java_util_Collection();
  }
  /** @abstract @nodts @return {!Set<!Entry<!Integer, !Integer>>} */
  m_getEntries__java_util_Set() {}
- /** @final @override @return {!Set<!Entry<!Integer, !Integer>>} */
+ /** @override @return {!Set<!Entry<!Integer, !Integer>>} */
  entrySet() {
   return this.m_getEntries__java_util_Set();
  }
@@ -87,7 +87,7 @@ class MyIntIntMap extends j_l_Object {
  }
  /** @abstract @nodts @return {Integer} */
  m_get__int__java_lang_Integer(/** number */ key) {}
- /** @final @override @return {Integer} */
+ /** @override @return {Integer} */
  get(/** * */ key) {
   if (!Integer.$isInstance(key)) {
    return null;

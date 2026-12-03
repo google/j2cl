@@ -43,7 +43,7 @@ class MyTExtendsStringTExtendsStringMap extends j_l_Object {
   }
   return this.m_containsKey__java_lang_String__boolean(/**@type {T}*/ (key));
  }
- /** @final @nodts @return {T} */
+ /** @nodts @return {T} */
  m_getOrDefault__java_lang_Object__java_lang_String__java_lang_String(/** * */ key, /** T */ defaultValue) {
   if (!j_l_String.$isInstance(key)) {
    return defaultValue;
@@ -52,7 +52,7 @@ class MyTExtendsStringTExtendsStringMap extends j_l_Object {
  }
  /** @abstract @nodts @return {?T} */
  m_remove__java_lang_String__java_lang_String(/** T */ key) {}
- /** @final @override @return {?T} */
+ /** @override @return {?T} */
  remove(/** * */ key) {
   if (!j_l_String.$isInstance(key)) {
    return null;
@@ -61,19 +61,19 @@ class MyTExtendsStringTExtendsStringMap extends j_l_Object {
  }
  /** @abstract @nodts @return {!Set<T>} */
  m_getKeys__java_util_Set() {}
- /** @final @override @return {!Set<T>} */
+ /** @override @return {!Set<T>} */
  keySet() {
   return this.m_getKeys__java_util_Set();
  }
  /** @abstract @nodts @return {!Collection<T>} */
  m_getValues__java_util_Collection() {}
- /** @final @override @return {!Collection<T>} */
+ /** @override @return {!Collection<T>} */
  values() {
   return this.m_getValues__java_util_Collection();
  }
  /** @abstract @nodts @return {!Set<!Entry<T, T>>} */
  m_getEntries__java_util_Set() {}
- /** @final @override @return {!Set<!Entry<T, T>>} */
+ /** @override @return {!Set<!Entry<T, T>>} */
  entrySet() {
   return this.m_getEntries__java_util_Set();
  }
@@ -88,7 +88,7 @@ class MyTExtendsStringTExtendsStringMap extends j_l_Object {
  }
  /** @abstract @nodts @return {?T} */
  m_get__java_lang_String__java_lang_String(/** T */ key) {}
- /** @final @override @return {?T} */
+ /** @override @return {?T} */
  get(/** * */ key) {
   if (!j_l_String.$isInstance(key)) {
    return null;

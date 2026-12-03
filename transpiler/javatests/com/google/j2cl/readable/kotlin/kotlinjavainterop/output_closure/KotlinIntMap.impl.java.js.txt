@@ -126,7 +126,7 @@ class KotlinIntMap extends JavaIntMap {
  m_getSize__int() {
   return super.size();
  }
- /** @final @override @return {Integer} */
+ /** @override @return {Integer} */
  remove(/** * */ key) {
   if (!($Equality.$same(key, null) || Integer.$isInstance(key))) {
    return null;
@@ -147,7 +147,7 @@ class KotlinIntMap extends JavaIntMap {
   }
   return this.m_containsValue__java_lang_Integer__boolean(/**@type {Integer}*/ (value));
  }
- /** @final @override @return {Integer} */
+ /** @override @return {Integer} */
  get(/** * */ key) {
   if (!($Equality.$same(key, null) || Integer.$isInstance(key))) {
    return null;
@@ -164,19 +164,19 @@ class KotlinIntMap extends JavaIntMap {
   }
   return this.m_remove__java_lang_Integer__java_lang_Integer__boolean(/**@type {Integer}*/ (key), /**@type {Integer}*/ (value));
  }
- /** @final @override @return {!Set<!Entry<!Integer, !Integer>>} */
+ /** @override @return {!Set<!Entry<!Integer, !Integer>>} */
  entrySet() {
   return this.m_getEntries__java_util_Set();
  }
- /** @final @override @return {!Set<!Integer>} */
+ /** @override @return {!Set<!Integer>} */
  keySet() {
   return this.m_getKeys__java_util_Set();
  }
- /** @final @override @return {!Collection<!Integer>} */
+ /** @override @return {!Collection<!Integer>} */
  values() {
   return this.m_getValues__java_util_Collection();
  }
- /** @final @nodts @return {number} */
+ /** @nodts @return {number} */
  m_getOrDefault__java_lang_Object__java_lang_Integer__int(/** * */ key, /** Integer */ defaultValue) {
   if (!($Equality.$same(key, null) || Integer.$isInstance(key))) {
    return defaultValue.intValue();
