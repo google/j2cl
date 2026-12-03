@@ -17,7 +17,9 @@ package jsinteroptests;
 
 import static com.google.j2cl.integration.testing.Asserts.assertEquals;
 import static com.google.j2cl.integration.testing.Asserts.assertNotNull;
+import static com.google.j2cl.integration.testing.Asserts.assertTrue;
 
+import java.util.Arrays;
 import jsinterop.annotations.JsMethod;
 import jsinterop.annotations.JsPackage;
 import jsinterop.annotations.JsType;
@@ -27,6 +29,7 @@ public class JsTypeArrayTest {
   public static void testAll() {
     testJsTypeArray_asAField();
     testJsTypeArray_asAParam();
+    testArrayMetadata_notEnumerable();
   }
 
   @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Object")
@@ -70,4 +73,37 @@ public class JsTypeArrayTest {
 
   @JsMethod(namespace = "jsinteroptests.JsTypeArrayTestHelper")
   private static native void fillArrayParam(SimpleJsTypeAsAParamHolder holder);
+
+  private static void testArrayMetadata_notEnumerable() {
+    // The Java type information attached to arrays should not be observable when enumerating the
+    // array properties from JavaScript.
+    Object array = new int[2];
+    assertEquals("0,1", getEnumerablePropertyNames(array));
+    assertTrue(array instanceof int[]);
+
+    array = new int[2][3];
+    assertEquals("0,1", getEnumerablePropertyNames(array));
+    assertEquals("0,1,2", getEnumerablePropertyNames(((int[][]) array)[1]));
+    assertTrue(array instanceof int[][]);
+    assertTrue(((int[][]) array)[1] instanceof int[]);
+
+    array = new String[] {"a", "b"};
+    assertEquals("0,1", getEnumerablePropertyNames(array));
+    assertTrue(array instanceof String[]);
+
+    array = createVarargsArray("a", "b");
+    assertEquals("0,1", getEnumerablePropertyNames(array));
+    assertTrue(array instanceof String[]);
+
+    array = Arrays.copyOf((String[]) array, 1);
+    assertEquals("0", getEnumerablePropertyNames(array));
+    assertTrue(array instanceof String[]);
+  }
+
+  private static String[] createVarargsArray(String... strings) {
+    return strings;
+  }
+
+  @JsMethod(namespace = "jsinteroptests.JsTypeArrayTestHelper")
+  private static native String getEnumerablePropertyNames(Object object);
 }

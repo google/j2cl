@@ -17,6 +17,7 @@ package jsinteroptests
 
 import com.google.j2cl.integration.testing.Asserts.assertEquals
 import com.google.j2cl.integration.testing.Asserts.assertNotNull
+import com.google.j2cl.integration.testing.Asserts.assertTrue
 import jsinterop.annotations.JsMethod
 import jsinterop.annotations.JsPackage
 import jsinterop.annotations.JsType
@@ -26,6 +27,7 @@ object JsTypeArrayTest {
   fun testAll() {
     testJsTypeArray_asAField()
     testJsTypeArray_asAParam()
+    testArrayMetadata_notEnumerable()
   }
 
   @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Object")
@@ -71,4 +73,30 @@ object JsTypeArrayTest {
   @JsMethod(namespace = "jsinteroptests.JsTypeArrayTestHelper")
   @JvmStatic
   private external fun fillArrayParam(holder: SimpleJsTypeAsAParamHolder)
+
+  private fun testArrayMetadata_notEnumerable() {
+    // The Java type information attached to arrays should not be observable when enumerating the
+    // array properties from JavaScript.
+    var array: Any = IntArray(2)
+    assertEquals("0,1", getEnumerablePropertyNames(array))
+    assertTrue(array is IntArray)
+
+    array = IntArray(2) { it }
+    assertEquals("0,1", getEnumerablePropertyNames(array))
+    assertTrue(array is IntArray)
+
+    array = Array(2) { IntArray(3) }
+    assertEquals("0,1", getEnumerablePropertyNames(array))
+    assertEquals("0,1,2", getEnumerablePropertyNames(array[1]))
+    assertTrue(array is Array<*>)
+    assertTrue(array[1] is IntArray)
+
+    array = arrayOf("a", "b")
+    assertEquals("0,1", getEnumerablePropertyNames(array))
+    assertTrue(array is Array<*>)
+  }
+
+  @JsMethod(namespace = "jsinteroptests.JsTypeArrayTestHelper")
+  @JvmStatic
+  private external fun getEnumerablePropertyNames(o: Any): String
 }

@@ -26,6 +26,18 @@ let Objects = goog.forwardDeclare('vmbootstrap.Objects$impl');
 const Util = goog.require('nativebootstrap.Util$impl');
 
 /**
+ * The property key for the metadata of the arrays created via this class.
+ *
+ * A symbol is used so that the metadata is not observable by JavaScript code
+ * that inspects the arrays through their string keys (e.g. for-in loops,
+ * Object.keys, structured cloning). Its description is only kept in debug mode
+ * to minimize code size.
+ *
+ * @const {symbol}
+ */
+const ARRAY_METADATA = goog.DEBUG ? Symbol('$$arrayMetadata') : Symbol();
+
+/**
  * Static Array helper and devirtualized functions.
  *
  * @public
@@ -88,7 +100,7 @@ class Arrays {
     // TODO(b/229137602): Use Array when it stops confusing JsCompiler.
     const array = new globalThis.Array(length);
     if (metadata) {
-      array.$$arrayMetadata = metadata;
+      array[ARRAY_METADATA] = metadata;
     }
 
     if (dimensionLengths.length > 1) {
@@ -186,7 +198,7 @@ class Arrays {
     // TODO(b/229137602): Use Array when it stops confusing JsCompiler.
     const array = new globalThis.Array(currentDimensionLength);
     if (leafType && leafTypeIsInstance) {
-      array.$$arrayMetadata = Arrays.$createMetadata_(
+      array[ARRAY_METADATA] = Arrays.$createMetadata_(
           leafType, leafTypeIsInstance, numberOfDimensions || 1);
     }
 
@@ -228,7 +240,7 @@ class Arrays {
    */
   static $stampTypeInternal_(
       array, leafType, leafTypeIsInstance, opt_dimensionCount) {
-    array.$$arrayMetadata = Arrays.$createMetadata_(
+    /** @type {?} */ (array)[ARRAY_METADATA] = Arrays.$createMetadata_(
         leafType, leafTypeIsInstance, opt_dimensionCount || 1);
     return array;
   }
@@ -239,7 +251,7 @@ class Arrays {
    * @public
    */
   static $isStamped(array) {
-    return !!array.$$arrayMetadata;
+    return !!(/** @type {?} */ (array))[ARRAY_METADATA];
   }
 
   static $getElementInitialValue(array) {
@@ -311,7 +323,8 @@ class Arrays {
    * @public
    */
   static $copyType(array, otherArray) {
-    array.$$arrayMetadata = Arrays.$getMetadata_(otherArray);
+    /** @type {?} */ (array)[ARRAY_METADATA] =
+        Arrays.$getMetadata_(otherArray);
   }
 
   /**
@@ -507,8 +520,7 @@ class Arrays {
    * @private
    */
   static $getMetadata_(array) {
-    const enhancedArray = /** @type {!Arrays.EnhancedArray_} */ (array);
-    return enhancedArray.$$arrayMetadata;
+    return /** @type {?} */ (array)[ARRAY_METADATA];
   }
 
   /**
@@ -538,17 +550,6 @@ class Arrays {
  * @private
  */
 Arrays.Metadata_;
-
-/**
- * Arrays.Metadata_ enhanced Array.
- *
- * @typedef {{
- *   $$arrayMetadata: ?Arrays.Metadata_,
- *   length: number
- * }}
- * @private
- */
-Arrays.EnhancedArray_;
 
 
 /**

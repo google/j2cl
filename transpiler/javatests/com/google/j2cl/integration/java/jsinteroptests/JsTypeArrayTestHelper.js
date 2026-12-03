@@ -28,3 +28,17 @@ exports.fillArrayField = function(holder) {
 exports.fillArrayParam = function(holder) {
   holder.setArrayParam([{}, {}]);
 };
+
+/**
+ * Returns the comma separated names of the properties visited by a for-in loop.
+ *
+ * @param {!Object} object
+ * @return {string}
+ */
+exports.getEnumerablePropertyNames = function(object) {
+  const names = [];
+  for (const name in object) {
+    names.push(name);
+  }
+  return names.join(',');
+};
