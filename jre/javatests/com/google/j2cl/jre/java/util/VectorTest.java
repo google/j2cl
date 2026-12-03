@@ -75,4 +75,25 @@ public class VectorTest extends ListTestBase {
 
     assertThrows(ArrayIndexOutOfBoundsException.class, () -> v.setSize(-1));
   }
+
+  public void testSetSize() {
+    Vector<String> v = new Vector<String>();
+    v.add("a");
+
+    // Grow beyond the initial capacity.
+    v.setSize(100);
+    assertEquals(100, v.size());
+    assertEquals("a", v.get(0));
+    assertNull(v.get(99));
+    v.set(99, "b");
+    assertEquals("b", v.get(99));
+
+    // Shrink and then grow back within the capacity.
+    v.setSize(1);
+    assertEquals(1, v.size());
+    v.setSize(100);
+    assertEquals(100, v.size());
+    assertEquals("a", v.get(0));
+    assertNull(v.get(99));
+  }
 }

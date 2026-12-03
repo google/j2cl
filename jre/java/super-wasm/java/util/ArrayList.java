@@ -160,7 +160,7 @@ public class ArrayList<E> extends ArrayListBase<E> {
       return;
     }
     if (newSize > oldSize) {
-      ArrayHelper.grow(array, newSize);
+      ensureCapacity(newSize);
     } else {
       Arrays.fill(array, newSize, oldSize, null);
     }
