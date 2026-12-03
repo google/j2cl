@@ -64,7 +64,7 @@ public interface LongStream extends BaseStream<Long, LongStream> {
 
   static Builder builder() {
     return new Builder() {
-      private PrimitiveLists.Long items = new PrimitiveLists.Long();
+      private PrimitiveLists.Long items = PrimitiveLists.createForLong();
 
       @Override
       public void accept(long t) {
