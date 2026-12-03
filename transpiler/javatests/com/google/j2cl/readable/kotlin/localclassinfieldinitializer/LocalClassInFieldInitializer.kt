@@ -15,6 +15,8 @@
  */
 package localclassinfieldinitializer
 
+var condition = true
+
 class LocalClassInFieldInitializer {
   var r: (String) -> Unit = {
     class Local {
@@ -24,7 +26,7 @@ class LocalClassInFieldInitializer {
   }
 
   var s =
-    if (true) {
+    if (condition) {
       class Local {}
       Local()
       1
