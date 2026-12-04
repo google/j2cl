@@ -54,6 +54,7 @@ import javax.annotation.Nullable;
 import javax.tools.Diagnostic;
 import javax.tools.Diagnostic.Kind;
 import javax.tools.DiagnosticCollector;
+import javax.tools.DiagnosticListener;
 import javax.tools.JavaFileObject;
 import javax.tools.StandardLocation;
 import javax.tools.ToolProvider;
@@ -87,12 +88,6 @@ public class JavacParser {
 
     problems.abortIfCancelled();
     try {
-      DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();
-      Context context = new Context();
-      // Register the cancellation-aware compiler components to ensure that cancellation is checked
-      // during parsing and type checking.
-      CancellationChecker.register(context, problems);
-
       Path sourceGenPath = options.getSourceGenPath();
       Path classGenPath = options.getClassGenPath();
       JavacTaskImpl task =
@@ -102,11 +97,9 @@ public class JavacParser {
               options.getAnnotationProcessorPath(),
               getJavacOptions(options),
               fileInfoBySourcePath.keySet().stream().map(Path::of).collect(toImmutableList()),
-              diagnostics,
               sourceGenPath,
               classGenPath,
-              problems,
-              context);
+              problems);
 
       List<CompilationUnitTree> javacCompilationUnits = Lists.newArrayList();
       task.addTaskListener(
@@ -148,7 +141,7 @@ public class JavacParser {
       task.parse();
       task.analyze();
 
-      reportDiagnosticErrors(diagnostics, problems);
+      reportDiagnosticErrors(task.getContext(), problems);
       problems.abortIfHasErrors();
 
       JavaEnvironment javaEnvironment =
@@ -177,7 +170,6 @@ public class JavacParser {
       Predicate<String> supportedAnnotationFilter,
       Problems problems) {
     try {
-      var diagnostics = new DiagnosticCollector<JavaFileObject>();
       var task =
           createCompilationTask(
               classpaths.stream()
@@ -188,12 +180,10 @@ public class JavacParser {
               /* processorPath= */ ImmutableList.of(),
               getJavacOptionsBuilder().build(),
               /* sources= */ ImmutableList.of(),
-              diagnostics,
               /* sourceGenPath= */ null,
               /* classGenPath= */ null,
-              problems,
-              new Context());
-      reportDiagnosticErrors(diagnostics, problems);
+              problems);
+      reportDiagnosticErrors(task.getContext(), problems);
       return new JavaEnvironment(task.getContext(), supportedAnnotationFilter, problems);
     } catch (IOException e) {
       problems.fatal(FatalError.CANNOT_OPEN_FILE, e.getMessage());
@@ -207,14 +197,19 @@ public class JavacParser {
       List<Path> processorPath,
       List<String> javacOptions,
       Collection<Path> sources,
-      DiagnosticCollector<JavaFileObject> diagnostics,
       Path sourceGenPath,
       Path classGenPath,
-      Problems problems,
-      Context context)
+      Problems problems)
       throws IOException {
     JavacTool compiler = (JavacTool) ToolProvider.getSystemJavaCompiler();
     problems.abortIfCancelled();
+
+    Context context = new Context();
+    // Register the cancellation-aware compiler components to ensure that cancellation is checked
+    // during parsing and type checking.
+    CancellationChecker.register(context, problems);
+    DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();
+    context.put(DiagnosticListener.class, diagnostics);
 
     JavacFileManager fileManager =
         (JavacFileManager)
@@ -240,11 +235,11 @@ public class JavacParser {
     }
     return (JavacTaskImpl)
         compiler.getTask(
-            null,
+            /* out= */ null,
             fileManager,
-            diagnostics,
+            /* diagnosticListener= */ null, // registered in context
             javacOptions,
-            null,
+            /* classes= */ null,
             fileManager.getJavaFileObjectsFromPaths(sources),
             context);
   }
@@ -304,17 +299,13 @@ public class JavacParser {
 
   private static record JavacOption(String key, @Nullable String value) {}
 
-  private static void reportDiagnosticErrors(
-      DiagnosticCollector<JavaFileObject> diagnosticCollector, Problems problems) {
-    for (Diagnostic<? extends JavaFileObject> diagnostic : diagnosticCollector.getDiagnostics()) {
+  private static void reportDiagnosticErrors(Context context, Problems problems) {
+    var diagnosticCollector = (DiagnosticCollector<?>) context.get(DiagnosticListener.class);
+    for (Diagnostic<?> diagnostic : diagnosticCollector.getDiagnostics()) {
       if (diagnostic.getKind() == Kind.ERROR) {
         String errorMessage = diagnostic.getMessage(Locale.US);
-        if (diagnostic.getSource() != null) {
-          problems.error(
-              (int) diagnostic.getLineNumber(),
-              diagnostic.getSource().getName(),
-              "%s",
-              errorMessage);
+        if (diagnostic.getSource() instanceof JavaFileObject source) {
+          problems.error((int) diagnostic.getLineNumber(), source.getName(), "%s", errorMessage);
         } else {
           problems.error("%s", errorMessage);
         }
