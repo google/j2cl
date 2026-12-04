@@ -39,17 +39,9 @@ public final class ArrayHelper {
   public static <T> T clone(T array, int fromIndex, int toIndex) {
     Object[] result = unsafeClone(array, fromIndex, toIndex);
     // array.slice doesn't expand if toIndex > array.length
-    int length = result.length;
     int requestedLength = toIndex - fromIndex;
-    if (requestedLength > length) {
-      Object initialValue = getElementInitialValue(array);
-      if (initialValue == null) {
-        setLength(result, requestedLength);
-      } else {
-        for (int i = length; i < requestedLength; ++i) {
-          result[i] = initialValue;
-        }
-      }
+    if (requestedLength > result.length) {
+      growImpl(result, requestedLength, getElementInitialValue(array));
     }
     return (T) ArrayStamper.stampJavaTypeInfo(result, array);
   }
@@ -80,11 +72,27 @@ public final class ArrayHelper {
   }
 
   /**
-   * Resize the array to accommodate requested length. For JavaScript this is same as setting the
-   * length.
+   * Resize the array to accommodate requested length. For JavaScript the array is grown in place.
    */
   public static <T> T grow(T array, int length) {
-    return setLength(array, length);
+    growImpl(array, length, getElementInitialValue(array));
+    return array;
+  }
+
+  private static void growImpl(Object array, int length, Object initialValue) {
+    if (initialValue == null) {
+      // The new elements don't need to be initialized since the JS default value (i.e. undefined)
+      // is a valid initial value (i.e. null).
+      setLength(array, length);
+      return;
+    }
+    // Append the initial values instead of setting the length to avoid leaving holes in the array,
+    // which would make the array less efficient (e.g. "holey" arrays in V8) and expose undefined
+    // as the value of uninitialized elements.
+    NativeArray nativeArray = asNativeArray(array);
+    for (int i = nativeArray.length; i < length; i++) {
+      nativeArray.push(initialValue);
+    }
   }
 
   public static void push(Object[] array, Object o) {
