@@ -17,11 +17,13 @@ package com.google.j2cl.transpiler.passes;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
+import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.j2cl.transpiler.ast.TypeDescriptor.replaceTypeDescriptors;
 
 import com.google.common.collect.ArrayListMultimap;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
@@ -63,9 +65,11 @@ public class OptimizeAutoValue extends LibraryNormalizationPass {
       return;
     }
 
+    // Note that collecting the types requires traversing the whole library, so the list of types is
+    // only recomputed after the type structure is modified.
+    ImmutableList<Type> types = library.streamTypes().collect(toImmutableList());
     Set<TypeDeclaration> inlinableTypes =
-        library
-            .streamTypes()
+        types.stream()
             .filter(OptimizeAutoValue::canBeInlinedTo)
             .map(Type::getDeclaration)
             .collect(toImmutableSet());
@@ -74,16 +78,19 @@ public class OptimizeAutoValue extends LibraryNormalizationPass {
       return;
     }
 
-    inlineImplementationTypes(library, inlinableTypes);
-    optimizeAsValueTypes(library);
+    Set<TypeDeclaration> inlinedSuperTypes = inlineImplementationTypes(types, inlinableTypes);
+    // Update the related type references in the AST and remove the inlined implementation types.
+    rewriteTypeReferences(library, createTypeReplacer(inlinedSuperTypes));
+
+    // Re-collect the types because rewriting type references removed the inlined implementation
+    // types from the library.
+    optimizeAsValueTypes(library.streamTypes().collect(toImmutableList()));
   }
 
-  private static void inlineImplementationTypes(
-      Library library, Set<TypeDeclaration> optimizableTypes) {
-
+  private static Set<TypeDeclaration> inlineImplementationTypes(
+      List<Type> types, Set<TypeDeclaration> optimizableTypes) {
     ImmutableMap<TypeDeclaration, Type> superTypeToInlinedType =
-        library
-            .streamTypes()
+        types.stream()
             .filter(t -> optimizableTypes.contains(t.getDeclaration().getSuperTypeDeclaration()))
             // Filter the unlikely empty AutoValue case to avoid handling edge cases.
             .filter(
@@ -93,41 +100,39 @@ public class OptimizeAutoValue extends LibraryNormalizationPass {
                     t -> t.getSuperTypeDescriptor().getTypeDeclaration(), Function.identity()));
 
     // Inline the types.
-    library
-        .streamTypes()
-        .forEach(
-            type -> {
-              Type typeToInline = superTypeToInlinedType.get(type.getDeclaration());
-              if (typeToInline != null) {
-                inlineMembers(typeToInline, type);
-                inlineNestedTypes(typeToInline, type);
-                type.setAbstract(typeToInline.isAbstract());
-              }
-            });
+    types.forEach(type -> {
+      Type typeToInline = superTypeToInlinedType.get(type.getDeclaration());
+      if (typeToInline != null) {
+        inlineMembers(typeToInline, type);
+        inlineNestedTypes(typeToInline, type);
+        type.setAbstract(typeToInline.isAbstract());
+      }
+    });
 
-    // Update the related type references in the AST.
-    rewriteTypeReferences(
-        library,
-        new TypeReplacer() {
-          @Override
-          public <T extends TypeDescriptor> T apply(T t) {
-            if (t instanceof DeclaredTypeDescriptor declaredTypeDescriptor) {
-              TypeDeclaration superType =
-                  declaredTypeDescriptor.getTypeDeclaration().getSuperTypeDeclaration();
-              if (superTypeToInlinedType.containsKey(superType)) {
-                declaredTypeDescriptor =
-                    declaredTypeDescriptor.isNullable()
-                        ? declaredTypeDescriptor.getSuperTypeDescriptor().toNullable()
-                        : declaredTypeDescriptor.getSuperTypeDescriptor().toNonNullable();
-              }
-              // This is safe since replacement can only be DeclaredTypeDescriptor as it is 'final'.
-              @SuppressWarnings("unchecked")
-              T replacement = (T) declaredTypeDescriptor;
-              t = replacement;
-            }
-            return checkNotNull(t);
+    return superTypeToInlinedType.keySet();
+  }
+
+  private static TypeReplacer createTypeReplacer(Set<TypeDeclaration> inlinedSuperTypes) {
+    return new TypeReplacer() {
+      @Override
+      public <T extends TypeDescriptor> T apply(T t) {
+        if (t instanceof DeclaredTypeDescriptor declaredTypeDescriptor) {
+          TypeDeclaration superType =
+              declaredTypeDescriptor.getTypeDeclaration().getSuperTypeDeclaration();
+          if (inlinedSuperTypes.contains(superType)) {
+            declaredTypeDescriptor =
+                declaredTypeDescriptor.isNullable()
+                    ? declaredTypeDescriptor.getSuperTypeDescriptor().toNullable()
+                    : declaredTypeDescriptor.getSuperTypeDescriptor().toNonNullable();
           }
-        });
+          // This is safe since replacement can only be DeclaredTypeDescriptor as it is 'final'.
+          @SuppressWarnings("unchecked")
+          T replacement = (T) declaredTypeDescriptor;
+          t = replacement;
+        }
+        return checkNotNull(t);
+      }
+    };
   }
 
   private static boolean canBeInlinedTo(Type type) {
@@ -343,37 +348,30 @@ public class OptimizeAutoValue extends LibraryNormalizationPass {
         });
   }
 
-  private void optimizeAsValueTypes(Library library) {
+  private void optimizeAsValueTypes(List<Type> types) {
     // Note that AutoValue classes can have multiple subtypes due the way AutoValue extensions work.
     Multimap<TypeDeclaration, Type> autoValueToSubTypes = ArrayListMultimap.create();
-    library
-        .streamTypes()
-        .forEach(
-            t -> {
-              TypeDeclaration autoValue =
-                  getAutoValueParent(t.getDeclaration().getSuperTypeDeclaration());
-              if (autoValue != null) {
-                autoValueToSubTypes.put(autoValue, t);
-              }
-            });
+    types.forEach(t -> {
+      TypeDeclaration autoValue = getAutoValueParent(t.getDeclaration().getSuperTypeDeclaration());
+      if (autoValue != null) {
+        autoValueToSubTypes.put(autoValue, t);
+      }
+    });
 
     Multimap<TypeDeclaration, FieldDescriptor> autoValueToExcludedFields =
-        library
-            .streamTypes()
+        types.stream()
             .map(Type::getDeclaration)
             .filter(AstUtils::isAnnotatedWithAutoValue)
             .map(t -> getAutoValueExcludedFields(t, autoValueToSubTypes.get(t)))
             .collect(ArrayListMultimap::create, Multimap::putAll, Multimap::putAll);
 
-    library
-        .streamTypes()
+    types.stream()
         .filter(t -> AstUtils.isAnnotatedWithAutoValue(t.getDeclaration()))
-        .forEach(
-            autoValue ->
-                ValueTypeOptimizer.optimizeAsValueType(
-                    autoValue,
-                    removeJavaLangObjectMethods(autoValue),
-                    autoValueToExcludedFields.get(autoValue.getDeclaration())));
+        .forEach(autoValue ->
+            ValueTypeOptimizer.optimizeAsValueType(
+                autoValue,
+                removeJavaLangObjectMethods(autoValue),
+                autoValueToExcludedFields.get(autoValue.getDeclaration())));
   }
 
   @Nullable
