@@ -97,14 +97,12 @@ class Arrays {
     if (length == null) {
       return null;
     }
-    // TODO(b/229137602): Use Array when it stops confusing JsCompiler.
-    const array = new globalThis.Array(length);
-    if (metadata) {
-      array[ARRAY_METADATA] = metadata;
-    }
 
+    let array;
     if (dimensionLengths.length > 1) {
       // Contains sub arrays.
+      // TODO(b/229137602): Use Array when it stops confusing JsCompiler.
+      array = new globalThis.Array(length);
       let subDimensionLengths = dimensionLengths.slice(1);
       let subComponentMetadata =
           metadata && Arrays.$createSubComponentMetadata_(metadata);
@@ -114,21 +112,31 @@ class Arrays {
       }
     } else {
       // Contains leaf type values.
-      if (metadata) {
-        let leafTypeInitialValue = metadata.leafType.$initialArrayValue;
-        // We only initialize if initial value is different than JS default
-        // value.
-        if (leafTypeInitialValue !== undefined) {
-          // Avoid using array.fill(leafTypeInitialValue) here as this will
-          // impact side-effect computation and cause unused arrays to be
-          // retained.
-          for (let index = 0; index < length; index++) {
-            array[index] = leafTypeInitialValue;
-          }
+      let leafTypeInitialValue =
+          metadata && /** @type {?} */ (metadata.leafType).$initialArrayValue;
+      if (leafTypeInitialValue === undefined || length < 0) {
+        // No initialization is needed if the initial value is the JS default
+        // value. Negative lengths also take this path so that the Array
+        // constructor throws.
+        // TODO(b/229137602): Use Array when it stops confusing JsCompiler.
+        array = new globalThis.Array(length);
+      } else {
+        // Primitive arrays are not pre-sized but grown while being initialized
+        // so that they stay "packed" (i.e. without holes), which allows VMs to
+        // use a more efficient representation.
+        array = [];
+        // Avoid using array.fill(leafTypeInitialValue) here as this will
+        // impact side-effect computation and cause unused arrays to be
+        // retained.
+        for (let index = 0; index < length; index++) {
+          array[index] = leafTypeInitialValue;
         }
       }
     }
 
+    if (metadata) {
+      /** @type {?} */ (array)[ARRAY_METADATA] = metadata;
+    }
     return array;
   }
 
