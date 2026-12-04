@@ -45,7 +45,7 @@ public class BitSet implements Cloneable {
   public BitSet(int nbits) {
     checkArraySize(nbits);
     int length = wordIndex(nbits - 1) + 1;
-    array = ArrayHelper.setLength(new int[0], length);
+    array = new int[length];
   }
 
   private BitSet(int[] array) {
@@ -138,9 +138,6 @@ public class BitSet implements Cloneable {
   }
 
   private void maybeGrowArrayToIndex(int newMaxIndex) {
-    // TODO: This code has a potential problem:
-    // If we grow the array more than 1024 places the array will degenerate into a map,
-    // we can work around this by adding 0 to the arrays.
     int newLength = newMaxIndex + 1;
     if (newLength > array.length) {
       array = ArrayHelper.grow(array, newLength);
