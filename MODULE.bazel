@@ -1,24 +1,24 @@
 module(
     name = "j2cl",
     version = "v20250618",
-    bazel_compatibility = [">=8.3.1"],
+    bazel_compatibility = [">=8.9.0"],
 )
 
 bazel_dep(name = "bazel_skylib", version = "1.9.0")
-bazel_dep(name = "bazel_worker_java", version = "0.0.5")
+bazel_dep(name = "bazel_worker_java", version = "0.0.8")
 bazel_dep(name = "google_bazel_common", version = "0.0.1")
-bazel_dep(name = "protobuf", version = "31.0")
+bazel_dep(name = "protobuf", version = "33.4")
 bazel_dep(name = "rules_browsers", version = "0.4.0")
 bazel_dep(name = "rules_closure", version = "0.18.0")
-bazel_dep(name = "rules_java", version = "8.16.1")
-bazel_dep(name = "rules_kotlin", version = "1.9.6")
+bazel_dep(name = "rules_java", version = "9.3.0")
+bazel_dep(name = "rules_kotlin", version = "2.4.0")
 bazel_dep(name = "rules_license", version = "1.0.0")
-bazel_dep(name = "rules_python", version = "1.4.1")
-bazel_dep(name = "rules_cc", version = "0.0.17")
+bazel_dep(name = "rules_python", version = "1.6.0")
+bazel_dep(name = "rules_cc", version = "0.2.14")
 
 # Maven dependencies.
 
-bazel_dep(name = "rules_jvm_external", version = "6.6")
+bazel_dep(name = "rules_jvm_external", version = "7.2")
 
 maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
 maven.install(
@@ -60,4 +60,4 @@ bazel_dep(name = "fp16", version = "0.0.0-20210320-0a92994")
 
 # Dependencies needed for development.
 
-bazel_dep(name = "rules_shell", version = "0.4.1", dev_dependency = True)
+bazel_dep(name = "rules_shell", version = "0.6.1", dev_dependency = True)
