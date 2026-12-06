@@ -8,7 +8,7 @@ package(
     licenses = ["reciprocal"],
 )
 
-# TODO(b/317166154): Port this test to Kotlin when AutoValue is supported.
+# TODO(b/265325287): Port this test to Kotlin when AutoValue is supported.
 readable_example(
     srcs = glob(["*.java"]),
     generate_kt_web_readables = True,
