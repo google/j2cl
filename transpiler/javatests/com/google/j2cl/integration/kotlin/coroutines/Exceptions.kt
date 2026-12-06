@@ -33,8 +33,7 @@ fun testCoroutineWithExceptions() {
   testCaughtExceptionFinallyExecuted()
   testCatchThrowsExceptionFinallyExecuted()
   testFinallyThrowsException()
-  // TODO(b/421721846): Re-enable this test once the bug in JS Compiler is fixed.
-  // testFinallyReturnCancelledByOuterBreak()
+  testFinallyReturnCancelledByOuterBreak()
   testFinallyReturnCancelledByOuterContinue()
   testFinallyReturnSupersededByOuterReturn()
   testFinallyExceptionSupersededByOuterException()
