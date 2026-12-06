@@ -321,9 +321,10 @@ fun testQualifierEvaluation() {
   }
 
   // Array access
-  // TODO(b/228999962): Look into array accesses
-  // stringProducer = returnsArray()[0]::lowercase;
-  // assertEquals(stringProducer.produce(), stringProducer.produce());
+  stringProducer = Producer(returnsArray()[0]::lowercase)
+  assertEquals(stringProducer.produce(), stringProducer.produce())
+  stringFunRef = returnsArray()[0]::lowercase
+  assertEquals(stringFunRef.invoke(), stringFunRef.invoke())
 
   // Ternary conditional
   stringProducer =
@@ -393,8 +394,7 @@ fun testQualifierEvaluation_array() {
   assertFalse(array::equals.invoke(arrayOf<String>()))
 }
 
-// TODO(b/228999962): Look into array accesses
-// fun returnsArray() = arrayOf(returnSequenceAsString())
+fun returnsArray() = arrayOf(returnSequenceAsString())
 
 var isInitialized = false
 
