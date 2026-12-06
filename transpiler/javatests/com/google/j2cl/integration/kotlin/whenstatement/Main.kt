@@ -437,7 +437,6 @@ private fun testWhenWithGuardConditions() {
   assertEquals(6, whenWithGuardConditions(-1, false))
 }
 
-@Suppress("WhenIsSubtype") // TODO(b/517327212): Remove suppression once bug is fixed.
 private fun whenWithGuardConditions(any: Any, bool: Boolean = true): Int {
   return when (any) {
     is String if any.isEmpty() -> 0
