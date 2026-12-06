@@ -365,13 +365,13 @@
  )
 )
 
-;;; void StaticInterfaceMethodWithVarargs.staticMethod(WasmExtern args)
+;;; void StaticInterfaceMethodWithVarargs.staticMethod(int[] args)
 (@binaryen.js.called)
 (func $js_export_m_staticMethod__arrayOf_int__void@jsvarargs.Main.StaticInterfaceMethodWithVarargs
- (param $args (ref null extern))
+ (param $args (ref null $javaemul.internal.WasmArray.OfInt))
  (block
   (call $$clinit__void_<once>_@jsvarargs.Main.StaticInterfaceMethodWithVarargs )
-  (call $m_staticMethod_$private__arrayOf_int__void@jsvarargs.Main.StaticInterfaceMethodWithVarargs (ref.cast (ref null $javaemul.internal.WasmArray.OfInt) (any.convert_extern (local.get $args))))
+  (call $m_staticMethod_$private__arrayOf_int__void@jsvarargs.Main.StaticInterfaceMethodWithVarargs (local.get $args))
  )
 )
 
@@ -887,82 +887,82 @@
  )
 )
 
-;;; int Main.f1(int multiplier, WasmExtern numbers)
+;;; int Main.f1(int multiplier, int[] numbers)
 (@binaryen.js.called)
 (func $js_export_m_f1__int__arrayOf_int__int@jsvarargs.Main
  (param $multiplier i32)
- (param $numbers (ref null extern))
+ (param $numbers (ref null $javaemul.internal.WasmArray.OfInt))
  (result i32)
  (block
   (call $$clinit__void_<once>_@jsvarargs.Main )
-  (return (call $m_f1_$private__int__arrayOf_int__int@jsvarargs.Main (local.get $multiplier)(ref.cast (ref null $javaemul.internal.WasmArray.OfInt) (any.convert_extern (local.get $numbers)))))
+  (return (call $m_f1_$private__int__arrayOf_int__int@jsvarargs.Main (local.get $multiplier)(local.get $numbers)))
  )
 )
 
-;;; int Main.f2(WasmExtern numbers)
+;;; int Main.f2(int[] numbers)
 (@binaryen.js.called)
 (func $js_export_m_f2__arrayOf_int__int@jsvarargs.Main
- (param $numbers (ref null extern))
+ (param $numbers (ref null $javaemul.internal.WasmArray.OfInt))
  (result i32)
  (block
   (call $$clinit__void_<once>_@jsvarargs.Main )
-  (return (call $m_f2_$private__arrayOf_int__int@jsvarargs.Main (ref.cast (ref null $javaemul.internal.WasmArray.OfInt) (any.convert_extern (local.get $numbers)))))
+  (return (call $m_f2_$private__arrayOf_int__int@jsvarargs.Main (local.get $numbers)))
  )
 )
 
-;;; WasmExtern Main.generics(WasmExtern elements)
+;;; WasmExtern Main.generics(Object[] elements)
 (@binaryen.js.called)
 (func $js_export_m_generics__arrayOf_java_lang_Object__java_lang_Object@jsvarargs.Main
- (param $elements (ref null extern))
+ (param $elements (ref null $javaemul.internal.WasmArray.OfObject))
  (result (ref null extern))
  (block
   (call $$clinit__void_<once>_@jsvarargs.Main )
-  (return (call $m_toJs__java_lang_Object__javaemul_internal_WasmExtern@java.lang.Object (call $m_generics_$private__arrayOf_java_lang_Object__java_lang_Object@jsvarargs.Main (ref.cast (ref null $javaemul.internal.WasmArray.OfObject) (any.convert_extern (local.get $elements))))))
+  (return (call $m_toJs__java_lang_Object__javaemul_internal_WasmExtern@java.lang.Object (call $m_generics_$private__arrayOf_java_lang_Object__java_lang_Object@jsvarargs.Main (local.get $elements))))
  )
 )
 
-;;; Main Main.parameterizedType(WasmExtern elements)
+;;; Main Main.parameterizedType(List[] elements)
 (@binaryen.js.called)
 (func $js_export_m_parameterizedType__arrayOf_java_util_List__jsvarargs_Main@jsvarargs.Main
- (param $elements (ref null extern))
+ (param $elements (ref null $javaemul.internal.WasmArray.OfObject))
  (result (ref null $jsvarargs.Main))
  (block
   (call $$clinit__void_<once>_@jsvarargs.Main )
-  (return (call $m_parameterizedType_$private__arrayOf_java_util_List__jsvarargs_Main@jsvarargs.Main (ref.cast (ref null $javaemul.internal.WasmArray.OfObject) (any.convert_extern (local.get $elements)))))
+  (return (call $m_parameterizedType_$private__arrayOf_java_util_List__jsvarargs_Main@jsvarargs.Main (local.get $elements)))
  )
 )
 
-;;; WasmExtern Main.parameterizedByT(WasmExtern elements)
+;;; WasmExtern Main.parameterizedByT(List[] elements)
 (@binaryen.js.called)
 (func $js_export_m_parameterizedByT__arrayOf_java_util_List__java_lang_Object@jsvarargs.Main
- (param $elements (ref null extern))
+ (param $elements (ref null $javaemul.internal.WasmArray.OfObject))
  (result (ref null extern))
  (block
   (call $$clinit__void_<once>_@jsvarargs.Main )
-  (return (call $m_toJs__java_lang_Object__javaemul_internal_WasmExtern@java.lang.Object (call $m_parameterizedByT_$private__arrayOf_java_util_List__java_lang_Object@jsvarargs.Main (ref.cast (ref null $javaemul.internal.WasmArray.OfObject) (any.convert_extern (local.get $elements))))))
+  (return (call $m_toJs__java_lang_Object__javaemul_internal_WasmExtern@java.lang.Object (call $m_parameterizedByT_$private__arrayOf_java_util_List__java_lang_Object@jsvarargs.Main (local.get $elements))))
  )
 )
 
-;;; int Main.f3(int m, WasmExtern numbers)
+;;; int Main.f3(int m, int[] numbers)
 (@binaryen.js.called)
 (func $js_export_m_f3__int__arrayOf_int__int@jsvarargs.Main
  (param $this (ref $jsvarargs.Main))
  (param $m i32)
- (param $numbers (ref null extern))
+ (param $numbers (ref null $javaemul.internal.WasmArray.OfInt))
  (result i32)
  (block
-  (return (call_ref $function.m_f3__int__arrayOf_int__int (ref.as_non_null (local.get $this))(local.get $m)(ref.cast (ref null $javaemul.internal.WasmArray.OfInt) (any.convert_extern (local.get $numbers)))(struct.get $jsvarargs.Main.vtable $m_f3__int__arrayOf_int__int (ref.get_desc $jsvarargs.Main(local.get $this)))))
+  (return (call_ref $function.m_f3__int__arrayOf_int__int (ref.as_non_null (local.get $this))(local.get $m)(local.get $numbers)(struct.get $jsvarargs.Main.vtable $m_f3__int__arrayOf_int__int (ref.get_desc $jsvarargs.Main(local.get $this)))))
  )
 )
 
-;;; int Main.f4(WasmExtern numbers)
+;;; int Main.f4(int[] numbers)
 (@binaryen.js.called)
 (func $js_export_m_f4__arrayOf_int__int@jsvarargs.Main
  (param $this (ref $jsvarargs.Main))
- (param $numbers (ref null extern))
+ (param $numbers (ref null $javaemul.internal.WasmArray.OfInt))
  (result i32)
  (block
-  (return (call_ref $function.m_f4__arrayOf_int__int (ref.as_non_null (local.get $this))(ref.cast (ref null $javaemul.internal.WasmArray.OfInt) (any.convert_extern (local.get $numbers)))(struct.get $jsvarargs.Main.vtable $m_f4__arrayOf_int__int (ref.get_desc $jsvarargs.Main(local.get $this)))))
+  (return (call_ref $function.m_f4__arrayOf_int__int (ref.as_non_null (local.get $this))(local.get $numbers)(struct.get $jsvarargs.Main.vtable $m_f4__arrayOf_int__int (ref.get_desc $jsvarargs.Main(local.get $this)))))
  )
 )
 
@@ -1076,13 +1076,13 @@
  )
 )
 
-;;; void AbstractMethodWithVarargs.abstractMethod(WasmExtern args)
+;;; void AbstractMethodWithVarargs.abstractMethod(int[] args)
 (@binaryen.js.called)
 (func $js_export_m_abstractMethod__arrayOf_int__void@jsvarargs.Main.AbstractMethodWithVarargs
  (param $this (ref $jsvarargs.Main.AbstractMethodWithVarargs))
- (param $args (ref null extern))
+ (param $args (ref null $javaemul.internal.WasmArray.OfInt))
  (block
-  (call_ref $function.m_abstractMethod__arrayOf_int__void (ref.as_non_null (local.get $this))(ref.cast (ref null $javaemul.internal.WasmArray.OfInt) (any.convert_extern (local.get $args)))(struct.get $jsvarargs.Main.AbstractMethodWithVarargs.vtable $m_abstractMethod__arrayOf_int__void (ref.get_desc $jsvarargs.Main.AbstractMethodWithVarargs(local.get $this))))
+  (call_ref $function.m_abstractMethod__arrayOf_int__void (ref.as_non_null (local.get $this))(local.get $args)(struct.get $jsvarargs.Main.AbstractMethodWithVarargs.vtable $m_abstractMethod__arrayOf_int__void (ref.get_desc $jsvarargs.Main.AbstractMethodWithVarargs(local.get $this))))
  )
 )
 
@@ -1221,23 +1221,23 @@
 )
 (elem declare func $m_genericOverriddenByVarargs__java_lang_Object__void@jsvarargs.Main.1VarargsBridgesImpl)
 
-;;; void VarargsBridgesImpl.arrayOverriddenByVarargs(WasmExtern values)
+;;; void VarargsBridgesImpl.arrayOverriddenByVarargs(Object[] values)
 (@binaryen.js.called)
 (func $js_export_m_arrayOverriddenByVarargs__arrayOf_java_lang_Object__void@jsvarargs.Main.1VarargsBridgesImpl
  (param $this (ref $jsvarargs.Main.1VarargsBridgesImpl))
- (param $values (ref null extern))
+ (param $values (ref null $javaemul.internal.WasmArray.OfObject))
  (block
-  (call_ref $function.m_arrayOverriddenByVarargs__arrayOf_java_lang_Object__void (ref.as_non_null (local.get $this))(ref.cast (ref null $javaemul.internal.WasmArray.OfObject) (any.convert_extern (local.get $values)))(struct.get $jsvarargs.Main.1VarargsBridgesImpl.vtable $m_arrayOverriddenByVarargs__arrayOf_java_lang_Object__void (ref.get_desc $jsvarargs.Main.1VarargsBridgesImpl(local.get $this))))
+  (call_ref $function.m_arrayOverriddenByVarargs__arrayOf_java_lang_Object__void (ref.as_non_null (local.get $this))(local.get $values)(struct.get $jsvarargs.Main.1VarargsBridgesImpl.vtable $m_arrayOverriddenByVarargs__arrayOf_java_lang_Object__void (ref.get_desc $jsvarargs.Main.1VarargsBridgesImpl(local.get $this))))
  )
 )
 
-;;; void VarargsBridgesImpl.varargsOverriddenByArray(WasmExtern values)
+;;; void VarargsBridgesImpl.varargsOverriddenByArray(Object[] values)
 (@binaryen.js.called)
 (func $js_export_m_varargsOverriddenByArray__arrayOf_java_lang_Object__void@jsvarargs.Main.1VarargsBridgesImpl
  (param $this (ref $jsvarargs.Main.1VarargsBridgesImpl))
- (param $values (ref null extern))
+ (param $values (ref null $javaemul.internal.WasmArray.OfObject))
  (block
-  (call_ref $function.m_varargsOverriddenByArray__arrayOf_java_lang_Object__void (ref.as_non_null (local.get $this))(call $m_newWithLiteral__arrayOf_java_lang_Object__javaemul_internal_WasmArray_OfObject@javaemul.internal.WasmArray.OfObject (array.new_fixed $java.lang.Object.array 1 (ref.cast (ref null $javaemul.internal.WasmArray.OfObject) (any.convert_extern (local.get $values)))))(struct.get $jsvarargs.Main.1VarargsBridgesImpl.vtable $m_varargsOverriddenByArray__arrayOf_java_lang_Object__void (ref.get_desc $jsvarargs.Main.1VarargsBridgesImpl(local.get $this))))
+  (call_ref $function.m_varargsOverriddenByArray__arrayOf_java_lang_Object__void (ref.as_non_null (local.get $this))(call $m_newWithLiteral__arrayOf_java_lang_Object__javaemul_internal_WasmArray_OfObject@javaemul.internal.WasmArray.OfObject (array.new_fixed $java.lang.Object.array 1 (local.get $values)))(struct.get $jsvarargs.Main.1VarargsBridgesImpl.vtable $m_varargsOverriddenByArray__arrayOf_java_lang_Object__void (ref.get_desc $jsvarargs.Main.1VarargsBridgesImpl(local.get $this))))
  )
 )
 
@@ -1403,14 +1403,14 @@
  )
 )
 
-;;; Varargs Varargs.<init>(WasmExtern args)
+;;; Varargs Varargs.<init>(int[] args)
 (@binaryen.js.called)
 (func $js_export_m_<init>__arrayOf_int@jsvarargs.Main.Varargs
- (param $args (ref null extern))
+ (param $args (ref null $javaemul.internal.WasmArray.OfInt))
  (result (ref null $jsvarargs.Main.Varargs))
  (block
   (call $$clinit__void_<once>_@jsvarargs.Main.Varargs )
-  (return (call $$create_$private__arrayOf_int@jsvarargs.Main.Varargs (ref.cast (ref null $javaemul.internal.WasmArray.OfInt) (any.convert_extern (local.get $args)))))
+  (return (call $$create_$private__arrayOf_int@jsvarargs.Main.Varargs (local.get $args)))
  )
 )
 
@@ -1489,15 +1489,15 @@
  )
 )
 
-;;; InstanceVarargs InstanceVarargs.<init>(Main $outer_this, WasmExtern args)
+;;; InstanceVarargs InstanceVarargs.<init>(Main $outer_this, int[] args)
 (@binaryen.js.called)
 (func $js_export_m_<init>__jsvarargs_Main__arrayOf_int@jsvarargs.Main.InstanceVarargs
  (param $$outer_this (ref null $jsvarargs.Main))
- (param $args (ref null extern))
+ (param $args (ref null $javaemul.internal.WasmArray.OfInt))
  (result (ref null $jsvarargs.Main.InstanceVarargs))
  (block
   (call $$clinit__void_<once>_@jsvarargs.Main.InstanceVarargs )
-  (return (call $$create_$private__jsvarargs_Main__arrayOf_int@jsvarargs.Main.InstanceVarargs (local.get $$outer_this)(ref.cast (ref null $javaemul.internal.WasmArray.OfInt) (any.convert_extern (local.get $args)))))
+  (return (call $$create_$private__jsvarargs_Main__arrayOf_int@jsvarargs.Main.InstanceVarargs (local.get $$outer_this)(local.get $args)))
  )
 )
 
@@ -1897,15 +1897,15 @@
  )
 )
 
-;;; SubVarargs SubVarargs.<init>(WasmExtern i, WasmExtern args)
+;;; SubVarargs SubVarargs.<init>(WasmExtern i, int[] args)
 (@binaryen.js.called)
 (func $js_export_m_<init>__java_lang_Object__arrayOf_int@jsvarargs.Main.SubVarargs
  (param $i (ref null extern))
- (param $args (ref null extern))
+ (param $args (ref null $javaemul.internal.WasmArray.OfInt))
  (result (ref null $jsvarargs.Main.SubVarargs))
  (block
   (call $$clinit__void_<once>_@jsvarargs.Main.SubVarargs )
-  (return (call $$create_$private__java_lang_Object__arrayOf_int@jsvarargs.Main.SubVarargs (call $m_fromJs__javaemul_internal_WasmExtern__java_lang_Object@java.lang.Object (local.get $i))(ref.cast (ref null $javaemul.internal.WasmArray.OfInt) (any.convert_extern (local.get $args)))))
+  (return (call $$create_$private__java_lang_Object__arrayOf_int@jsvarargs.Main.SubVarargs (call $m_fromJs__javaemul_internal_WasmExtern__java_lang_Object@java.lang.Object (local.get $i))(local.get $args)))
  )
 )
 

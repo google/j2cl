@@ -15,6 +15,7 @@
  */
 package com.google.j2cl.transpiler.backend.wasm;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Predicates.not;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.j2cl.transpiler.ast.AstUtils.hasOwnWasmJsPrototype;
@@ -674,7 +675,7 @@ public class WasmConstructsGenerator {
       builder.newLine();
 
       // For classes, the first field of the vtable for JsTypes is the JS prototype.
-      var prototypeOwner = getOwnerOfJsPrototype(implementedType);
+      var prototypeOwner = getOwnerOfJsPrototype(environment.getWasmTypeLayout(implementedType));
       if (prototypeOwner != null) {
         builder.append(
             format("(global.get %s)", environment.getJsPrototypeGlobalName(prototypeOwner)));
@@ -719,14 +720,12 @@ public class WasmConstructsGenerator {
    * Returns the type that owns the JavaScript prototype for this type. It might be itself or a
    * superclass.
    *
-   * <p>Returns null if no supertype has a JS prototype or if the type is represented as a JS
-   * primitive.
+   * <p>Returns null if the type is represented as a JS primitive.
    */
   @Nullable
-  private static TypeDeclaration getOwnerOfJsPrototype(@Nullable TypeDeclaration typeDeclaration) {
-    if (typeDeclaration == null) {
-      return null;
-    }
+  private static TypeDeclaration getOwnerOfJsPrototype(WasmTypeLayout wasmTypeLayout) {
+    checkNotNull(wasmTypeLayout);
+    TypeDeclaration typeDeclaration = wasmTypeLayout.getTypeDeclaration();
     if (TypeDescriptors.isBoxedTypeAsJsPrimitives(typeDeclaration.toDescriptor())) {
       // Types represented as JS primitives are converted in Object.toJs and never escape to JS as
       // Wasm structs. Leaving their vtable prototype as null avoids referencing the imported
@@ -739,7 +738,7 @@ public class WasmConstructsGenerator {
     if (hasOwnWasmJsPrototype(typeDeclaration)) {
       return typeDeclaration;
     }
-    return getOwnerOfJsPrototype(typeDeclaration.getSuperTypeDeclaration());
+    return getOwnerOfJsPrototype(wasmTypeLayout.getWasmSupertypeLayout());
   }
 
   /**

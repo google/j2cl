@@ -25,7 +25,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.j2cl.common.OutputUtils.Output;
 import com.google.j2cl.common.SourcePosition;
 import com.google.j2cl.transpiler.ast.AstUtils;
-import com.google.j2cl.transpiler.ast.DeclaredTypeDescriptor;
 import com.google.j2cl.transpiler.ast.FieldDescriptor;
 import com.google.j2cl.transpiler.ast.JsMemberType;
 import com.google.j2cl.transpiler.ast.Library;
@@ -129,7 +128,7 @@ final class JsExternsGenerator {
     var exportedTypes =
         library
             .streamTypes()
-            .filter(t -> shouldGenerateExtern(t.getTypeDescriptor()))
+            .filter(t -> isWasmJsExportedType(t.getTypeDescriptor()))
             .collect(toImmutableList());
     if (exportedTypes.isEmpty()) {
       return;
@@ -159,11 +158,6 @@ final class JsExternsGenerator {
     var externsGenerator = new JsExternsGenerator(output, type, nativeJavaScriptFile);
     externsGenerator.appendExtern(externsBuilder);
     externsGenerator.generateExternsWiring();
-  }
-
-  static boolean shouldGenerateExtern(DeclaredTypeDescriptor typeDescriptor) {
-    // Generate externs if this type is visible to JS.
-    return isWasmJsExportedType(typeDescriptor);
   }
 
   private void appendExtern(SourceBuilder sb) {

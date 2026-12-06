@@ -18,7 +18,6 @@ package com.google.j2cl.transpiler.ast;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableList.toImmutableList;
-import static com.google.j2cl.transpiler.ast.AstUtils.isWasmJsExportedType;
 
 import com.google.common.collect.Streams;
 import com.google.j2cl.common.SourcePosition;
@@ -443,11 +442,15 @@ public class WasmJsBoundaryUtils {
   private static boolean needsBoundaryExternConversion(
       TypeDescriptor typeDescriptor, boolean isExport) {
     typeDescriptor = typeDescriptor.toRawTypeDescriptor();
-    return !typeDescriptor.isNative()
+    return
+    // Methods exported by configureAll can pass Wasm reference types directly.
+    !isExport
+        // Native types are already represented as externref in Wasm.
+        && !typeDescriptor.isNative()
+        // Primitives (other than long, handled earlier) cross the boundary directly.
         && !typeDescriptor.isPrimitive()
-        && !TypeDescriptors.isWasmFuncref(typeDescriptor)
-        // For methods exported by configureAll, we can avoid conversions for exported types.
-        && !(isExport && isWasmJsExportedType(typeDescriptor));
+        // Wasm funcrefs are passed as-is for JRE internals.
+        && !TypeDescriptors.isWasmFuncref(typeDescriptor);
   }
 
   private WasmJsBoundaryUtils() {}

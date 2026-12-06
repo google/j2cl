@@ -55,7 +55,7 @@ class WasmJsInteropClosureGenerationEnvironment extends ClosureGenerationEnviron
     }
     // For non-native types, this environment decides whether the type is exported (has externs)
     // or opaque.
-    return JsExternsGenerator.shouldGenerateExtern(typeDescriptor);
+    return AstUtils.isWasmJsExportedType(typeDescriptor);
   }
 
   @Override
