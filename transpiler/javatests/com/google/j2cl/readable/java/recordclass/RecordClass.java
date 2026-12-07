@@ -99,7 +99,7 @@ public class RecordClass {
 
   @J2ktIncompatible
   public static record RecordWithOverriddenAccessor(String value) {
-    @SuppressWarnings("MissingOverride") // TODO(b/449764809) Allow @Override
+    @Override
     public String value() {
       return "foo";
     }
