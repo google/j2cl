@@ -543,14 +543,7 @@ public final class RuntimeMethods {
   }
 
   /** Creates a call to handling of unexpected values on exhaustive switch expressions. */
-  public static Expression createCheckCriticalExhaustiveCall(boolean isCritical) {
-    if (isCritical) {
-      return MethodCall.builderFrom(
-              TypeDescriptors.get()
-                  .javaemulInternalPreconditions
-                  .getMethodDescriptor("checkCriticalExhaustive"))
-          .build();
-    }
+  public static Expression createCheckExhaustiveCall() {
     return MethodCall.builderFrom(
             TypeDescriptors.get()
                 .javaemulInternalPreconditions
