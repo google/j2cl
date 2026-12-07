@@ -72,15 +72,15 @@ final class BazelJ2wasmExportsGenerator extends BazelWorker {
 
   @Override
   protected void run() {
-    try (Output out = OutputUtils.initOutputForBazel(this.output, problems)) {
+    // TODO(b/294284380): Make this independent of the frontend.
+    // Create a parser just to resolve binary names, with no sources to parse.
+    try (Output out = OutputUtils.initOutputForBazel(this.output, problems);
+        var environment =
+            JavacParser.createEnvironment(
+                classpaths, system, SupportedAnnotations.COMMON_ANNOTATIONS::contains, problems)) {
       var entryPointPatterns =
           this.wasmEntryPoints.stream().map(EntryPointPattern::from).collect(toImmutableList());
 
-      // TODO(b/294284380): Make this independent of the frontend.
-      // Create a parser just to resolve binary names, with no sources to parse.
-      var environment =
-          JavacParser.createEnvironment(
-              classpaths, system, SupportedAnnotations.COMMON_ANNOTATIONS::contains, problems);
       var typeDescriptors =
           getBinaryNamesOfClassesWithExports(classpaths, entryPointPatterns).stream()
               .map(environment::createTypeDescriptor)

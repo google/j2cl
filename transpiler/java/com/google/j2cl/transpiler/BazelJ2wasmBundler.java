@@ -135,18 +135,18 @@ final class BazelJ2wasmBundler extends BazelWorker {
 
   @Override
   protected void run() {
-    emitModuleFile();
-    emitJsImportsFile();
+    // Create an environment to initialize the well known type descriptors to be able to synthesize
+    // code.
+    try (var unused =
+        JavacParser.createEnvironment(
+            classpaths, system, SupportedAnnotations.COMMON_ANNOTATIONS::contains, problems)) {
+      emitModuleFile();
+      emitJsImportsFile();
+    }
   }
 
   private void emitModuleFile() {
     var typeGraph = new TypeGraph(getSummaries());
-
-    // Create an environment to initialize the well known type descriptors to be able to synthesize
-    // code.
-    var unused =
-        JavacParser.createEnvironment(
-            classpaths, system, SupportedAnnotations.COMMON_ANNOTATIONS::contains, problems);
 
     var referencedSystemProperties =
         getSummaries()

@@ -58,6 +58,7 @@ import javax.tools.Diagnostic;
 import javax.tools.Diagnostic.Kind;
 import javax.tools.DiagnosticCollector;
 import javax.tools.DiagnosticListener;
+import javax.tools.JavaFileManager;
 import javax.tools.JavaFileObject;
 import javax.tools.StandardLocation;
 import javax.tools.ToolProvider;
@@ -90,20 +91,17 @@ public class JavacParser {
                     LinkedHashMap::new));
 
     problems.abortIfCancelled();
+    JavacTaskImpl task =
+        createCompilationTask(
+            options.getClasspaths(),
+            options.getSystem(),
+            options.getAnnotationProcessorPath(),
+            getJavacOptions(options),
+            fileInfoBySourcePath.keySet().stream().map(Path::of).collect(toImmutableList()),
+            options.getSourceGenPath(),
+            options.getClassGenPath(),
+            problems);
     try {
-      Path sourceGenPath = options.getSourceGenPath();
-      Path classGenPath = options.getClassGenPath();
-      JavacTaskImpl task =
-          createCompilationTask(
-              options.getClasspaths(),
-              options.getSystem(),
-              options.getAnnotationProcessorPath(),
-              getJavacOptions(options),
-              fileInfoBySourcePath.keySet().stream().map(Path::of).collect(toImmutableList()),
-              sourceGenPath,
-              classGenPath,
-              problems);
-
       List<CompilationUnitTree> javacCompilationUnits = Lists.newArrayList();
       task.addTaskListener(
           new TaskListener() {
@@ -160,10 +158,14 @@ public class JavacParser {
                 checkNotNull(fileInfoBySourcePath.get(sourcePath)), cu));
         problems.abortIfCancelled();
       }
-      return Library.builder().setCompilationUnits(compilationUnits.build()).build();
-    } catch (IOException e) {
-      problems.fatal(FatalError.CANNOT_OPEN_FILE, e.getMessage());
-      return null;
+      return Library.builder()
+          .setCompilationUnits(compilationUnits.build())
+          .setDisposableListener(javaEnvironment::close)
+          .build();
+    } catch (Throwable t) {
+      // Only close on failure; on success the returned Library owns closing context.
+      closeContext(task.getContext());
+      throw t;
     }
   }
 
@@ -172,25 +174,34 @@ public class JavacParser {
       Path system,
       Predicate<String> supportedAnnotationFilter,
       Problems problems) {
+    var task =
+        createCompilationTask(
+            classpaths.stream()
+                .flatMap(p -> Arrays.stream(p.toString().split(File.pathSeparator)))
+                .map(Path::of)
+                .collect(toImmutableList()),
+            system,
+            /* processorPath= */ ImmutableList.of(),
+            getJavacOptionsBuilder().add("-proc:none").build(),
+            /* sources= */ ImmutableList.of(),
+            /* sourceGenPath= */ null,
+            /* classGenPath= */ null,
+            problems);
     try {
-      var task =
-          createCompilationTask(
-              classpaths.stream()
-                  .flatMap(p -> Arrays.stream(p.toString().split(File.pathSeparator)))
-                  .map(Path::of)
-                  .collect(toImmutableList()),
-              system,
-              /* processorPath= */ ImmutableList.of(),
-              getJavacOptionsBuilder().add("-proc:none").build(),
-              /* sources= */ ImmutableList.of(),
-              /* sourceGenPath= */ null,
-              /* classGenPath= */ null,
-              problems);
       reportDiagnosticErrors(task.getContext(), problems);
       return new JavaEnvironment(task.getContext(), supportedAnnotationFilter, problems);
-    } catch (IOException e) {
-      problems.fatal(FatalError.CANNOT_OPEN_FILE, e.getMessage());
-      return null;
+    } catch (Throwable t) {
+      // Only close on failure; on success the returned JavaEnvironment owns closing context.
+      closeContext(task.getContext());
+      throw t;
+    }
+  }
+
+  static void closeContext(Context context) {
+    try {
+      context.get(JavaFileManager.class).close();
+    } catch (IOException ignored) {
+      // Best-effort cleanup of file handles.
     }
   }
 
@@ -202,8 +213,7 @@ public class JavacParser {
       Collection<Path> sources,
       Path sourceGenPath,
       Path classGenPath,
-      Problems problems)
-      throws IOException {
+      Problems problems) {
     JavacTool compiler = (JavacTool) ToolProvider.getSystemJavaCompiler();
     problems.abortIfCancelled();
 
@@ -225,41 +235,47 @@ public class JavacParser {
         });
     Options.instance(context).put("expandJarClassPaths", "false");
 
-    JavacFileManager fileManager =
-        new JavacFileManager(context, /* register= */ true, StandardCharsets.UTF_8);
-    if (system != null) {
-      fileManager.setLocationFromPaths(StandardLocation.SYSTEM_MODULES, ImmutableList.of(system));
-      // Clear PLATFORM_CLASS_PATH so javac does not initialize the default host JDK bootclasspath
-      // or JRTIndex in ClassFinder.
-      fileManager.setLocationFromPaths(StandardLocation.PLATFORM_CLASS_PATH, ImmutableList.of());
-    } else {
-      // Without --system (e.g. compiling the JRE itself), supply the JRE via PLATFORM_CLASS_PATH.
-      fileManager.setLocationFromPaths(StandardLocation.PLATFORM_CLASS_PATH, classPath);
+    try {
+      JavacFileManager fileManager =
+          new JavacFileManager(context, /* register= */ true, StandardCharsets.UTF_8);
+      if (system != null) {
+        fileManager.setLocationFromPaths(StandardLocation.SYSTEM_MODULES, ImmutableList.of(system));
+        // Clear PLATFORM_CLASS_PATH so javac does not initialize the default host JDK bootclasspath
+        // or JRTIndex in ClassFinder.
+        fileManager.setLocationFromPaths(StandardLocation.PLATFORM_CLASS_PATH, ImmutableList.of());
+      } else {
+        // Without --system (e.g. compiling the JRE itself), supply the JRE via PLATFORM_CLASS_PATH.
+        fileManager.setLocationFromPaths(StandardLocation.PLATFORM_CLASS_PATH, classPath);
+      }
+      fileManager.setLocationFromPaths(StandardLocation.CLASS_PATH, classPath);
+      if (sourceGenPath != null) {
+        fileManager.setLocationFromPaths(
+            StandardLocation.SOURCE_OUTPUT, ImmutableList.of(sourceGenPath));
+      }
+      if (classGenPath != null) {
+        // Annotation processors might also write resources to CLASS_OUTPUT. If that location is not
+        // set, javac writes them next to the source file of the originating element or in the
+        // current working directory.
+        fileManager.setLocationFromPaths(
+            StandardLocation.CLASS_OUTPUT, ImmutableList.of(classGenPath));
+      }
+      // Always set ANNOTATION_PROCESSOR_PATH (even when empty) so javac does not fall back to
+      // scanning CLASS_PATH for auto-start plugins via ServiceLoader.
+      fileManager.setLocationFromPaths(StandardLocation.ANNOTATION_PROCESSOR_PATH, processorPath);
+      return (JavacTaskImpl)
+          compiler.getTask(
+              /* out= */ null,
+              fileManager,
+              /* diagnosticListener= */ null, // registered in context
+              javacOptions,
+              /* classes= */ null,
+              fileManager.getJavaFileObjectsFromPaths(sources),
+              context);
+    } catch (IOException e) {
+      // No cleanup needed on setup failure: the file manager only opens archives on first lookup.
+      problems.fatal(FatalError.CANNOT_OPEN_FILE, e.getMessage());
+      throw new AssertionError("Unreachable");
     }
-    fileManager.setLocationFromPaths(StandardLocation.CLASS_PATH, classPath);
-    if (sourceGenPath != null) {
-      fileManager.setLocationFromPaths(
-          StandardLocation.SOURCE_OUTPUT, ImmutableList.of(sourceGenPath));
-    }
-    if (classGenPath != null) {
-      // Annotation processors might also write resources to CLASS_OUTPUT. If that location is not
-      // set, javac writes them next to the source file of the originating element or in the current
-      // working directory.
-      fileManager.setLocationFromPaths(
-          StandardLocation.CLASS_OUTPUT, ImmutableList.of(classGenPath));
-    }
-    // Always set ANNOTATION_PROCESSOR_PATH (even when empty) so javac does not fall back to
-    // scanning CLASS_PATH for auto-start plugins via ServiceLoader.
-    fileManager.setLocationFromPaths(StandardLocation.ANNOTATION_PROCESSOR_PATH, processorPath);
-    return (JavacTaskImpl)
-        compiler.getTask(
-            /* out= */ null,
-            fileManager,
-            /* diagnosticListener= */ null, // registered in context
-            javacOptions,
-            /* classes= */ null,
-            fileManager.getJavaFileObjectsFromPaths(sources),
-            context);
   }
 
   private static final ImmutableSet<String> ALLOWED_JAVAC_OPTIONS =

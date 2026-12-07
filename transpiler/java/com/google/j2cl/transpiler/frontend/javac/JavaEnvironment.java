@@ -115,7 +115,8 @@ import javax.lang.model.type.TypeMirror;
 import javax.lang.model.type.WildcardType;
 
 /** Utility functions to interact with JavaC internal representations. */
-public class JavaEnvironment {
+public class JavaEnvironment implements AutoCloseable {
+  private final Context context;
   private final JavacTypes javacTypes;
   private final Types internalTypes;
   private final JavacElements elements;
@@ -144,6 +145,7 @@ public class JavaEnvironment {
   private final Predicate<String> supportedAnnotationFilter;
 
   JavaEnvironment(Context context, Predicate<String> supportedAnnotationFilter, Problems problems) {
+    this.context = context;
     this.javacTypes = JavacTypes.instance(context);
     this.internalTypes = Types.instance(context);
     this.elements = JavacElements.instance(context);
@@ -152,6 +154,11 @@ public class JavaEnvironment {
     this.problems = problems;
 
     TypeDescriptors.initialize(this::getTypeDescriptor);
+  }
+
+  @Override
+  public void close() {
+    JavacParser.closeContext(context);
   }
 
   @Nullable
