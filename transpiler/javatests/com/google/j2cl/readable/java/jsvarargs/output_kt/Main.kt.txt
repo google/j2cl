@@ -43,10 +43,10 @@ open class Main {
  }
  
  @JsMethod
- open fun f3(m: Int, vararg numbers: Int): Int = this.field + m + numbers!![1]
+ open fun f3(m: Int, vararg numbers: Int): Int = this.field + m + numbers[1]
  
  @JsMethod
- open fun f4(vararg numbers: Int): Int = this.field + numbers!![1]
+ open fun f4(vararg numbers: Int): Int = this.field + numbers[1]
  
  open fun testStaticMethodNotFirst() {
   Main.f1(1, 1, 2)
@@ -220,11 +220,11 @@ open class Main {
  companion object {
   @JvmStatic
   @JsMethod
-  fun f1(multiplier: Int, vararg numbers: Int): Int = numbers!!.size + numbers!![0] + multiplier
+  fun f1(multiplier: Int, vararg numbers: Int): Int = numbers.size + numbers[0] + multiplier
   
   @JvmStatic
   @JsMethod
-  fun f2(vararg numbers: Int): Int = numbers!!.size + numbers!![0]
+  fun f2(vararg numbers: Int): Int = numbers.size + numbers[0]
   
   @JvmStatic
   @JsMethod
@@ -255,14 +255,14 @@ open class Main {
  open class Varargs: A {
   @JsConstructor
   constructor(vararg args: Int): super(
-   args!![1],
+   args[1],
   )
  }
  
  open class SubVarargs: Varargs {
   @JsConstructor
   constructor(i: Any?, vararg args: Int): super(
-   *args!!,
+   *args,
   )
   
   constructor(j: Int): this(
@@ -287,7 +287,7 @@ open class Main {
  open inner class InstanceVarargs
  @JsConstructor
  constructor(vararg args: Int): A(
-  args!![1],
+  args[1],
  )
  
  @JsFunction

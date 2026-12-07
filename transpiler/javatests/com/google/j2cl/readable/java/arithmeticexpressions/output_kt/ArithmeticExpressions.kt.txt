@@ -129,55 +129,55 @@ open class ArithmeticExpressions {
  
  open fun testCompoundArray() {
   val ints: IntArray? = null
-  ints!![0] = ints!![0] + 1
-  ints!![0] = ints!![0] - 1
-  ints!![0] = ints!![0] * 1
-  ints!![0] = ints!![0] / 1
-  ints!![0] = ints!![0].and(1)
-  ints!![0] = ints!![0].xor(1)
-  ints!![0] = ints!![0].or(1)
-  ints!![0] = ints!![0] % 1
-  ints!![0] = ints!![0].shl(1)
-  ints!![0] = ints!![0].shr(1)
-  ints!![0] = ints!![0].ushr(1)
-  ints!![0] = ints!![0] + 1
-  ints!![0] = ints!![0] + 1
+  ints!![0] = ints[0] + 1
+  ints[0] = ints[0] - 1
+  ints[0] = ints[0] * 1
+  ints[0] = ints[0] / 1
+  ints[0] = ints[0].and(1)
+  ints[0] = ints[0].xor(1)
+  ints[0] = ints[0].or(1)
+  ints[0] = ints[0] % 1
+  ints[0] = ints[0].shl(1)
+  ints[0] = ints[0].shr(1)
+  ints[0] = ints[0].ushr(1)
+  ints[0] = ints[0] + 1
+  ints[0] = ints[0] + 1
   var i: Int = 0
   val ___index: Int = run {
    val ___value: Int = i
    i = i + 1
    ___value
   }
-  val ___value_1: Int = ints!![___index] + 1
-  ints!![___index] = ___value_1
+  val ___value_1: Int = ints[___index] + 1
+  ints[___index] = ___value_1
   val ___index_1: Int = run {
    i = i + 1
    i
   }
-  val ___value_2: Int = ints!![___index_1] + 1
-  ints!![___index_1] = ___value_2
+  val ___value_2: Int = ints[___index_1] + 1
+  ints[___index_1] = ___value_2
   val ___index_2: Int = run {
    val ___value_3: Int = i
    i = i + 1
    ___value_3
   }
-  val ___value_4: Int = ints!![___index_2] / 1
-  ints!![___index_2] = ___value_4
+  val ___value_4: Int = ints[___index_2] / 1
+  ints[___index_2] = ___value_4
   val longs: LongArray? = null
-  longs!![0] = longs!![0] + 1L
-  longs!![0] = longs!![0] - 1L
-  longs!![0] = longs!![0] - 1L
+  longs!![0] = longs[0] + 1L
+  longs[0] = longs[0] - 1L
+  longs[0] = longs[0] - 1L
   val ___array: LongArray? = ArithmeticExpressions.getLongArray()
   val ___value_5: kotlin.Long = ___array!![0] + 1L
-  ___array!![0] = ___value_5
+  ___array[0] = ___value_5
   val booleans: BooleanArray? = null
-  booleans!![0] = booleans!![0].or(true)
+  booleans!![0] = booleans[0].or(true)
   val strings: Array<String?>? = null
-  strings!![0] = "" + strings!![0] + null
+  strings!![0] = "" + strings[0] + null
   val shorts: ShortArray? = null
   val b: Boolean = run {
    val ___value_6: Short = (shorts!![0].toInt() + 1).toShort()
-   shorts!![0] = ___value_6
+   shorts[0] = ___value_6
    ___value_6
   }.toInt() == 10
  }
@@ -187,11 +187,11 @@ open class ArithmeticExpressions {
   var d: Int? = 10000
   d = d!!.toInt() + c!!.toInt()
   var i: Int = 43
-  d = d!!.toInt() + i
-  d = d!!.toInt().shl(i)
-  i = i + c!!.toInt()
+  d = d.toInt() + i
+  d = d.toInt().shl(i)
+  i = i + c.toInt()
   var e: Int? = run {
-   c = c!!.toInt() + 1
+   c = c.toInt() + 1
    c
   }
   e = run {
@@ -217,7 +217,7 @@ open class ArithmeticExpressions {
   run {
    f = f!!.toInt() + 1
    f
-  }!!.toInt()
+  }.toInt()
   run {
    val ___value_2: Int? = f
    f = f!!.toInt() - 1
@@ -228,9 +228,9 @@ open class ArithmeticExpressions {
    internal var field: T? = null
   }
   val ref: Ref<Byte?>? = null
-  ref!!.field = (ref!!.field!!.toByte().toInt() + 1).toByte()
-  val n: Int = 1 + ref!!.field!!.toByte().toInt()
-  val s: String = "" + + ref!!.field!!.toByte().toInt()
+  ref!!.field = (ref.field!!.toByte().toInt() + 1).toByte()
+  val n: Int = 1 + ref.field!!.toByte().toInt()
+  val s: String = "" + + ref.field!!.toByte().toInt()
  }
  
  @JvmField
@@ -243,7 +243,7 @@ open class ArithmeticExpressions {
   var d: Double = 0.0
   l = (2 - boxedInteger!!.toInt()).toLong() - 2L
   l = 2.or(
-   boxedInteger!!.toInt(),
+   boxedInteger.toInt(),
   ).toLong().or(2L)
   l = 1000000L * l * 60L * 60L * 24L
   l = (24 * 60 * 60).toLong() * l * 1000000L
@@ -260,7 +260,7 @@ open class ArithmeticExpressions {
     i
    }
    boxedInteger
-  }!!.toInt().toLong()
+  }.toInt().toLong()
   l = (i + boxedInteger!!.toInt()).toLong() + l + 20L
   d = (20L + l).toDouble() + d
  }
@@ -279,7 +279,7 @@ open class ArithmeticExpressions {
   val boxedLong: kotlin.Long? = 1L
   val l: kotlin.Long = 1L
   var b: Boolean = boxedLong!!.toLong() == l
-  b = l == boxedLong!!.toLong()
+  b = l == boxedLong.toLong()
   b = boxedLong === boxedLong
  }
  
@@ -318,7 +318,7 @@ open class ArithmeticExpressions {
   private fun testSideEffect() {
    val ___qualifier: ArithmeticExpressions? = ArithmeticExpressions.getWithSideEffect()
    val ___value: kotlin.Long = ___qualifier!!.intField + 5L
-   ___qualifier!!.intField = ___value
+   ___qualifier.intField = ___value
   }
   
   @JvmStatic

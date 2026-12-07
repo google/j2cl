@@ -211,7 +211,7 @@ open class NotNullAssertionProblems {
    val x: Any? = NotNullAssertionProblems.getUnsafeNull<Any>()
    if (x != null) {
     NotNullAssertionProblems.accept1<Int>(
-     x!!.hashCode(),
+     x.hashCode(),
     )
    }
   }
@@ -263,11 +263,11 @@ open class NotNullAssertionProblems {
   fun <T: Any> testDefaultValue(value: Any?) {
    if (value != null) {
     val x: Any? = NotNullAssertionProblems.getDefaultValue(
-     value!!.getClass(),
+     value.getClass(),
     )
     if (x != null) {
      NotNullAssertionProblems.accept1<Int>(
-      x!!.hashCode(),
+      x.hashCode(),
      )
     }
    }

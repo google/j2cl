@@ -65,13 +65,13 @@ open class Main {
  
  @JvmField
  internal val fnPrimitiveVarargs: FnPrimitiveVarargs? = FnPrimitiveVarargs { i: Int, `is`: IntArray? ->
-  `is`!![0] = `is`!![1]
+  `is`!![0] = `is`[1]
  }
  
  @JvmField
  internal val fnObjectVarargs: FnObjectVarargs? = FnObjectVarargs { o: Any?, os: Array<*>? ->
   val os_1: Array<Any?>? = os as Array<Any?>?
-  os_1!![0] = os_1!![1]
+  os_1!![0] = os_1[1]
  }
  
  internal fun interface Fn {

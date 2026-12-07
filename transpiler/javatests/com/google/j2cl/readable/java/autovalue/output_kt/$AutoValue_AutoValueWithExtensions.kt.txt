@@ -41,7 +41,7 @@ abstract class ___AutoValue_AutoValueWithExtensions: ______AutoValue_AutoValueWi
    if (value == null) {
     return "null"
    }
-   return value!!.toString().java_replace(
+   return value.toString().java_replace(
     "\n",
     "\n" + ___AutoValue_AutoValueWithExtensions.___indent(indentLevel),
    )

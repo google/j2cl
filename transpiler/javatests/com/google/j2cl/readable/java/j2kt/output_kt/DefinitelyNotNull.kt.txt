@@ -31,7 +31,7 @@ import kotlin.jvm.JvmStatic
 open class DefinitelyNotNull {
  companion object {
   @JvmStatic
-  fun testNotNullSupplier(supplier: NotNullSupplier<out String?>): String = supplier.getNotNull()!!
+  fun testNotNullSupplier(supplier: NotNullSupplier<out String?>): String = supplier.getNotNull()
   
   @JvmStatic
   fun <T> testEquivalence(equivalence: Equivalence<in T & Any>, a: T?, b: T?): Boolean = equivalence.equivalent(a, b)

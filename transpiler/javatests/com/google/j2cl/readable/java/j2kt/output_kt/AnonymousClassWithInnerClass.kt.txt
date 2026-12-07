@@ -159,7 +159,7 @@ open class AnonymousClassWithInnerClass {
      val casted = unknown as Inner
      return casted.selfViaThis()
     }
-    return (if (nullableLocal != null) nullableLocal else nonNullLocal)!!
+    return (if (nullableLocal != null) nullableLocal else nonNullLocal)
    }
    
    internal fun <U> acceptIntersection(param: U): U where U: Inner, U: Runnable {
@@ -207,7 +207,7 @@ open class AnonymousClassWithInnerClass {
    override fun remove() {
     val e = toRemove
     toRemove = null
-    if (e != null && e!!.value.isEmpty()) {
+    if (e != null && e.value.isEmpty()) {
      throw IllegalStateException()
     }
    }

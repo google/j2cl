@@ -128,7 +128,7 @@ open class InstanceofExpressions {
    val exp_1: Any = Any()
    exp_1 is Int && run {
     i = exp_1 as Int
-    i!!.toInt() == 2
+    i.toInt() == 2
    }
   }) {
    val l: Int = i!!.toInt()
@@ -141,7 +141,7 @@ open class InstanceofExpressions {
     true
    }
   }) {
-   val j: Int = s!!.length
+   val j: Int = s.length
   } else {
    val k: Int = n!!.toByte().toInt()
   }

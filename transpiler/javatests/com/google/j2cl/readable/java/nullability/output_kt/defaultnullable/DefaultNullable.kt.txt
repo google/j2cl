@@ -97,107 +97,107 @@ open class DefaultNullable {
   @JvmStatic
   internal fun <N> genericNullableMethod(o: ParameterizedNullable<N>?, n: N?) {
    o!!.setNullable(n)
-   o!!.setNonNull(
+   o.setNonNull(
     n!!,
    )
-   o!!.setDefaultNullability(
+   o.setDefaultNullability(
     n as N,
    )
-   o!!.getNullable()!!.hashCode()
-   o!!.getNonNullable().hashCode()
-   o!!.getDefaultNullability()!!.hashCode()
-   o!!.nullable = n
-   o!!.nonNullable = n!!
-   o!!.defaultNullability = n as N
-   o!!.nullable!!.hashCode()
-   o!!.nonNullable.hashCode()
-   o!!.defaultNullability!!.hashCode()
+   o.getNullable()!!.hashCode()
+   o.getNonNullable().hashCode()
+   o.getDefaultNullability()!!.hashCode()
+   o.nullable = n
+   o.nonNullable = n
+   o.defaultNullability = n as N
+   o.nullable!!.hashCode()
+   o.nonNullable.hashCode()
+   o.defaultNullability!!.hashCode()
   }
   
   @JvmStatic
   internal fun <N: Any> genericNonNullMethod(o: ParameterizedNonNullable<N>?, n: N) {
    o!!.setNullable(n)
-   o!!.setNonNull(n)
-   o!!.setDefaultNullability(n)
-   o!!.getNullable()!!.hashCode()
-   o!!.getNonNullable().hashCode()
-   o!!.getDefaultNullability().hashCode()
-   o!!.nullable = n
-   o!!.nonNullable = n
-   o!!.defaultNullability = n
-   o!!.nullable!!.hashCode()
-   o!!.nonNullable.hashCode()
-   o!!.defaultNullability.hashCode()
+   o.setNonNull(n)
+   o.setDefaultNullability(n)
+   o.getNullable()!!.hashCode()
+   o.getNonNullable().hashCode()
+   o.getDefaultNullability().hashCode()
+   o.nullable = n
+   o.nonNullable = n
+   o.defaultNullability = n
+   o.nullable!!.hashCode()
+   o.nonNullable.hashCode()
+   o.defaultNullability.hashCode()
   }
   
   @JvmStatic
   internal fun <N> genericDefaultNullabilityMethod(o: ParameterizedDefaultNullability<N>?, n: N) {
    o!!.setNullable(n)
-   o!!.setNonNull(
+   o.setNonNull(
     n!!,
    )
-   o!!.setDefaultNullability(n)
-   o!!.getNullable()!!.hashCode()
-   o!!.getNonNullable().hashCode()
-   o!!.getDefaultNullability()!!.hashCode()
-   o!!.nullable = n
-   o!!.nonNullable = n!!
-   o!!.defaultNullability = n
-   o!!.nullable!!.hashCode()
-   o!!.nonNullable.hashCode()
-   o!!.defaultNullability!!.hashCode()
+   o.setDefaultNullability(n)
+   o.getNullable()!!.hashCode()
+   o.getNonNullable().hashCode()
+   o.getDefaultNullability()!!.hashCode()
+   o.nullable = n
+   o.nonNullable = n
+   o.defaultNullability = n
+   o.nullable!!.hashCode()
+   o.nonNullable.hashCode()
+   o.defaultNullability!!.hashCode()
   }
   
   @JvmStatic
   internal fun parametrizedNullableMethod(o: ParameterizedNullable<String?>?, s: String?) {
    o!!.setNullable(s)
-   o!!.setNonNull(
+   o.setNonNull(
     s!!,
    )
-   o!!.setDefaultNullability(s)
-   o!!.getNullable()!!.length
-   o!!.getNonNullable().length
-   o!!.getDefaultNullability()!!.length
-   o!!.nullable = s
-   o!!.nonNullable = s!!
-   o!!.defaultNullability = s
-   o!!.nullable!!.length
-   o!!.nonNullable.length
-   o!!.defaultNullability!!.length
+   o.setDefaultNullability(s)
+   o.getNullable()!!.length
+   o.getNonNullable().length
+   o.getDefaultNullability()!!.length
+   o.nullable = s
+   o.nonNullable = s
+   o.defaultNullability = s
+   o.nullable!!.length
+   o.nonNullable.length
+   o.defaultNullability!!.length
   }
   
   @JvmStatic
   internal fun parametrizedNonNullMethod(o: ParameterizedNonNullable<String>?, s: String) {
    o!!.setNullable(s)
-   o!!.setNonNull(s)
-   o!!.setDefaultNullability(s)
-   o!!.getNullable()!!.length
-   o!!.getNonNullable().length
-   o!!.getDefaultNullability().length
-   o!!.nullable = s
-   o!!.nonNullable = s
-   o!!.defaultNullability = s
-   o!!.nullable!!.length
-   o!!.nonNullable.length
-   o!!.defaultNullability.length
+   o.setNonNull(s)
+   o.setDefaultNullability(s)
+   o.getNullable()!!.length
+   o.getNonNullable().length
+   o.getDefaultNullability().length
+   o.nullable = s
+   o.nonNullable = s
+   o.defaultNullability = s
+   o.nullable!!.length
+   o.nonNullable.length
+   o.defaultNullability.length
   }
   
   @JvmStatic
   internal fun parametrizedDefaultNullabilityMethod(o: ParameterizedDefaultNullability<String?>?, s: String?) {
    o!!.setNullable(s)
-   o!!.setNonNull(
+   o.setNonNull(
     s!!,
    )
-   o!!.setDefaultNullability(s)
-   o!!.getNullable()!!.length
-   o!!.getNonNullable().length
-   o!!.getDefaultNullability()!!.length
-   o!!.nullable = s
-   o!!.nonNullable = s!!
-   o!!.defaultNullability = s
-   o!!.nullable!!.length
-   o!!.nonNullable.length
-   o!!.defaultNullability!!.length
+   o.setDefaultNullability(s)
+   o.getNullable()!!.length
+   o.getNonNullable().length
+   o.getDefaultNullability()!!.length
+   o.nullable = s
+   o.nonNullable = s
+   o.defaultNullability = s
+   o.nullable!!.length
+   o.nonNullable.length
+   o.defaultNullability!!.length
   }
   
   @JvmStatic

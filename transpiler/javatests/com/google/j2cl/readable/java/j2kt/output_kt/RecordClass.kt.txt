@@ -33,7 +33,7 @@ class RecordClass {
  ) {
   fun copy(s: String?): RecordWithUnrelatedCopyMethod? = RecordWithUnrelatedCopyMethod(
    s!!.length,
-   s!!.length,
+   s.length,
   )
  }
  
@@ -52,13 +52,13 @@ class RecordClass {
    @JvmStatic
    fun testPublicRecord(publicRecord: PublicRecord?) {
     val fieldValue: Int = publicRecord!!.a
-    val accessorValue: Int = publicRecord!!.a
+    val accessorValue: Int = publicRecord.a
    }
    
    @JvmStatic
    private fun testPrivateRecord(privateRecord: PrivateRecord?) {
     val fieldValue: Int = privateRecord!!.a
-    val accessorValue: Int = privateRecord!!.a
+    val accessorValue: Int = privateRecord.a
    }
   }
   

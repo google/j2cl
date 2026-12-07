@@ -38,7 +38,7 @@ open class NullabilityInferenceProblem10 {
    
    @JvmStatic
    internal fun test(lazyObservable: Lazy<Observable<Foo>>) {
-    lazyObservable.get()!!.addObserver(
+    lazyObservable.get().addObserver(
      Observer { v: Foo? -> InNullMarked.observeNullable(v) },
     )
    }

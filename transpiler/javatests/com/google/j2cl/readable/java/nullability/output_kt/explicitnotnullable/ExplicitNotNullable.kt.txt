@@ -160,7 +160,7 @@ open class ExplicitNotNullable {
    o.getNonNullable().hashCode()
    o.getDefaultNullability()!!.hashCode()
    o.nullable = n
-   o.nonNullable = n!!
+   o.nonNullable = n
    o.defaultNullability = n as N
    o.nullable!!.hashCode()
    o.nonNullable.hashCode()
@@ -210,7 +210,7 @@ open class ExplicitNotNullable {
    o.getNonNullable().length
    o.getDefaultNullability()!!.length
    o.nullable = s
-   o.nonNullable = s!!
+   o.nonNullable = s
    o.defaultNullability = s
    o.nullable!!.length
    o.nonNullable.length
@@ -344,7 +344,7 @@ open class ExplicitNotNullable {
    if (nullable == null) {
     throw NullPointerException()
    }
-   return nullable!!
+   return nullable
   }
   
   @JvmStatic

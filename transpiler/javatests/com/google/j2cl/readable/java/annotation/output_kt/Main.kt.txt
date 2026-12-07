@@ -38,15 +38,15 @@ open class Main {
    val intConstant: Int = Foo.INT_CONSTANT
    val stringConstant: String = Foo.STRING_CONSTANT
    val booleanValue: Boolean = foo!!.booleanValue
-   val intValue: Int = foo!!.intValue
-   val stringValue: String = foo!!.stringValue
-   val enumValue: SomeEnum = foo!!.enumValue
-   val annotationValue: Zoo = foo!!.annotationValue
-   val booleanArray: BooleanArray = foo!!.booleanArray
-   val intArray: IntArray = foo!!.intArray
-   val stringArray: Array<String?> = foo!!.stringArray as Array<String?>
-   val enumArray: Array<SomeEnum?> = foo!!.enumArray as Array<SomeEnum?>
-   val annotationArray: Array<Zoo?> = foo!!.annotationArray as Array<Zoo?>
+   val intValue: Int = foo.intValue
+   val stringValue: String = foo.stringValue
+   val enumValue: SomeEnum = foo.enumValue
+   val annotationValue: Zoo = foo.annotationValue
+   val booleanArray: BooleanArray = foo.booleanArray
+   val intArray: IntArray = foo.intArray
+   val stringArray: Array<String?> = foo.stringArray as Array<String?>
+   val enumArray: Array<SomeEnum?> = foo.enumArray as Array<SomeEnum?>
+   val annotationArray: Array<Zoo?> = foo.annotationArray as Array<Zoo?>
   }
   
   @JvmStatic

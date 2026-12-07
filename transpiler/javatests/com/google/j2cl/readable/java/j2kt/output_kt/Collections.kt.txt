@@ -643,7 +643,7 @@ open class Collections {
   
   @JvmStatic
   fun testWildcardMutation(lists: List<List<String>>) {
-   lists.get(0)!!.asMutableList().add("foo")
+   lists.get(0).asMutableList().add("foo")
   }
   
   @JvmStatic

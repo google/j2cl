@@ -573,7 +573,7 @@ open class NullabilityConversion {
      try {
       throw RuntimeException()
      } catch (e: ExceptionNonNull1) {
-      return e.get()!!
+      return e.get()
      } catch (e: ExceptionNullable1) {
       return e.get()!!
      }

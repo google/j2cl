@@ -85,7 +85,7 @@ open class ForEachStatement {
   for (i in integerIterable!!) {
    val i_1: Int = i!!.toInt()
   }
-  for (i_2 in integerIterable!!) {
+  for (i_2 in integerIterable) {
    val i_3: Long = i_2!!.toInt().toLong()
   }
   val charIterable: Iterable<Char?>? = null
@@ -101,7 +101,7 @@ open class ForEachStatement {
    var i_1: Int? = i
    i_1 = 4
   }
-  for (i_2 in iterable!!) {
+  for (i_2 in iterable) {
    var i_3: Int = i_2!!.toInt()
    i_3 = i_3 + 4
   }
@@ -109,7 +109,7 @@ open class ForEachStatement {
    var i_5: Int = i_4
    i_5 = i_5 + 4
   }
-  for (i_6 in primitiveArray!!) {
+  for (i_6 in primitiveArray) {
    var i_7: Int = i_6
    i_7 = i_7 + 1
   }

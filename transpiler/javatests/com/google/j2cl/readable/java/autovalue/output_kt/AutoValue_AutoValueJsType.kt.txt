@@ -60,7 +60,7 @@ class AutoValue_AutoValueJsType: AutoValueJsType {
   }
   if (o is AutoValueJsType) {
    val that: AutoValueJsType? = o as AutoValueJsType?
-   return this.getField == that!!.getField() && this.getWithJsMethod == that!!.getWithJsMethod() && this.ignored == that!!.ignored()
+   return this.getField == that!!.getField() && this.getWithJsMethod == that.getWithJsMethod() && this.ignored == that.ignored()
   }
   return false
  }

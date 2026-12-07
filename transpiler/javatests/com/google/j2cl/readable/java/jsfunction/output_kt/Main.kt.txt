@@ -123,7 +123,7 @@ open class Main {
  internal open fun testJsFunctionVarargsInnerClass(): JsFunctionVarargs? = object : JsFunctionVarargs {
   override fun m(i: Int, vararg numbers: Int): Int {
    var sum: Int = i
-   for (number in numbers!!) {
+   for (number in numbers) {
     val number_1: Int = number
     sum = sum + number_1
    }

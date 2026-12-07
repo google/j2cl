@@ -39,7 +39,7 @@ open class HashFunctions {
   
   @JvmStatic
   internal fun <T: Enum<T>> enumHashFunction(): HashFunction<T>? = object : HashFunction<T> {
-   override fun apply(input: T): String? = "" + input!!.ordinal
+   override fun apply(input: T): String? = "" + input.ordinal
   }
  }
 }

@@ -82,7 +82,7 @@ open class TypeWildCards {
    TypeWildCards.concat(elements, otherElements),
    Function { a ->
     a!!.getKey()
-    return@Function a!!.get()
+    return@Function a.get()
    },
   )
  }
@@ -97,14 +97,14 @@ open class TypeWildCards {
   @JvmStatic
   fun <T: typewildcards.TypeWildCards.A?> testBoundedTypeMemberAccess(t: T) {
    val i: Int = t!!.f
-   t!!.m()
+   t.m()
   }
   
   @JvmStatic
   fun <T> testIntersectionBoundedTypeMemberAccess(t: T) where T: typewildcards.TypeWildCards.A?, T: Y? {
    val i: Int = t!!.f
-   t!!.m()
-   t!!.n()
+   t.m()
+   t.n()
   }
   
   @JvmStatic

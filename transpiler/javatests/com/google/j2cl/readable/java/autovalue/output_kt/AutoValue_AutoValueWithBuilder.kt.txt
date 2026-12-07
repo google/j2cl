@@ -62,12 +62,12 @@ class AutoValue_AutoValueWithBuilder: AutoValueWithBuilder {
   }
   if (o is AutoValueWithBuilder) {
    val that: AutoValueWithBuilder? = o as AutoValueWithBuilder?
-   return this.booleanField == that!!.getBooleanField() && (if (this.nullableField == null) that!!.getNullableField() == null else this.nullableField!!.equals(
-    that!!.getNullableField() as Any?,
+   return this.booleanField == that!!.getBooleanField() && (if (this.nullableField == null) that.getNullableField() == null else this.nullableField.equals(
+    that.getNullableField() as Any?,
    )) && this.optionalField!!.equals(
-    that!!.getOptionalField(),
+    that.getOptionalField(),
    ) && this.otherOptionalField!!.equals(
-    that!!.getOtherOptionalField(),
+    that.getOtherOptionalField(),
    )
   }
   return false
@@ -81,7 +81,7 @@ class AutoValue_AutoValueWithBuilder: AutoValueWithBuilder {
   )
   h___ = h___ * 1000003
   h___ = h___.xor(
-   if (this.nullableField == null) 0 else this.nullableField!!.hashCode(),
+   if (this.nullableField == null) 0 else this.nullableField.hashCode(),
   )
   h___ = h___ * 1000003
   h___ = h___.xor(
@@ -111,9 +111,9 @@ class AutoValue_AutoValueWithBuilder: AutoValueWithBuilder {
   
   internal constructor(source: AutoValueWithBuilder?) {
    this.booleanField = source!!.getBooleanField()
-   this.nullableField = source!!.getNullableField()
-   this.optionalField = source!!.getOptionalField()
-   this.otherOptionalField = source!!.getOtherOptionalField()
+   this.nullableField = source.getNullableField()
+   this.optionalField = source.getOptionalField()
+   this.otherOptionalField = source.getOtherOptionalField()
    this.set___0 = 1.toByte()
   }
   

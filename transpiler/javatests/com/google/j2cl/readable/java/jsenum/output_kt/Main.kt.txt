@@ -453,19 +453,19 @@ open class Main {
    e = listWildCardExtends!!.get(0)
    e = listJsEnum!!.get(0)
    var o: Any? = t_1
-   o = listWildCardExtends!!.get(0)
+   o = listWildCardExtends.get(0)
    o = listWildCardSuper!!.get(0)
-   o = listJsEnum!!.get(0)
+   o = listJsEnum.get(0)
    t_1 = o as T?
    t_1 = e as T?
    var b: Boolean = t_1 === e
    b = t_1 === o
    b = t_1 is ComparableJsEnum
    val ordinal: Int = t_1!!.ordinal
-   b = t_1!!.equals(e)
-   b = listWildCardExtends!!.get(0)!!.equals(e)
-   b = listWildCardSuper!!.get(0)!!.equals(e)
-   b = listJsEnum!!.get(0)!!.equals(e)
+   b = t_1.equals(e)
+   b = listWildCardExtends.get(0)!!.equals(e)
+   b = listWildCardSuper.get(0)!!.equals(e)
+   b = listJsEnum.get(0)!!.equals(e)
    return Main.jsEnumTypeVariablePassthrough<T?>(t_1) as T
   }
   
@@ -501,13 +501,13 @@ open class Main {
    var s_1: S? = s
    val intValue: Int = i_1!!.getValue()
    var b: Boolean = i_1 === IntJsEnum.TWENTY
-   b = i_1!!.equals(
+   b = i_1.equals(
     IntJsEnum.TWENTY,
    )
    var o: Any? = i_1
    i_1 = o as I?
    val stringValue: String? = s_1!!.getValue()
-   b = s_1!!.equals(
+   b = s_1.equals(
     StringJsEnum.ONE,
    )
    o = s_1
@@ -519,8 +519,8 @@ open class Main {
    val e: ComparableJsEnum? = t
    val o: Any? = t
    val ordinal: Int = t!!.ordinal
-   val b: Boolean = t!!.equals(e)
-   val c: Int = t!!.compareTo(
+   val b: Boolean = t.equals(e)
+   val c: Int = t.compareTo(
     e!!,
    )
   }
@@ -537,7 +537,7 @@ open class Main {
     NativeStringEnum.ONE,
    )
    b = NativeStringEnum.ONE.equals(t)
-   b = t!!.equals(o)
+   b = t.equals(o)
   }
  }
  

@@ -183,23 +183,23 @@ open class AutoBoxing {
   o = 1
   o = 'a'
   boxBool = boxBool as Boolean && boxBool as Boolean
-  boxD = boxD!!.toDouble() + boxD!!.toDouble()
-  boxI = boxI!!.toInt() / boxI!!.toInt()
-  boxL = boxL!!.toLong() / boxL!!.toLong()
+  boxD = boxD.toDouble() + boxD.toDouble()
+  boxI = boxI.toInt() / boxI.toInt()
+  boxL = boxL.toLong() / boxL.toLong()
   boxBool = !(boxBool as Boolean)
-  boxI = + boxI!!.toInt()
-  boxI = - boxI!!.toInt()
-  boxI = boxI!!.toInt().shl(
-   boxI!!.toInt(),
+  boxI = + boxI.toInt()
+  boxI = - boxI.toInt()
+  boxI = boxI.toInt().shl(
+   boxI.toInt(),
   )
-  boxI = boxI!!.toInt().shl(
-   boxL!!.toLong().toInt(),
+  boxI = boxI.toInt().shl(
+   boxL.toLong().toInt(),
   )
-  boxL = boxL!!.toLong().shl(
-   boxI!!.toInt(),
+  boxL = boxL.toLong().shl(
+   boxI.toInt(),
   )
-  boxL = boxL!!.toLong().shl(
-   boxL!!.toLong().toInt(),
+  boxL = boxL.toLong().shl(
+   boxL.toLong().toInt(),
   )
   o = 15.let { it as Int; it as Comparable<Int>; it }
  }
@@ -229,25 +229,25 @@ open class AutoBoxing {
    boxBool as Boolean,
   )
   boxD = this.box(
-   boxD!!.toDouble(),
+   boxD.toDouble(),
   )
   boxB = this.box(
-   boxB!!.toByte(),
+   boxB.toByte(),
   )
   boxF = this.box(
-   boxF!!.toFloat(),
+   boxF.toFloat(),
   )
   boxI = this.box(
-   boxI!!.toInt(),
+   boxI.toInt(),
   )
   boxL = this.box(
-   boxL!!.toLong(),
+   boxL.toLong(),
   )
   boxS = this.box(
-   boxS!!.toShort(),
+   boxS.toShort(),
   )
   boxC = this.box(
-   boxC!!.toChar(),
+   boxC.toChar(),
   )
   d = boxB!!.toByte().toDouble()
   d = boxF!!.toFloat().toDouble()
@@ -256,58 +256,58 @@ open class AutoBoxing {
   d = boxS!!.toShort().toDouble()
   d = boxC!!.toChar().code.toDouble()
   this.takesAndReturnsPrimitiveDouble(
-   boxB!!.toByte().toDouble(),
+   boxB.toByte().toDouble(),
   )
   this.takesAndReturnsPrimitiveDouble(
-   boxF!!.toFloat().toDouble(),
+   boxF.toFloat().toDouble(),
   )
   this.takesAndReturnsPrimitiveDouble(
-   boxI!!.toInt().toDouble(),
+   boxI.toInt().toDouble(),
   )
   this.takesAndReturnsPrimitiveDouble(
-   boxL!!.toLong().toDouble(),
+   boxL.toLong().toDouble(),
   )
   this.takesAndReturnsPrimitiveDouble(
-   boxS!!.toShort().toDouble(),
+   boxS.toShort().toDouble(),
   )
   this.takesAndReturnsPrimitiveDouble(
-   boxC!!.toChar().code.toDouble(),
+   boxC.toChar().code.toDouble(),
   )
   val v: Void? = this.takesAndReturnsVoid(
    this.takesAndReturnsVoid(null),
   )
   bool = boxBool as Boolean && boxBool as Boolean
-  d = boxD!!.toDouble() + boxD!!.toDouble()
-  f = boxF!!.toFloat() - boxF!!.toFloat()
-  i = boxI!!.toInt() * boxI!!.toInt()
-  l = boxL!!.toLong() / boxL!!.toLong()
+  d = boxD!!.toDouble() + boxD.toDouble()
+  f = boxF.toFloat() - boxF.toFloat()
+  i = boxI.toInt() * boxI.toInt()
+  l = boxL.toLong() / boxL.toLong()
   bool = !(boxBool as Boolean)
-  i = + boxI!!.toInt()
-  i = - boxI!!.toInt()
-  i = boxI!!.toInt().inv()
-  boxD = - boxD!!.toDouble()
-  boxI = - boxI!!.toInt()
-  when (boxI!!) {
+  i = + boxI.toInt()
+  i = - boxI.toInt()
+  i = boxI.toInt().inv()
+  boxD = - boxD.toDouble()
+  boxI = - boxI.toInt()
+  when (boxI) {
    else -> {}
   }
   i = i + run {
-   boxI = boxI!!.toInt() + run {
+   boxI = boxI.toInt() + run {
     i = i + boxI!!.toInt()
     i
    }
    boxI
-  }!!.toInt()
+  }.toInt()
   i = i.shl(
    boxI!!.toInt(),
   )
   i = i.shl(
-   boxL!!.toLong().toInt(),
+   boxL.toLong().toInt(),
   )
   l = l.shl(
-   boxI!!.toInt(),
+   boxI.toInt(),
   )
   l = l.shl(
-   boxL!!.toLong().toInt(),
+   boxL.toLong().toInt(),
   )
   val unusedInt: Int = (null as Int?)!!.toInt()
  }
@@ -420,7 +420,7 @@ open class AutoBoxing {
   result = boxI === boxI
   result = boxI!!.toInt() == i
   result = i != i
-  result = i != boxI!!.toInt()
+  result = i != boxI.toInt()
  }
  
  open fun testAssertStatement() {
@@ -440,14 +440,14 @@ open class AutoBoxing {
  
  open fun testBoxingUnboxedValues(boxedInteger: Int?, boxedDouble: Double?, boxedBoolean: Boolean?, boxedCharacter: Char?, number: Number?) {
   val i: Int? = boxedInteger!!.toInt()
-  val o: Any = boxedInteger!!.toInt()
+  val o: Any = boxedInteger.toInt()
   AutoBoxing.acceptsObject(
-   boxedInteger!!.toInt(),
+   boxedInteger.toInt(),
   )
   val d: Double? = boxedDouble!!.toDouble()
   val b: Boolean? = boxedBoolean as Boolean
   val c: Char? = boxedCharacter!!.toChar()
-  val l: Long? = boxedInteger!!.toInt().toLong()
+  val l: Long? = boxedInteger.toInt().toLong()
   val fromNumber: Int? = number!!.toInt()
  }
  
@@ -467,30 +467,30 @@ open class AutoBoxing {
   
   @JvmStatic
   private fun testUnboxingGeneric(integerRef: Ref<Int?>?, booleanRef: Ref<Boolean?>?, stringRef: Ref<String?>?) {
-   integerRef!!.field = integerRef!!.field
-   integerRef!!.field = integerRef!!.field!!.toInt() + 1
-   integerRef!!.field = integerRef!!.field!!.toInt() + 1
+   integerRef!!.field = integerRef.field
+   integerRef.field = integerRef.field!!.toInt() + 1
+   integerRef.field = integerRef.field!!.toInt() + 1
    AutoBoxing.acceptsInt(
-    integerRef!!.field!!.toInt(),
+    integerRef.field!!.toInt(),
    )
    AutoBoxing.acceptsObject(
-    - integerRef!!.field!!.toInt(),
+    - integerRef.field!!.toInt(),
    )
    AutoBoxing.acceptsObject(
     !(booleanRef!!.field as Boolean),
    )
    AutoBoxing.acceptsObject(
-    1 + integerRef!!.field!!.toInt(),
+    1 + integerRef.field!!.toInt(),
    )
    AutoBoxing.acceptsObject(
-    booleanRef!!.field as Boolean || booleanRef!!.field as Boolean,
+    booleanRef.field as Boolean || booleanRef.field as Boolean,
    )
    AutoBoxing.acceptsObject(
-    "" + stringRef!!.field + stringRef!!.field,
+    "" + stringRef!!.field + stringRef.field,
    )
-   stringRef!!.field = stringRef!!.field
+   stringRef.field = stringRef.field
    AutoBoxing.acceptsString(
-    "" + integerRef!!.field,
+    "" + integerRef.field,
    )
   }
   
@@ -498,7 +498,7 @@ open class AutoBoxing {
   fun <T: Long?> testUnboxingFromTypeVariable() {
    var n: T? = 10L as (T & Any)
    var l: Long = n!!.toLong()
-   n = (n!!.toLong() + 1L) as T?
+   n = (n.toLong() + 1L) as T?
    n = (n!!.toLong() + 1L) as T?
    n = run {
     val ___value: T? = n
@@ -519,7 +519,7 @@ open class AutoBoxing {
   fun <T> testUnboxingFromIntersectionType() where T: Long?, T: Comparable<Long>? {
    var n: T? = 10L as (T & Any)
    var l: Long = n!!.toLong()
-   n = (n!!.toLong() + 1L) as T?
+   n = (n.toLong() + 1L) as T?
    n = (n!!.toLong() + 1L) as T?
    n = run {
     val ___value: T? = n

@@ -96,7 +96,7 @@ open class InnerClassInitOrder {
  
  open fun testSuperDispatch() {
   assert(1 == this.outerIsSuper!!.checkDispatchFromSub1())
-  assert(1 == this.outerIsSuper!!.checkDispatchFromSub2())
+  assert(1 == this.outerIsSuper.checkDispatchFromSub2())
  }
  
  open fun testUnqualifiedAlloc() {

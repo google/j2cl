@@ -47,7 +47,7 @@ open class Main {
  
  open fun testOverlayInterface(foo: NativeJsTypeInterfaceWithOverlay?) {
   foo!!.m()
-  foo!!.callM()
+  foo.callM()
  }
  
  @JsType(namespace = "test.foo", isNative = true)
@@ -108,7 +108,7 @@ open class Main {
    
    @JvmStatic
    @JsOverlay
-   fun varargs(vararg a: Int): Int = a!![0]
+   fun varargs(vararg a: Int): Int = a[0]
    
    @JvmStatic
    @JsOverlay

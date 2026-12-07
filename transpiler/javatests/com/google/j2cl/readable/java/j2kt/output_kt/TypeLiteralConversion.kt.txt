@@ -84,7 +84,7 @@ open class TypeLiteralConversion {
   @JvmStatic
   fun testGetPrimitiveInstance(): Int = TypeLiteralConversion.getInstance<Int>(
    Integer.TYPE,
-  )!!.toInt()
+  ).toInt()
   
   @JvmStatic
   fun testGetArrayInstance(): Array<String> = TypeLiteralConversion.getInstance<Array<String>>(

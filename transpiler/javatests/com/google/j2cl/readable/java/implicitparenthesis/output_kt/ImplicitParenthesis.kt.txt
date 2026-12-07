@@ -44,31 +44,31 @@ open class ImplicitParenthesis {
    primitiveInt = 5
    boxedInt = Int(10)
    primitiveInt = run {
-    boxedInt = boxedInt!!.toInt() + primitiveInt
+    boxedInt = boxedInt.toInt() + primitiveInt
     boxedInt
-   }!!.toInt()
+   }.toInt()
    assert(primitiveInt == 15)
    primitiveInt = 5
    boxedInt = Int(10)
    primitiveInt = run {
     boxedInt = primitiveInt
     boxedInt
-   }!!.toInt()
+   }.toInt()
    assert(primitiveInt == 5)
    primitiveInt = 5
    boxedInt = Int(10)
    primitiveInt = run {
     val ___value: Int? = boxedInt
-    boxedInt = boxedInt!!.toInt() + 1
+    boxedInt = boxedInt.toInt() + 1
     ___value
    }!!.toInt()
    assert(primitiveInt == 10)
    primitiveInt = 5
    boxedInt = Int(10)
    primitiveInt = run {
-    boxedInt = boxedInt!!.toInt() + 1
+    boxedInt = boxedInt.toInt() + 1
     boxedInt
-   }!!.toInt()
+   }.toInt()
    assert(primitiveInt == 11)
   }
   
@@ -79,12 +79,12 @@ open class ImplicitParenthesis {
    var boxedBoolean: Boolean? = null
    primitiveInt = 5
    boxedInt = Int(10)
-   primitiveInt = boxedInt!!.toInt() - primitiveInt
+   primitiveInt = boxedInt.toInt() - primitiveInt
    assert(primitiveInt == 5)
    primitiveInt = 5
    boxedInt = Int(10)
    boxedBoolean = true
-   boxedBoolean = boxedInt!!.toInt() == primitiveInt
+   boxedBoolean = boxedInt.toInt() == primitiveInt
    assert(boxedBoolean as Boolean == false)
   }
   

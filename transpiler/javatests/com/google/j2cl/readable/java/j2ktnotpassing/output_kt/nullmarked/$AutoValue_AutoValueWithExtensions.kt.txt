@@ -54,7 +54,7 @@ internal abstract class ___AutoValue_AutoValueWithExtensions: AutoValueWithExten
    val that: AutoValueWithExtensions? = o as AutoValueWithExtensions?
    return this.stringField.equals(
     that!!.getStringField(),
-   ) && this.intField == that!!.getIntField()
+   ) && this.intField == that.getIntField()
   }
   return false
  }

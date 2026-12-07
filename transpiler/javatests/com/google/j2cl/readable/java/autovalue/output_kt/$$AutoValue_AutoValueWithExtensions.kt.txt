@@ -53,7 +53,7 @@ abstract class ______AutoValue_AutoValueWithExtensions: AutoValueWithExtensions 
   if (o is AutoValueWithExtensions) {
    val that: AutoValueWithExtensions? = o as AutoValueWithExtensions?
    return this.intField == that!!.getIntField() && this.stringField!!.equals(
-    that!!.getStringField(),
+    that.getStringField(),
    )
   }
   return false

@@ -76,34 +76,34 @@ open class CastGenerics<T, E: Number?> {
    str = CastGenerics<String?, Number?>().method()
    val containerT: Container<T_1>? = null
    containerT!!.get()!!.mA()
-   containerT!!.get()!!.mB()
+   containerT.get()!!.mB()
    val containerU: Container<U>? = null
    containerU!!.get()!!.mA()
-   containerU!!.get()!!.mB()
+   containerU.get()!!.mB()
    val containerArrT: Container<Array<T_1>?>? = null
    val arrT: Array<T_1>? = containerArrT!!.get()
    arrT!![0]!!.mA()
-   arrT!![0]!!.mB()
-   var arrA: Array<A?>? = containerArrT!!.get() as Array<A?>?
-   var arrB: Array<B?>? = containerArrT!!.get() as Array<B?>?
+   arrT[0]!!.mB()
+   var arrA: Array<A?>? = containerArrT.get() as Array<A?>?
+   var arrB: Array<B?>? = containerArrT.get() as Array<B?>?
    val containerArrU: Container<Array<U>?>? = null
    val arrU: Array<U>? = containerArrU!!.get()
    arrU!![0]!!.mA()
-   arrU!![0]!!.mB()
-   arrA = containerArrU!!.get() as Array<A?>?
-   arrB = containerArrU!!.get() as Array<B?>?
+   arrU[0]!!.mB()
+   arrA = containerArrU.get() as Array<A?>?
+   arrB = containerArrU.get() as Array<B?>?
    val containerBase: Container<BaseImplementor?>? = null
    containerBase!!.get()!!.mA()
-   containerBase!!.get()!!.mB()
+   containerBase.get()!!.mB()
    val containerImplementor: Container<Implementor?>? = null
    containerImplementor!!.get()!!.mA()
-   containerImplementor!!.get()!!.mB()
+   containerImplementor.get()!!.mB()
    val strictlyA: Container<A?>? = null
    var oA: Any? = strictlyA!!.get()
-   var a: A? = strictlyA!!.get()
+   var a: A? = strictlyA.get()
    val extendsA: Container<out A?>? = null
    oA = extendsA!!.get()
-   a = extendsA!!.get()
+   a = extendsA.get()
    val superA: Container<in A?>? = null
    oA = superA!!.get()
    val strictlyString: Container<String?>? = null

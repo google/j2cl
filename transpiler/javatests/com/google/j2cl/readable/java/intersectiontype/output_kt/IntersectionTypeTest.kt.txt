@@ -74,7 +74,7 @@ open class IntersectionTypeTest<U> {
   @JvmStatic
   fun <T> getAndSet(`object`: T) where T: Getable<*>?, T: Setable? {
    `object`!!.set(1)
-   `object`!!.get()
+   `object`.get()
   }
   
   @JvmStatic
@@ -127,7 +127,7 @@ open class IntersectionTypeTest<U> {
   @JvmStatic
   private fun <T> callOnIntersectionTypeWithParameterizedType(t: T) where T: GenericType<String?>?, T: Getable<Int?>? {
    t!!.doSomething("")
-   t!!.get()
+   t.get()
   }
   
   @JvmStatic

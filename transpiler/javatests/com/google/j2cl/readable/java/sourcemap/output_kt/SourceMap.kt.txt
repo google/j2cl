@@ -109,7 +109,7 @@ internal abstract class SourceMap<T: Number?>: Comparator<T> {
    override fun apply(i: Int?): Int? = helper1(
     i!!.toInt(),
    ) + helper2(
-    i!!.toInt(),
+    i.toInt(),
    )
    
    private fun helper1(x: Int): Int = x * 2 + outer

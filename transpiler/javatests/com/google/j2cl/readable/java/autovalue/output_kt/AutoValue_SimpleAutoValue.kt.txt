@@ -71,12 +71,12 @@ class AutoValue_SimpleAutoValue: SimpleAutoValue {
   }
   if (o is SimpleAutoValue) {
    val that: SimpleAutoValue? = o as SimpleAutoValue?
-   return this.intField == that!!.getIntField() && this.booleanField == that!!.getBooleanField() && this.stringField!!.equals(
-    that!!.getStringField(),
+   return this.intField == that!!.getIntField() && this.booleanField == that.getBooleanField() && this.stringField!!.equals(
+    that.getStringField(),
    ) && this.doubleField!!.equals(
-    that!!.getDoubleField() as Any?,
-   ) && (if (this.nullableField == null) that!!.getNullableField() == null else this.nullableField!!.equals(
-    that!!.getNullableField() as Any?,
+    that.getDoubleField() as Any?,
+   ) && (if (this.nullableField == null) that.getNullableField() == null else this.nullableField.equals(
+    that.getNullableField() as Any?,
    ))
   }
   return false
@@ -102,7 +102,7 @@ class AutoValue_SimpleAutoValue: SimpleAutoValue {
   )
   h___ = h___ * 1000003
   h___ = h___.xor(
-   if (this.nullableField == null) 0 else this.nullableField!!.hashCode(),
+   if (this.nullableField == null) 0 else this.nullableField.hashCode(),
   )
   return h___
  }

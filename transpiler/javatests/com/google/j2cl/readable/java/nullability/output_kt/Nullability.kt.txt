@@ -86,71 +86,71 @@ open class Nullability {
   @JvmStatic
   internal fun <T: String?> testDefaultNullabilityBounds(defaultNullability: ParameterizedDefaultNullability<T>?) {
    defaultNullability!!.getNonNullable().length
-   defaultNullability!!.getNullable()!!.length
-   defaultNullability!!.getDefaultNullability()!!.length
+   defaultNullability.getNullable()!!.length
+   defaultNullability.getDefaultNullability()!!.length
   }
   
   @JvmStatic
   internal fun <T: String?> testDefaultNullabilityBounds(nullable: ParameterizedNullable<T>?) {
    nullable!!.getNonNullable().length
-   nullable!!.getNullable()!!.length
-   nullable!!.getDefaultNullability()!!.length
+   nullable.getNullable()!!.length
+   nullable.getDefaultNullability()!!.length
   }
   
   @JvmStatic
   internal fun <T: String?> testNullableBounds(defaultNullability: ParameterizedDefaultNullability<T>?) {
    defaultNullability!!.getNonNullable().length
-   defaultNullability!!.getNullable()!!.length
-   defaultNullability!!.getDefaultNullability()!!.length
+   defaultNullability.getNullable()!!.length
+   defaultNullability.getDefaultNullability()!!.length
   }
   
   @JvmStatic
   internal fun <T: String?> testNullableBounds(nullable: ParameterizedNullable<T>?) {
    nullable!!.getNonNullable().length
-   nullable!!.getNullable()!!.length
-   nullable!!.getDefaultNullability()!!.length
+   nullable.getNullable()!!.length
+   nullable.getDefaultNullability()!!.length
   }
   
   @JvmStatic
   internal fun <T: String> testNonNullableBounds(defaultNullability: ParameterizedDefaultNullability<T>?) {
    defaultNullability!!.getNonNullable().length
-   defaultNullability!!.getNullable()!!.length
-   defaultNullability!!.getDefaultNullability()!!.length
+   defaultNullability.getNullable()!!.length
+   defaultNullability.getDefaultNullability().length
   }
   
   @JvmStatic
   internal fun <T: String> testNonNullableBounds(nullable: ParameterizedNullable<T>?) {
    nullable!!.getNonNullable().length
-   nullable!!.getNullable()!!.length
-   nullable!!.getDefaultNullability()!!.length
+   nullable.getNullable()!!.length
+   nullable.getDefaultNullability().length
   }
   
   @JvmStatic
   internal fun <T: String> testNonNullableBounds(nonNullable: ParameterizedNonNullable<T>?) {
    nonNullable!!.getNonNullable().length
-   nonNullable!!.getNullable()!!.length
-   nonNullable!!.getDefaultNullability().length
+   nonNullable.getNullable()!!.length
+   nonNullable.getDefaultNullability().length
   }
   
   @JvmStatic
   internal fun testDefaultNullabilityWildcards(nonNullable: ParameterizedDefaultNullability<out String?>?) {
-   nonNullable!!.getNonNullable()!!.length
-   nonNullable!!.getNullable()!!.length
-   nonNullable!!.getDefaultNullability()!!.length
+   nonNullable!!.getNonNullable().length
+   nonNullable.getNullable()!!.length
+   nonNullable.getDefaultNullability()!!.length
   }
   
   @JvmStatic
   internal fun testDefaultNullabilityWildcards(nonNullable: ParameterizedNullable<out String?>?) {
-   nonNullable!!.getNonNullable()!!.length
-   nonNullable!!.getNullable()!!.length
-   nonNullable!!.getDefaultNullability()!!.length
+   nonNullable!!.getNonNullable().length
+   nonNullable.getNullable()!!.length
+   nonNullable.getDefaultNullability()!!.length
   }
   
   @JvmStatic
   internal fun testDefaultNullabilityWildcards(nonNullable: ParameterizedNonNullable<out String>?) {
-   nonNullable!!.getNonNullable()!!.length
-   nonNullable!!.getNullable()!!.length
-   nonNullable!!.getDefaultNullability()!!.length
+   nonNullable!!.getNonNullable().length
+   nonNullable.getNullable()!!.length
+   nonNullable.getDefaultNullability().length
   }
   
   @JvmStatic

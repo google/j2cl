@@ -50,7 +50,7 @@ open class Main {
    var x: Boolean = false
    x = Main.property === "SIMPLE"
    x = Main.property!!.equals("SIMPLE")
-   x = Main.property!!.equalsIgnoreCase("SIMPLE")
+   x = Main.property.equalsIgnoreCase("SIMPLE")
    x = Main.property === "NOTSIMPLE"
    x = Main.propertyWithDefault!!.equals("SIMPLE")
    x = System.getProperty("jre.bar", "bar")!!.equals("bar")
