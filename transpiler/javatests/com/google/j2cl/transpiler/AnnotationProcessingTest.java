@@ -49,6 +49,27 @@ public class AnnotationProcessingTest extends TestCase {
             "bar/GeneratedFoo.impl.java.js");
   }
 
+  public void testAnnotationProcessing_withoutProcessorPath() throws Exception {
+    newTesterWithDefaults()
+        .addCompilationUnit(
+            "bar.Foo",
+            """
+            import com.google.j2cl.transpiler.TestAnnotation;
+            @TestAnnotation
+            public class Foo {}
+            """)
+        .addArgs("-cp", PROCESSOR_JAR)
+        .addArgs("-processor", TestAptProcessor.class.getName())
+        .addJavacOptions("-ATestAptProcessor.enabled")
+        .assertTranspileSucceeds()
+        .assertOutputFilesExist(
+            "bar/Foo.java",
+            "bar/Foo.impl.java.js",
+            "bar/GeneratedFoo.java",
+            "bar/GeneratedFoo.java.js",
+            "bar/GeneratedFoo.impl.java.js");
+  }
+
   public void testAnnotationProcessing_kytheSmokeTest() throws Exception {
     // Make sure running annotation processing does not crash when generating kythe metadata.
     // This is a smoke test only, it does not verify that the kythe metadata is correct.

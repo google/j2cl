@@ -216,7 +216,11 @@ public final class J2clCommandLineRunner extends CommandLineTool {
         .setClasspaths(this.classPath)
         .setSystem(this.system)
         .setAnnotationProcessors(this.processors)
-        .setAnnotationProcessorPath(this.processorPath)
+        // Fall back to classpath when processors are requested without an explicit -processorpath.
+        .setAnnotationProcessorPath(
+            this.processorPath.isEmpty() && !this.processors.isEmpty()
+                ? this.classPath
+                : this.processorPath)
         .setOutput(output)
         .setLibraryInfoOutput(this.libraryInfoOutput)
         .setEmitReadableLibraryInfo(false)

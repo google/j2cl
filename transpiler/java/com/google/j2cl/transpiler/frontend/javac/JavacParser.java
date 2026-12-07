@@ -34,10 +34,13 @@ import com.sun.source.util.TaskEvent;
 import com.sun.source.util.TaskListener;
 import com.sun.tools.javac.api.JavacTaskImpl;
 import com.sun.tools.javac.api.JavacTool;
+import com.sun.tools.javac.file.CacheFSInfo;
+import com.sun.tools.javac.file.FSInfo;
 import com.sun.tools.javac.file.JavacFileManager;
 import com.sun.tools.javac.tree.JCTree;
 import com.sun.tools.javac.tree.JCTree.JCCompilationUnit;
 import com.sun.tools.javac.util.Context;
+import com.sun.tools.javac.util.Options;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -178,7 +181,7 @@ public class JavacParser {
                   .collect(toImmutableList()),
               system,
               /* processorPath= */ ImmutableList.of(),
-              getJavacOptionsBuilder().build(),
+              getJavacOptionsBuilder().add("-proc:none").build(),
               /* sources= */ ImmutableList.of(),
               /* sourceGenPath= */ null,
               /* classGenPath= */ null,
@@ -208,13 +211,31 @@ public class JavacParser {
     // Register the cancellation-aware compiler components to ensure that cancellation is checked
     // during parsing and type checking.
     CancellationChecker.register(context, problems);
-    DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();
-    context.put(DiagnosticListener.class, diagnostics);
+    context.put(DiagnosticListener.class, new DiagnosticCollector<JavaFileObject>());
+    // Disable JAR manifest Class-Path expansion. Setting expandJarClassPaths=false is honored by
+    // JDKs that support it (skipping both manifest reads and path canonicalization in Locations),
+    // while overriding CacheFSInfo.getJarClassPath skips manifest reads on stock OpenJDK as well.
+    context.put(
+        FSInfo.class,
+        new CacheFSInfo() {
+          @Override
+          public ImmutableList<Path> getJarClassPath(Path file) {
+            return ImmutableList.of();
+          }
+        });
+    Options.instance(context).put("expandJarClassPaths", "false");
 
     JavacFileManager fileManager =
-        (JavacFileManager)
-            compiler.getStandardFileManager(diagnostics, null, StandardCharsets.UTF_8);
-    fileManager.setLocationFromPaths(StandardLocation.PLATFORM_CLASS_PATH, classPath);
+        new JavacFileManager(context, /* register= */ true, StandardCharsets.UTF_8);
+    if (system != null) {
+      fileManager.setLocationFromPaths(StandardLocation.SYSTEM_MODULES, ImmutableList.of(system));
+      // Clear PLATFORM_CLASS_PATH so javac does not initialize the default host JDK bootclasspath
+      // or JRTIndex in ClassFinder.
+      fileManager.setLocationFromPaths(StandardLocation.PLATFORM_CLASS_PATH, ImmutableList.of());
+    } else {
+      // Without --system (e.g. compiling the JRE itself), supply the JRE via PLATFORM_CLASS_PATH.
+      fileManager.setLocationFromPaths(StandardLocation.PLATFORM_CLASS_PATH, classPath);
+    }
     fileManager.setLocationFromPaths(StandardLocation.CLASS_PATH, classPath);
     if (sourceGenPath != null) {
       fileManager.setLocationFromPaths(
@@ -227,12 +248,9 @@ public class JavacParser {
       fileManager.setLocationFromPaths(
           StandardLocation.CLASS_OUTPUT, ImmutableList.of(classGenPath));
     }
-    if (system != null) {
-      fileManager.setLocationFromPaths(StandardLocation.SYSTEM_MODULES, ImmutableList.of(system));
-    }
-    if (!processorPath.isEmpty()) {
-      fileManager.setLocationFromPaths(StandardLocation.ANNOTATION_PROCESSOR_PATH, processorPath);
-    }
+    // Always set ANNOTATION_PROCESSOR_PATH (even when empty) so javac does not fall back to
+    // scanning CLASS_PATH for auto-start plugins via ServiceLoader.
+    fileManager.setLocationFromPaths(StandardLocation.ANNOTATION_PROCESSOR_PATH, processorPath);
     return (JavacTaskImpl)
         compiler.getTask(
             /* out= */ null,
@@ -253,6 +271,10 @@ public class JavacParser {
     if (!options.getAnnotationProcessors().isEmpty()) {
       builder.add("-processor");
       builder.add(String.join(",", options.getAnnotationProcessors()));
+    } else {
+      // Explicitly disable annotation processing so javac does not scan the classpath for
+      // processors via ServiceLoader.
+      builder.add("-proc:none");
     }
 
     ImmutableList<String> javacOptions = options.getJavacOptions();
