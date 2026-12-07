@@ -820,7 +820,14 @@ public final class String implements Comparable<String>, CharSequence, Serializa
     return minLeadingWhitespace;
   }
 
-  // TODO(b/335375385): Replace with the concat instance method.
+  /**
+   * Used by the compiler for string concatenation ({@code +}).
+   *
+   * <p>Kept separate from {@link #concat(String)} because the {@code String.concat} contract
+   * requires returning {@code this} when the argument is empty (handled by {@link #wrapIfChanged}).
+   * That conditional prevents Binaryen (e.g., Heap2Local) from eliminating temporary {@code String}
+   * wrappers in chained or non-escaping concatenations.
+   */
   static String concat(String str1, String str2) {
     return new String(nativeConcat(str1.value, str2.value));
   }
