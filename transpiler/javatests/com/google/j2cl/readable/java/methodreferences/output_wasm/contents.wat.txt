@@ -38,6 +38,12 @@
 (global $$class@methodreferences.MethodReferences.BiFunction.$LambdaAdaptor (mut (ref null $java.lang.Class))
  (ref.null $java.lang.Class)
 )
+(global $$class-initialized@methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor (mut i32)
+ (i32.const 0)
+)
+(global $$class@methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor (mut (ref null $java.lang.Class))
+ (ref.null $java.lang.Class)
+)
 (global $$class-initialized@methodreferences.MethodReferences.$LambdaImplementor$1 (mut i32)
  (i32.const 0)
 )
@@ -272,6 +278,12 @@
 (global $$class@methodreferences.MethodReferences.ObjectCapturingOuter (mut (ref null $java.lang.Class))
  (ref.null $java.lang.Class)
 )
+(global $$class-initialized@methodreferences.MethodReferences.VarargsConstructor (mut i32)
+ (i32.const 0)
+)
+(global $$class@methodreferences.MethodReferences.VarargsConstructor (mut (ref null $java.lang.Class))
+ (ref.null $java.lang.Class)
+)
 (global $$class-initialized@methodreferences.MethodReferences.Function (mut i32)
  (i32.const 0)
 )
@@ -282,6 +294,12 @@
  (i32.const 0)
 )
 (global $$class@methodreferences.MethodReferences.BiFunction (mut (ref null $java.lang.Class))
+ (ref.null $java.lang.Class)
+)
+(global $$class-initialized@methodreferences.MethodReferences.IntVarargsFunction (mut i32)
+ (i32.const 0)
+)
+(global $$class@methodreferences.MethodReferences.IntVarargsFunction (mut (ref null $java.lang.Class))
  (ref.null $java.lang.Class)
 )
 (global $$class-initialized@methodreferences.MethodReferences.JsProducer (mut i32)
@@ -774,6 +792,14 @@
   (ref.func $m_getMain__methodreferences_MethodReferences_$pp_methodreferences@methodreferences.MethodReferences.ObjectCapturingOuter)
  )
 )
+(global $methodreferences.MethodReferences.VarargsConstructor.vtable (ref $methodreferences.MethodReferences.VarargsConstructor.vtable)
+ (struct.new $methodreferences.MethodReferences.VarargsConstructor.vtable
+  (ref.func $$getClassImpl__java_lang_Class@methodreferences.MethodReferences.VarargsConstructor)
+  (ref.func $m_equals__java_lang_Object__boolean@java.lang.Object)
+  (ref.func $m_hashCode__int@java.lang.Object)
+  (ref.func $m_toString__java_lang_String@java.lang.Object)
+ )
+)
 
 
 ;;; void Producer.$clinit()
@@ -903,6 +929,32 @@
   )
   (global.set $$class@methodreferences.MethodReferences.BiFunction (call $m_createForInterface__java_lang_String__java_lang_Class@java.lang.Class (call $$getString_|methodrefere...|__java_lang_String_<once>_@methodreferences.MethodReferences.BiFunction.$StringLiterals )))
   (return (global.get $$class@methodreferences.MethodReferences.BiFunction))
+ )
+)
+
+;;; void IntVarargsFunction.$clinit()
+(func $$clinit__void_<once>_@methodreferences.MethodReferences.IntVarargsFunction
+ (block
+  (if (global.get $$class-initialized@methodreferences.MethodReferences.IntVarargsFunction)
+   (then
+    (return )
+   )
+  )
+  (global.set $$class-initialized@methodreferences.MethodReferences.IntVarargsFunction (i32.const 1))
+ )
+)
+
+;;; Class<T> IntVarargsFunction.$getClassMetadata()
+(func $$getClassMetadata__java_lang_Class_<once>_@methodreferences.MethodReferences.IntVarargsFunction
+ (result (ref null $java.lang.Class))
+ (block
+  (if (i32.eqz (ref.is_null (global.get $$class@methodreferences.MethodReferences.IntVarargsFunction)))
+   (then
+    (return (global.get $$class@methodreferences.MethodReferences.IntVarargsFunction))
+   )
+  )
+  (global.set $$class@methodreferences.MethodReferences.IntVarargsFunction (call $m_createForInterface__java_lang_String__java_lang_Class@java.lang.Class (call $$getString_|methodrefere...|__java_lang_String_<once>_@methodreferences.MethodReferences.IntVarargsFunction.$StringLiterals )))
+  (return (global.get $$class@methodreferences.MethodReferences.IntVarargsFunction))
  )
 )
 
@@ -1544,6 +1596,54 @@
 )
 (elem declare func $$getClassImpl__java_lang_Class@methodreferences.MethodReferences.BiFunction.$LambdaAdaptor)
 
+;;; void $LambdaAdaptor.$ctor()
+(func $$ctor__void_$p_methodreferences_MethodReferences_IntVarargsFunction_$LambdaAdaptor@methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor
+ (param $this (ref null $methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor))
+ (block
+  (call $$ctor__void_$p_java_lang_Object@java.lang.Object (ref.as_non_null (local.get $this)))
+ )
+)
+
+;;; void $LambdaAdaptor.$clinit()
+(func $$clinit__void_<once>_@methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor
+ (block
+  (if (global.get $$class-initialized@methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor)
+   (then
+    (return )
+   )
+  )
+  (global.set $$class-initialized@methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor (i32.const 1))
+  (call $$clinit__void_<once>_@java.lang.Object )
+ )
+)
+
+;;; Class<T> $LambdaAdaptor.$getClassMetadata()
+(func $$getClassMetadata__java_lang_Class_<once>_@methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor
+ (result (ref null $java.lang.Class))
+ (block
+  (if (i32.eqz (ref.is_null (global.get $$class@methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor)))
+   (then
+    (return (global.get $$class@methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor))
+   )
+  )
+  (global.set $$class@methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor (call $m_createForClass__java_lang_String__java_lang_Class__java_lang_Class@java.lang.Class (call $$getString_|methodrefere...|__java_lang_String_<once>_@methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor.$StringLiterals )(call $$getClassMetadata__java_lang_Class_<once>_@java.lang.Object )))
+  (return (global.get $$class@methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor))
+ )
+)
+
+;;; Class<?> $LambdaAdaptor.$getClassImpl()
+(func $$getClassImpl__java_lang_Class@methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor
+ (type $function.$getClassImpl__java_lang_Class)
+ (param $this.untyped (ref $java.lang.Object))
+ (result (ref null $java.lang.Class))
+ (local $this (ref null $methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor))
+ (local.set $this (ref.cast (ref $methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor) (local.get $this.untyped)))
+ (block
+  (return (call $$getClassMetadata__java_lang_Class_<once>_@methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor ))
+ )
+)
+(elem declare func $$getClassImpl__java_lang_Class@methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor)
+
 ;;; ObjectCapturingOuter<T> ObjectCapturingOuter.$create(MethodReferences<T> $outer_this)
 (func $$create__methodreferences_MethodReferences@methodreferences.MethodReferences.ObjectCapturingOuter
  (param $$outer_this (ref null $methodreferences.MethodReferences))
@@ -1619,6 +1719,68 @@
  )
 )
 (elem declare func $$getClassImpl__java_lang_Class@methodreferences.MethodReferences.ObjectCapturingOuter)
+
+;;; VarargsConstructor VarargsConstructor.$create(int... values)
+(func $$create__arrayOf_int@methodreferences.MethodReferences.VarargsConstructor
+ (param $values (ref null $javaemul.internal.WasmArray.OfInt))
+ (result (ref null $methodreferences.MethodReferences.VarargsConstructor))
+ (local $$instance (ref null $methodreferences.MethodReferences.VarargsConstructor))
+ (block
+  (call $$clinit__void_<once>_@methodreferences.MethodReferences.VarargsConstructor )
+  (local.set $$instance (struct.new $methodreferences.MethodReferences.VarargsConstructor (global.get $methodreferences.MethodReferences.VarargsConstructor.vtable) (global.get $itable.empty) (i32.const 0)))
+  (call $$ctor__arrayOf_int__void_$p_methodreferences_MethodReferences_VarargsConstructor@methodreferences.MethodReferences.VarargsConstructor (ref.as_non_null (local.get $$instance))(local.get $values))
+  (return (local.get $$instance))
+ )
+)
+
+;;; void VarargsConstructor.$ctor(int... values)
+(func $$ctor__arrayOf_int__void_$p_methodreferences_MethodReferences_VarargsConstructor@methodreferences.MethodReferences.VarargsConstructor
+ (param $this (ref null $methodreferences.MethodReferences.VarargsConstructor))
+ (param $values (ref null $javaemul.internal.WasmArray.OfInt))
+ (block
+  (call $$ctor__void_$p_java_lang_Object@java.lang.Object (ref.as_non_null (local.get $this)))
+ )
+)
+
+;;; void VarargsConstructor.$clinit()
+(func $$clinit__void_<once>_@methodreferences.MethodReferences.VarargsConstructor
+ (block
+  (if (global.get $$class-initialized@methodreferences.MethodReferences.VarargsConstructor)
+   (then
+    (return )
+   )
+  )
+  (global.set $$class-initialized@methodreferences.MethodReferences.VarargsConstructor (i32.const 1))
+  (call $$clinit__void_<once>_@java.lang.Object )
+ )
+)
+
+;;; Class<T> VarargsConstructor.$getClassMetadata()
+(func $$getClassMetadata__java_lang_Class_<once>_@methodreferences.MethodReferences.VarargsConstructor
+ (result (ref null $java.lang.Class))
+ (block
+  (if (i32.eqz (ref.is_null (global.get $$class@methodreferences.MethodReferences.VarargsConstructor)))
+   (then
+    (return (global.get $$class@methodreferences.MethodReferences.VarargsConstructor))
+   )
+  )
+  (global.set $$class@methodreferences.MethodReferences.VarargsConstructor (call $m_createForClass__java_lang_String__java_lang_Class__java_lang_Class@java.lang.Class (call $$getString_|methodrefere...|__java_lang_String_<once>_@methodreferences.MethodReferences.VarargsConstructor.$StringLiterals )(call $$getClassMetadata__java_lang_Class_<once>_@java.lang.Object )))
+  (return (global.get $$class@methodreferences.MethodReferences.VarargsConstructor))
+ )
+)
+
+;;; Class<?> VarargsConstructor.$getClassImpl()
+(func $$getClassImpl__java_lang_Class@methodreferences.MethodReferences.VarargsConstructor
+ (type $function.$getClassImpl__java_lang_Class)
+ (param $this.untyped (ref $java.lang.Object))
+ (result (ref null $java.lang.Class))
+ (local $this (ref null $methodreferences.MethodReferences.VarargsConstructor))
+ (local.set $this (ref.cast (ref $methodreferences.MethodReferences.VarargsConstructor) (local.get $this.untyped)))
+ (block
+  (return (call $$getClassMetadata__java_lang_Class_<once>_@methodreferences.MethodReferences.VarargsConstructor ))
+ )
+)
+(elem declare func $$getClassImpl__java_lang_Class@methodreferences.MethodReferences.VarargsConstructor)
 
 ;;; <anonymous> implements Producer<String> <anonymous> implements Producer<String>.$create(Object $captured_$$q)
 (func $$create__java_lang_Object@methodreferences.MethodReferences.$LambdaImplementor$1

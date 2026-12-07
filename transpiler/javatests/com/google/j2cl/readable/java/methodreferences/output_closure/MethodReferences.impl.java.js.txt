@@ -20,9 +20,11 @@ let $short = goog.forwardDeclare('javaemul.internal.primitives.$short$impl');
 let ArrayProducer = goog.forwardDeclare('methodreferences.MethodReferences.ArrayProducer$impl');
 let BiFunction = goog.forwardDeclare('methodreferences.MethodReferences.BiFunction$impl');
 let MethodReferences_Function = goog.forwardDeclare('methodreferences.MethodReferences.Function$impl');
+let IntVarargsFunction = goog.forwardDeclare('methodreferences.MethodReferences.IntVarargsFunction$impl');
 let ObjectCapturingOuter = goog.forwardDeclare('methodreferences.MethodReferences.ObjectCapturingOuter$impl');
 let Predicate = goog.forwardDeclare('methodreferences.MethodReferences.Predicate$impl');
 let Producer = goog.forwardDeclare('methodreferences.MethodReferences.Producer$impl');
+let VarargsConstructor = goog.forwardDeclare('methodreferences.MethodReferences.VarargsConstructor$impl');
 let $Arrays = goog.forwardDeclare('vmbootstrap.Arrays$impl');
 let $Casts = goog.forwardDeclare('vmbootstrap.Casts$impl');
 let $Objects = goog.forwardDeclare('vmbootstrap.Objects$impl');
@@ -201,6 +203,21 @@ class MethodReferences extends j_l_Object {
    return t_39.m_self__java_lang_Object_$pp_methodreferences();
   })));
  }
+ /** @nodts */
+ static m_testVarargsConstructorReferences__void() {
+  MethodReferences.$clinit();
+  let oneArgCtor = MethodReferences_Function.$adapt(/**  @return {!VarargsConstructor}*/ ((/** !Integer */ t) =>{
+   let t_1 = /**@type {!Integer}*/ ($Casts.$to(t, Integer));
+   return VarargsConstructor.$create__arrayOf_int(t_1);
+  }));
+  let arrayArgCtor = MethodReferences_Function.$adapt(/**  @return {!VarargsConstructor}*/ ((/** !Array<number> */ t_2) =>{
+   let t_3 = /**@type {!Array<number>}*/ ($Arrays.$castTo(t_2, $int, 1));
+   return VarargsConstructor.$create__arrayOf_int(t_3);
+  }));
+  let varargsCtor = IntVarargsFunction.$adapt(/**  @return {!VarargsConstructor}*/ ((/** !Array<number> */ values) =>{
+   return VarargsConstructor.$create__arrayOf_int(values);
+  }));
+ }
  /** @nodts @return {!Producer<string>} */
  static get f_staticStringProducer__methodreferences_MethodReferences() {
   return (MethodReferences.$clinit(), MethodReferences.$static_staticStringProducer__methodreferences_MethodReferences);
@@ -242,9 +259,11 @@ class MethodReferences extends j_l_Object {
   ArrayProducer = goog.module.get('methodreferences.MethodReferences.ArrayProducer$impl');
   BiFunction = goog.module.get('methodreferences.MethodReferences.BiFunction$impl');
   MethodReferences_Function = goog.module.get('methodreferences.MethodReferences.Function$impl');
+  IntVarargsFunction = goog.module.get('methodreferences.MethodReferences.IntVarargsFunction$impl');
   ObjectCapturingOuter = goog.module.get('methodreferences.MethodReferences.ObjectCapturingOuter$impl');
   Predicate = goog.module.get('methodreferences.MethodReferences.Predicate$impl');
   Producer = goog.module.get('methodreferences.MethodReferences.Producer$impl');
+  VarargsConstructor = goog.module.get('methodreferences.MethodReferences.VarargsConstructor$impl');
   $Arrays = goog.module.get('vmbootstrap.Arrays$impl');
   $Casts = goog.module.get('vmbootstrap.Casts$impl');
   $Objects = goog.module.get('vmbootstrap.Objects$impl');

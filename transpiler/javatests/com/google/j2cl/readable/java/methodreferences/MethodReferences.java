@@ -15,6 +15,7 @@
  */
 package methodreferences;
 
+import javaemul.internal.annotations.Wasm;
 import jsinterop.annotations.JsFunction;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -40,6 +41,10 @@ public class MethodReferences<T extends @Nullable Object> {
     }
   }
 
+  static class VarargsConstructor {
+    VarargsConstructor(int... values) {}
+  }
+
   interface Function<T extends @Nullable Object, U extends @Nullable Object> {
     U apply(T t);
   }
@@ -47,6 +52,10 @@ public class MethodReferences<T extends @Nullable Object> {
   interface BiFunction<
       T extends @Nullable Object, U extends @Nullable Object, V extends @Nullable Object> {
     V apply(T t, U u);
+  }
+
+  interface IntVarargsFunction<U extends @Nullable Object> {
+    U apply(int... values);
   }
 
   @JsFunction
@@ -163,5 +172,15 @@ public class MethodReferences<T extends @Nullable Object> {
 
     // super-type variance
     acceptFunctionSuperVariance(MethodReferences<Object>::self);
+  }
+
+  @Wasm("nop") // TODO(b/582201225): Remove once constructor references package varargs.
+  static void testVarargsConstructorReferences() {
+    // TODO(b/582201225): Uncomment once constructor references package varargs.
+    // Producer<VarargsConstructor> zeroArgCtor = VarargsConstructor::new;
+    Function<Integer, VarargsConstructor> oneArgCtor = VarargsConstructor::new;
+    // BiFunction<Integer, Integer, VarargsConstructor> twoArgCtor = VarargsConstructor::new;
+    Function<int[], VarargsConstructor> arrayArgCtor = VarargsConstructor::new;
+    IntVarargsFunction<VarargsConstructor> varargsCtor = VarargsConstructor::new;
   }
 }

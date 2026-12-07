@@ -1,0 +1,43 @@
+goog.module('methodreferences.MethodReferences.IntVarargsFunction$impl');
+
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let $LambdaAdaptor = goog.forwardDeclare('methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor$impl');
+
+/**
+ * @interface
+ * @template U
+ */
+class IntVarargsFunction {
+ /** @abstract @nodts @return {U} */
+ m_apply__arrayOf_int__java_lang_Object(/** !Array<number> */ values) {}
+ /** @nodts @template U @return {!IntVarargsFunction<U>} */
+ static $adapt(/** ?function(!Array<number>):U */ fn) {
+  IntVarargsFunction.$clinit();
+  return /**@type {!$LambdaAdaptor<U>}*/ (new $LambdaAdaptor(fn));
+ }
+ /** @nodts */
+ static $clinit() {
+  IntVarargsFunction.$clinit = () =>{};
+  IntVarargsFunction.$loadModules();
+ }
+ 
+ static $markImplementor(/** Function */ ctor) {
+  ctor.prototype.$implements__methodreferences_MethodReferences_IntVarargsFunction = true;
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance != null && !!instance.$implements__methodreferences_MethodReferences_IntVarargsFunction;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  $LambdaAdaptor = goog.module.get('methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor$impl');
+ }
+}
+IntVarargsFunction.$markImplementor(/**@type {Function}*/ (IntVarargsFunction));
+$Util.$setClassMetadataForInterface(/**@type {Function}*/ (IntVarargsFunction), 'methodreferences.MethodReferences$IntVarargsFunction');
+
+exports = IntVarargsFunction;
+
+//# sourceMappingURL=MethodReferences$IntVarargsFunction.js.map

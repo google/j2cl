@@ -44,12 +44,18 @@ class MethodReferences<T> {
     fun getMain() = this@MethodReferences
   }
 
+  class VarargsConstructor(vararg values: Int)
+
   fun interface Function<T, U> {
     fun apply(t: T): U
   }
 
   fun interface BiFunction<T, U, V> {
     fun apply(t: T, u: U): V
+  }
+
+  fun interface IntVarargsFunction<U> {
+    fun apply(vararg values: Int): U
   }
 
   @JsFunction
@@ -198,6 +204,14 @@ class MethodReferences<T> {
     acceptProducer("bar"::localExtensionFunction)
   }
 
+  fun testVarargsConstructorReferences() {
+    acceptProducer(::VarargsConstructor)
+    acceptFunction<Int, VarargsConstructor>(::VarargsConstructor)
+    acceptBiFunction<Int, Int, VarargsConstructor>(::VarargsConstructor)
+    acceptFunction<IntArray, VarargsConstructor>(::VarargsConstructor)
+    acceptIntVarargsFunction<VarargsConstructor>(::VarargsConstructor)
+  }
+
   fun <T> acceptProducer(f: Producer<T>) {}
 
   fun <T> acceptPredicate(f: Predicate<T>) {}
@@ -211,6 +225,8 @@ class MethodReferences<T> {
   fun <U, V> acceptFunctionInVariance(f: Function<in U, V>) {}
 
   fun <T, U, V> acceptBiFunction(f: BiFunction<T, U, V>) {}
+
+  fun <U> acceptIntVarargsFunction(f: IntVarargsFunction<U>) {}
 
   fun <T> acceptJsProducer(f: JsProducer<T>) {}
 

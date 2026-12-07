@@ -111,6 +111,19 @@ open class MethodReferences<T> {
   
   @JvmStatic
   private fun <U, V> acceptFunctionSuperVariance(f: Function<in U, V>) {}
+  
+  @JvmStatic
+  internal fun testVarargsConstructorReferences() {
+   val oneArgCtor: Function<Int, VarargsConstructor> = Function { t: Int -> VarargsConstructor(
+    *(t as IntArray),
+   ) }
+   val arrayArgCtor: Function<IntArray, VarargsConstructor> = Function { t_1: IntArray -> VarargsConstructor(
+    *t_1,
+   ) }
+   val varargsCtor: IntVarargsFunction<VarargsConstructor> = IntVarargsFunction { values: IntArray -> VarargsConstructor(
+    *values,
+   ) }
+  }
  }
  
  internal fun interface Producer<T> {
@@ -129,12 +142,20 @@ open class MethodReferences<T> {
   internal open fun getMain(): MethodReferences<T> = this@MethodReferences
  }
  
+ internal open class VarargsConstructor {
+  internal constructor(vararg values: Int)
+ }
+ 
  internal fun interface Function<T, U> {
   fun apply(t: T): U
  }
  
  internal fun interface BiFunction<T, U, V> {
   fun apply(t: T, u: U): V
+ }
+ 
+ internal fun interface IntVarargsFunction<U> {
+  fun apply(vararg values: Int): U
  }
  
  @JsFunction

@@ -1,0 +1,43 @@
+goog.module('methodreferences.MethodReferences.VarargsConstructor$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+/**
+ * @final
+ */
+class VarargsConstructor extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts @return {!VarargsConstructor} */
+ static $create__arrayOf_int(/** !Array<number> */ values) {
+  VarargsConstructor.$clinit();
+  let $instance = new VarargsConstructor();
+  $instance.$ctor__methodreferences_MethodReferences_VarargsConstructor__arrayOf_int__void(values);
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__methodreferences_MethodReferences_VarargsConstructor__arrayOf_int__void(/** !Array<number> */ values) {
+  this.$ctor__java_lang_Object__void();
+ }
+ /** @nodts */
+ static $clinit() {
+  VarargsConstructor.$clinit = () =>{};
+  VarargsConstructor.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof VarargsConstructor;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(VarargsConstructor, 'methodreferences.MethodReferences$VarargsConstructor');
+
+exports = VarargsConstructor;
+
+//# sourceMappingURL=MethodReferences$VarargsConstructor.js.map

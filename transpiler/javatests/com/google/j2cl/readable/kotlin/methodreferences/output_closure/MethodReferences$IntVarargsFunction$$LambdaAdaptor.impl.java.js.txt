@@ -1,0 +1,49 @@
+goog.module('methodreferences.MethodReferences.IntVarargsFunction.$LambdaAdaptor$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const IntVarargsFunction = goog.require('methodreferences.MethodReferences.IntVarargsFunction$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+/**
+ * @template U
+ * @implements {IntVarargsFunction<U>}
+ */
+class $LambdaAdaptor extends j_l_Object {
+ /** @nodts */
+ constructor(/** ?function(!Array<number>):U */ fn) {
+  $LambdaAdaptor.$clinit();
+  super();
+  /**@type {?function(!Array<number>):U} @nodts*/
+  this.f_fn__methodreferences_MethodReferences_IntVarargsFunction_$LambdaAdaptor;
+  this.$ctor__methodreferences_MethodReferences_IntVarargsFunction_$LambdaAdaptor__methodreferences_MethodReferences_IntVarargsFunction_$JsFunction__void(fn);
+ }
+ /** @nodts */
+ $ctor__methodreferences_MethodReferences_IntVarargsFunction_$LambdaAdaptor__methodreferences_MethodReferences_IntVarargsFunction_$JsFunction__void(/** ?function(!Array<number>):U */ fn) {
+  this.$ctor__java_lang_Object__void();
+  this.f_fn__methodreferences_MethodReferences_IntVarargsFunction_$LambdaAdaptor = fn;
+ }
+ /** @override @nodts @return {U} */
+ m_apply__arrayOf_int__java_lang_Object(/** !Array<number> */ values) {
+  let /** ?function(!Array<number>):U */ $function;
+  return ($function = this.f_fn__methodreferences_MethodReferences_IntVarargsFunction_$LambdaAdaptor, $function(values));
+ }
+ /** @nodts */
+ static $clinit() {
+  $LambdaAdaptor.$clinit = () =>{};
+  $LambdaAdaptor.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof $LambdaAdaptor;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+IntVarargsFunction.$markImplementor($LambdaAdaptor);
+$Util.$setClassMetadata($LambdaAdaptor, 'methodreferences.MethodReferences$IntVarargsFunction$$LambdaAdaptor');
+
+exports = $LambdaAdaptor;
+
+//# sourceMappingURL=MethodReferences$IntVarargsFunction$$LambdaAdaptor.js.map
