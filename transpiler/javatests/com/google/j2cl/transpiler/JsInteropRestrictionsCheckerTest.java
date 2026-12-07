@@ -1031,7 +1031,6 @@ public class JsInteropRestrictionsCheckerTest extends TestCase {
         """);
   }
 
-  // TODO(b/37579830): Finalize checker implementation and enable this test.
   public void testAccidentallyRenamedSuperInterfaceJsMethodFails() {
     assertWithInlineMessages(
         "test.Buggy",
