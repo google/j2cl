@@ -19,7 +19,6 @@ import org.jspecify.annotations.NullMarked;
 
 @NullMarked
 public class ReassignedParameterCompatMismatch {
-  // TODO(b/524495716): The parameter becomes Nullable in the compat header
   public static Throwable getRootCause(Throwable throwable) {
     Throwable cause;
     while ((cause = throwable.getCause()) != null) {
