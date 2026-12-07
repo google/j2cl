@@ -375,7 +375,6 @@ internal class TestJsFunctionInJsOverlayCapturingOuter {
   @JsOverlay fun sort(func: JsFunctionInterface?) {}
 }
 
-// TODO(b/233615397): Verify that the errors in the build log are gone after fixing this issue.
 fun callInterfaceProjected(f: JsBiFunction<*, *>, o: Any?, n: Number?): Any? {
   return (f as JsBiFunction<Any?, Number?>).apply(o, n)
 }
