@@ -2273,11 +2273,6 @@ public class JsInteropRestrictionsChecker {
       }
     }
 
-    if (methodLike.getDescriptor() == null) {
-      // TODO(b/115566064): Emit the correct error for lambdas that are not JsFunctions and
-      // return JsEnum arrays.
-      return;
-    }
     TypeDescriptor returnTypeDescriptor = methodLike.getDescriptor().getReturnTypeDescriptor();
     if (!checkType.test(returnTypeDescriptor)) {
       problems.error(
