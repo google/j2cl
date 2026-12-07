@@ -231,8 +231,7 @@ public class ClosureGenerationEnvironment {
         // TODO(b/280321528): remove the special handling for kotlin once this is fixed.
         && !(methodDescriptor.isStatic() && (methodDescriptor.isJsMember() || isKotlinSource))
         // TODO(b/280160727): Remove this when the bug in jscompiler is fixed.
-        && !methodDescriptor.isPropertyGetter()
-        && !methodDescriptor.isPropertySetter()) {
+        && !methodDescriptor.isPropertyAccessor()) {
       jsDocBuilder.append(" @final");
     }
     if (methodDescriptor.isAbstract()) {

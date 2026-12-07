@@ -371,7 +371,8 @@ public final class LibraryInfoBuilder {
   private static String getMemberId(MemberDescriptor memberDescriptor) {
     // TODO(b/158014657): remove this once the bug is fixed.
     String mangledName =
-        isPropertyAccessor(memberDescriptor)
+        memberDescriptor instanceof MethodDescriptor methodDescriptor
+                && methodDescriptor.isPropertyAccessor()
             ? memberDescriptor.computePropertyMangledName()
             : memberDescriptor.getMangledName();
 
@@ -382,14 +383,6 @@ public final class LibraryInfoBuilder {
   private static boolean mayTriggerClinit(MemberDescriptor memberDescriptor) {
     return memberDescriptor.isStatic()
         && (!memberDescriptor.isCompileTimeConstant() || memberDescriptor.isEnumConstant());
-  }
-
-  private static boolean isPropertyAccessor(MemberDescriptor memberDescriptor) {
-    if (!memberDescriptor.isMethod()) {
-      return false;
-    }
-    MethodDescriptor methodDescriptor = (MethodDescriptor) memberDescriptor;
-    return methodDescriptor.isPropertyGetter() || methodDescriptor.isPropertySetter();
   }
 
   private static boolean isPrunableType(DeclaredTypeDescriptor typeDescriptor) {

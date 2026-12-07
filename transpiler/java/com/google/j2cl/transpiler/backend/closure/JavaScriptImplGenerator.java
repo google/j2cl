@@ -81,7 +81,7 @@ public class JavaScriptImplGenerator extends JavaScriptGenerator {
     sourceBuilder.append(getMethodQualifiers(methodDescriptor));
     // TODO(b/158014657): remove this once the bug is fixed.
     String methodName =
-        methodDescriptor.isPropertyGetter() || methodDescriptor.isPropertySetter()
+        methodDescriptor.isPropertyAccessor()
             ? methodDescriptor.computePropertyMangledName()
             : methodDescriptor.getMangledName();
     sourceBuilder.emitWithMapping(

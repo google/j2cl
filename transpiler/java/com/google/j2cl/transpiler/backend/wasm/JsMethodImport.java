@@ -144,8 +144,7 @@ abstract class JsMethodImport {
     // if it's a method on the Function prototype (e.g. `call`) or some other known exception.
     return !method.isInstanceMember()
         && !method.isConstructor()
-        && !method.isPropertyGetter()
-        && !method.isPropertySetter()
+        && !method.isPropertyAccessor()
         // Varargs are passed from Wasm as a JS array that needs to be spread when calling the JS
         // method, so a wrapper is needed.
         && !method.isVarargs()

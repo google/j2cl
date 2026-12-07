@@ -872,6 +872,10 @@ public abstract class MethodDescriptor extends MemberDescriptor {
     return isJsPropertySetter() || getOrigin() == MethodOrigin.SYNTHETIC_PROPERTY_SETTER;
   }
 
+  public boolean isPropertyAccessor() {
+    return isPropertyGetter() || isPropertySetter();
+  }
+
   /**
    * Returns true if the method is a getter for a J2ObjC property.
    *
