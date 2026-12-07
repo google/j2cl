@@ -76,14 +76,14 @@ public class SealedClasses {
     }
   }
 
-  // The else branch is not mandatory in when expression if when has a subject of sealed type
-  // TODO(b/286448526): Implement pattern matching switch.
-  // private static String checkShape(Shape e) {
-  //   return switch (e) {
-  //     case Shape.Circle c -> "Circle";
-  //     case Shape.Rectangle r -> "Rectangle";
-  //   };
-  // }
+  // The default branch is not mandatory in switch expression if switch has a selector of sealed
+  // type.
+  private static String checkShape(Shape e) {
+    return switch (e) {
+      case Shape.Circle c -> "Circle";
+      case Shape.Rectangle r -> "Rectangle";
+    };
+  }
 
   // Unlike Kotlin, sealed classes in Java can be concrete and subtypes can be inner classes.
   public static sealed class SealedClassWithInnerClass {

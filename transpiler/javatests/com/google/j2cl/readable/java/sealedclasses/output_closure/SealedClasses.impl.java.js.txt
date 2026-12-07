@@ -3,6 +3,11 @@ goog.module('sealedclasses.SealedClasses$impl');
 const j_l_Object = goog.require('java.lang.Object$impl');
 const $Util = goog.require('nativebootstrap.Util$impl');
 
+let InternalPreconditions = goog.forwardDeclare('javaemul.internal.InternalPreconditions$impl');
+let Shape = goog.forwardDeclare('sealedclasses.SealedClasses.Shape$impl');
+let Circle = goog.forwardDeclare('sealedclasses.SealedClasses.Shape.Circle$impl');
+let Rectangle = goog.forwardDeclare('sealedclasses.SealedClasses.Shape.Rectangle$impl');
+
 class SealedClasses extends j_l_Object {
  /** @protected @nodts */
  constructor() {
@@ -19,6 +24,30 @@ class SealedClasses extends j_l_Object {
  $ctor__sealedclasses_SealedClasses__void() {
   this.$ctor__java_lang_Object__void();
  }
+ /** @nodts @return {?string} */
+ static m_checkShape__sealedclasses_SealedClasses_Shape__java_lang_String(/** Shape */ e) {
+  return (() =>{
+   let $selector = InternalPreconditions.m_checkNotNull__java_lang_Object__java_lang_Object(e);
+   let /** number */ $caseIndex;
+   let /** Circle */ c;
+   let /** Rectangle */ r;
+   if (Circle.$isInstance($selector) && (c = (/**@type {!Circle}*/ ($selector)), true)) {
+    $caseIndex = 0;
+   } else if (Rectangle.$isInstance($selector) && (r = (/**@type {!Rectangle}*/ ($selector)), true)) {
+    $caseIndex = 1;
+   } else {
+    $caseIndex = 3;
+   }
+   switch ($caseIndex) {
+    case 0:
+     return 'Circle';
+    case 1:
+     return 'Rectangle';
+    default:
+     InternalPreconditions.m_checkExhaustive__void();
+   }
+  })();
+ }
  /** @nodts */
  static $clinit() {
   SealedClasses.$clinit = () =>{};
@@ -31,7 +60,11 @@ class SealedClasses extends j_l_Object {
  }
  
  /** @nodts */
- static $loadModules() {}
+ static $loadModules() {
+  InternalPreconditions = goog.module.get('javaemul.internal.InternalPreconditions$impl');
+  Circle = goog.module.get('sealedclasses.SealedClasses.Shape.Circle$impl');
+  Rectangle = goog.module.get('sealedclasses.SealedClasses.Shape.Rectangle$impl');
+ }
 }
 $Util.$setClassMetadata(SealedClasses, 'sealedclasses.SealedClasses');
 

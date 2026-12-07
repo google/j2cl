@@ -19,11 +19,39 @@
 package sealedclasses
 
 import javaemul.lang.*
+import java.lang.AssertionError
 import kotlin.String
 import kotlin.Suppress
+import kotlin.jvm.JvmStatic
+import kotlin.run
+import sealedclasses.SealedClasses.Shape.Circle
+import sealedclasses.SealedClasses.Shape.Rectangle
 import sealedclasses.sealedclassinanotherpackage.SealedClassInAnotherPackage
 
 open class SealedClasses {
+ companion object {
+  @JvmStatic
+  private fun checkShape(e: Shape?): String? = run {
+   when (e!!) {
+    is Circle if run {
+     val c: Circle = e as Circle
+     true
+    } -> {
+     return@run "Circle"
+    }
+    is Rectangle if run {
+     val r: Rectangle = e as Rectangle
+     true
+    } -> {
+     return@run "Rectangle"
+    }
+    else -> {
+     throw AssertionError("Unreachable")
+    }
+   }
+  }
+ }
+ 
  class SubClass: SealedClassInAnotherPackage()
  
  interface Animal

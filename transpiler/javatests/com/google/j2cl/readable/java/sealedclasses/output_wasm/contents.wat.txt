@@ -305,6 +305,70 @@
  )
 )
 
+;;; String SealedClasses.checkShape(Shape e)
+(func $m_checkShape__sealedclasses_SealedClasses_Shape__java_lang_String@sealedclasses.SealedClasses
+ (param $e (ref null $sealedclasses.SealedClasses.Shape))
+ (result (ref null $java.lang.String))
+ (local $$selector (ref null $sealedclasses.SealedClasses.Shape))
+ (local $$caseIndex i32)
+ (local $c (ref null $sealedclasses.SealedClasses.Shape.Circle))
+ (local $r (ref null $sealedclasses.SealedClasses.Shape.Rectangle))
+ (block
+  (return 
+  (block $SWITCH (result (ref null $java.lang.String))
+   (block
+    (local.set $$selector (ref.cast (ref null $sealedclasses.SealedClasses.Shape) (call $m_checkNotNull__java_lang_Object__java_lang_Object@javaemul.internal.InternalPreconditions (local.get $e))))
+    
+    (if (if (result i32) (ref.test (ref $sealedclasses.SealedClasses.Shape.Circle) (local.get $$selector)) (then (block (result i32)
+      (local.set $c (ref.cast (ref null $sealedclasses.SealedClasses.Shape.Circle) (local.get $$selector)))
+      (i32.const 1)
+     )) (else (i32.const 0)))
+     (then
+      (block
+       (local.set $$caseIndex (i32.const 0))
+      )
+     )(else
+      (if (if (result i32) (ref.test (ref $sealedclasses.SealedClasses.Shape.Rectangle) (local.get $$selector)) (then (block (result i32)
+        (local.set $r (ref.cast (ref null $sealedclasses.SealedClasses.Shape.Rectangle) (local.get $$selector)))
+        (i32.const 1)
+       )) (else (i32.const 0)))
+       (then
+        (block
+         (local.set $$caseIndex (i32.const 1))
+        )
+       )(else
+        (block
+         (local.set $$caseIndex (i32.const 3))
+        )
+       )
+      )
+     )
+    )
+    (block $SWITCH_1.BREAK
+     (block
+      (block
+       (block
+        (block ;; evaluate expression and jump
+         (br_table 0 1 2 (local.get $$caseIndex))
+        )
+        ;; case 0:
+        (call $$getString_|Circle|__java_lang_String_<once>_@sealedclasses.SealedClasses.$StringLiterals )
+        (br $SWITCH)
+       )
+       ;; case 1:
+       (call $$getString_|Rectangle|__java_lang_String_<once>_@sealedclasses.SealedClasses.$StringLiterals )
+       (br $SWITCH)
+      )
+      ;; default:
+      (call $m_checkExhaustive__void@javaemul.internal.InternalPreconditions )
+     )
+    )
+   )
+   (unreachable)
+  ))
+ )
+)
+
 ;;; void SealedClasses.$clinit()
 (func $$clinit__void_<once>_@sealedclasses.SealedClasses
  (block
