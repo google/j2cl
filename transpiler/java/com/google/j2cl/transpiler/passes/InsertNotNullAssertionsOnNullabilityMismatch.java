@@ -33,7 +33,6 @@ import com.google.j2cl.transpiler.ast.NullLiteral;
 import com.google.j2cl.transpiler.ast.StringLiteral;
 import com.google.j2cl.transpiler.ast.TypeDescriptor;
 import com.google.j2cl.transpiler.ast.TypeDescriptors;
-import com.google.j2cl.transpiler.ast.TypeVariable;
 import com.google.j2cl.transpiler.passes.ConversionContextVisitor.ContextRewriter;
 
 /**
@@ -62,8 +61,7 @@ public final class InsertNotNullAssertionsOnNullabilityMismatch extends Normaliz
                 // (https://youtrack.jetbrains.com/issue/KT-8135) and there is existing code
                 // that takes advantage of that.
                 if (expression instanceof MethodCall
-                    && !expression.getTypeDescriptor().canBeNull()
-                    && !isWildcardOrCaptureAnnotatedNonNullable(expression.getTypeDescriptor())) {
+                    && !expression.getTypeDescriptor().canBeNull()) {
                   return expression;
                 }
 
@@ -182,16 +180,7 @@ public final class InsertNotNullAssertionsOnNullabilityMismatch extends Normaliz
   }
 
   private static boolean isInferredAsNonNullInKotlin(Expression expression) {
-    return !expression.canBeNull()
-        && !isWildcardOrCaptureAnnotatedNonNullable(expression.getTypeDescriptor());
-  }
-
-  // TODO(b/361088311): Remove this workaround when the Kotlin bug is fixed.
-  private static boolean isWildcardOrCaptureAnnotatedNonNullable(TypeDescriptor typeDescriptor) {
-    if (typeDescriptor.isWildcardOrCapture()) {
-      return ((TypeVariable) typeDescriptor).isAnnotatedNonNullable();
-    }
-    return false;
+    return !expression.canBeNull();
   }
 
   private static boolean isNullnessWarningSuppressed(HasAnnotations hasAnnotations) {
