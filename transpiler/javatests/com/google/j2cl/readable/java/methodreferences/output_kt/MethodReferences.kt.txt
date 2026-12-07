@@ -114,11 +114,16 @@ open class MethodReferences<T> {
   
   @JvmStatic
   internal fun testVarargsConstructorReferences() {
+   val zeroArgCtor: Producer<VarargsConstructor> = Producer { VarargsConstructor() }
    val oneArgCtor: Function<Int, VarargsConstructor> = Function { t: Int -> VarargsConstructor(
-    *(t as IntArray),
+    t.toInt(),
    ) }
-   val arrayArgCtor: Function<IntArray, VarargsConstructor> = Function { t_1: IntArray -> VarargsConstructor(
-    *t_1,
+   val twoArgCtor: BiFunction<Int, Int, VarargsConstructor> = BiFunction { t_1: Int, u: Int -> VarargsConstructor(
+    t_1.toInt(),
+    u.toInt(),
+   ) }
+   val arrayArgCtor: Function<IntArray, VarargsConstructor> = Function { t_2: IntArray -> VarargsConstructor(
+    *t_2,
    ) }
    val varargsCtor: IntVarargsFunction<VarargsConstructor> = IntVarargsFunction { values: IntArray -> VarargsConstructor(
     *values,

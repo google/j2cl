@@ -562,6 +562,26 @@ private fun interface StringArrayStringIntToIntFunction {
   fun toInt(strings: Array<String>, s: String, i: Int): Int
 }
 
+private fun interface BiFunction<I1, I2, O> {
+  fun apply(i1: I1, i2: I2): O
+}
+
+private fun interface IntVarargsFunction<O> {
+  fun apply(vararg a: Int): O
+}
+
+private class VarargsConstructor(vararg values: Int) {
+  val sum: Int
+
+  init {
+    var s = 0
+    for (v in values) {
+      s += v
+    }
+    sum = s
+  }
+}
+
 private fun testVarargs() {
   val fun1 = StringStringToIntFunction(::stringCount)
   assertTrue(fun1.toInt("foo", "bar") == 2)
@@ -599,6 +619,23 @@ private fun testVarargs() {
 
   val extensionFun14 = String::extensionFctWithVarargsAndTrailingArgument
   assertTrue(extensionFun14.invoke("foo2", arrayOf("bar", "baz"), "baz", 3) == 12)
+
+  // Varargs constructor references with fixed-arity functional interfaces.
+  val zeroArgCtor = Producer<VarargsConstructor>(::VarargsConstructor)
+  assertEquals(0, zeroArgCtor.produce().sum)
+  val oneArgCtor = Function<Int, VarargsConstructor>(::VarargsConstructor)
+  assertEquals(1, oneArgCtor.apply(1).sum)
+  val twoArgCtor = BiFunction<Int, Int, VarargsConstructor>(::VarargsConstructor)
+  assertEquals(3, twoArgCtor.apply(1, 2).sum)
+  val arrayArgCtor = Function<IntArray, VarargsConstructor>(::VarargsConstructor)
+  assertEquals(3, arrayArgCtor.apply(intArrayOf(1, 2)).sum)
+
+  // Varargs constructor reference with a varargs functional interface.
+  val varargsCtor = IntVarargsFunction<VarargsConstructor>(::VarargsConstructor)
+  assertEquals(0, varargsCtor.apply().sum)
+  assertEquals(1, varargsCtor.apply(1).sum)
+  assertEquals(3, varargsCtor.apply(1, 2).sum)
+  assertEquals(3, varargsCtor.apply(*intArrayOf(1, 2)).sum)
 }
 
 fun testLocalFunctionReferences() {

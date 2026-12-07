@@ -309,6 +309,26 @@ public class Main {
     int toInt(T strings);
   }
 
+  private interface BiFunction<I1, I2, O> {
+    O apply(I1 a, I2 b);
+  }
+
+  private interface IntVarargsFunction<O> {
+    O apply(int... a);
+  }
+
+  private static class VarargsConstructor {
+    final int sum;
+
+    VarargsConstructor(int... values) {
+      int sum = 0;
+      for (int v : values) {
+        sum += v;
+      }
+      this.sum = sum;
+    }
+  }
+
   private static void testVarargs() {
     StringStringToIntFunction fun = Main::stringCount;
     assertTrue(fun.toInt("foo", "bar") == 2);
@@ -319,5 +339,22 @@ public class Main {
     assertTrue(fun3.toInt(new Integer[] {1, 2}) == 2);
     fun3 = Main::intCount;
     assertTrue(fun3.toInt(new Integer[] {1, 2}) == 2);
+
+    // Varargs constructor references with fixed-arity functional interfaces.
+    Producer<VarargsConstructor> zeroArgCtor = VarargsConstructor::new;
+    assertEquals(0, zeroArgCtor.produce().sum);
+    Function<Integer, VarargsConstructor> oneArgCtor = VarargsConstructor::new;
+    assertEquals(1, oneArgCtor.apply(1).sum);
+    BiFunction<Integer, Integer, VarargsConstructor> twoArgCtor = VarargsConstructor::new;
+    assertEquals(3, twoArgCtor.apply(1, 2).sum);
+    Function<int[], VarargsConstructor> arrayArgCtor = VarargsConstructor::new;
+    assertEquals(3, arrayArgCtor.apply(new int[] {1, 2}).sum);
+
+    // Varargs constructor reference with a varargs functional interface.
+    IntVarargsFunction<VarargsConstructor> varargsCtor = VarargsConstructor::new;
+    assertEquals(0, varargsCtor.apply().sum);
+    assertEquals(1, varargsCtor.apply(1).sum);
+    assertEquals(3, varargsCtor.apply(1, 2).sum);
+    assertEquals(3, varargsCtor.apply(new int[] {1, 2}).sum);
   }
 }

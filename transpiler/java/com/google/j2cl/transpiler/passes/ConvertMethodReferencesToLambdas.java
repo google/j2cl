@@ -51,55 +51,27 @@ public class ConvertMethodReferencesToLambdas extends NormalizationPass {
         new AbstractRewriter() {
           @Override
           public Expression rewriteMethodReference(MethodReference methodReference) {
-
-            MethodDescriptor referencedMethodDescriptor =
-                methodReference.getReferencedMethodDescriptor();
-            Expression qualifier = methodReference.getQualifier();
-            SourcePosition sourcePosition = methodReference.getSourcePosition();
-            TypeDescriptor typeDescriptor = methodReference.getTypeDescriptor();
-            MethodDescriptor interfacedMethodDescriptor =
-                methodReference.getInterfacedMethodDescriptor();
-
-            if (referencedMethodDescriptor.isConstructor()) {
-              return createInstantiationLambda(
-                  interfacedMethodDescriptor,
-                  referencedMethodDescriptor,
-                  qualifier,
-                  sourcePosition);
-            }
-
-            if (qualifier instanceof SuperReference) {
-              return createForwardingFunctionExpression(
-                  sourcePosition,
-                  typeDescriptor,
-                  interfacedMethodDescriptor,
-                  qualifier,
-                  referencedMethodDescriptor,
-                  true);
-            }
-
             return createMethodReferenceLambda(
-                sourcePosition,
-                qualifier,
-                referencedMethodDescriptor,
-                typeDescriptor,
-                interfacedMethodDescriptor);
+                methodReference.getSourcePosition(),
+                methodReference.getTypeDescriptor(),
+                methodReference.getInterfacedMethodDescriptor(),
+                methodReference.getQualifier(),
+                methodReference.getReferencedMethodDescriptor());
           }
 
           @Override
           public Expression rewriteArrayCreationReference(
               ArrayCreationReference arrayCreationReference) {
-
             return createArrayCreationLambda(
+                arrayCreationReference.getSourcePosition(),
                 arrayCreationReference.getInterfacedMethodDescriptor(),
-                arrayCreationReference.getTargetTypeDescriptor(),
-                arrayCreationReference.getSourcePosition());
+                arrayCreationReference.getTargetTypeDescriptor());
           }
         });
   }
 
   /**
-   * Creates a lambda from a qualified method reference.
+   * Creates a lambda from a method reference, evaluating a non-invariant qualifier eagerly.
    *
    * <p>
    *
@@ -113,10 +85,10 @@ public class ConvertMethodReferencesToLambdas extends NormalizationPass {
    */
   private static Expression createMethodReferenceLambda(
       SourcePosition sourcePosition,
-      Expression qualifier,
-      MethodDescriptor referencedMethodDescriptor,
       TypeDescriptor expressionTypeDescriptor,
-      MethodDescriptor functionalMethodDescriptor) {
+      MethodDescriptor functionalMethodDescriptor,
+      Expression qualifier,
+      MethodDescriptor targetMethodDescriptor) {
     MultiExpression.Builder result = MultiExpression.builder();
 
     if (qualifier != null) {
@@ -129,13 +101,12 @@ public class ConvertMethodReferencesToLambdas extends NormalizationPass {
 
     return result
         .addExpressions(
-            createForwardingFunctionExpression(
+            createForwardingLambda(
                 sourcePosition,
                 expressionTypeDescriptor,
                 functionalMethodDescriptor,
                 qualifier,
-                referencedMethodDescriptor,
-                false))
+                targetMethodDescriptor))
         .build();
   }
 
@@ -143,13 +114,12 @@ public class ConvertMethodReferencesToLambdas extends NormalizationPass {
    * Creates a FunctionExpression described by {@code functionalMethodDescriptor} that forwards to
    * {@code targetMethodDescriptor}.
    */
-  private static FunctionExpression createForwardingFunctionExpression(
+  private static FunctionExpression createForwardingLambda(
       SourcePosition sourcePosition,
       TypeDescriptor expressionTypeDescriptor,
       MethodDescriptor functionalMethodDescriptor,
       Expression qualifier,
-      MethodDescriptor targetMethodDescriptor,
-      boolean isStaticDispatch) {
+      MethodDescriptor targetMethodDescriptor) {
 
     // Remove type parameters for the JsFunction method to avoid introducing them in the parameters
     // of the lambda expression. That is done because the type for functions in Closure can not
@@ -157,108 +127,95 @@ public class ConvertMethodReferencesToLambdas extends NormalizationPass {
     List<Variable> parameters =
         AstUtils.createParameterVariables(functionalMethodDescriptor.getParameterDescriptors());
 
-    // Does the method reference have a qualifier? I.e., the qualifier is not null and is not a
-    // class name (modeled as a JsConstructorReference). Used in unqualified instance
-    // method/Kotlin extension transformations below.
-    boolean hasQualifier = qualifier != null && !(qualifier instanceof JsConstructorReference);
-
-    boolean needsQualifier =
-        !targetMethodDescriptor.isStatic() && !targetMethodDescriptor.isLocalFunction();
-    ImmutableList<Expression> forwardedArguments;
-    if (needsQualifier && !hasQualifier) {
-      // This is a reference to an instance method without an explicit qualifier, e.g.:
-      //
-      // Class::instanceMethod
-      //
-      // The first parameter of the functional interface becomes the qualifier for the method call:
-      //
-      // (a, b) -> { a.instanceMethod(b) }
-      checkArgument(
-          parameters.size() == targetMethodDescriptor.getParameterTypeDescriptors().size() + 1
-              || (parameters.size() >= targetMethodDescriptor.getParameterTypeDescriptors().size()
-                  && targetMethodDescriptor.isVarargs()));
-      qualifier = parameters.getFirst().createReference();
-      forwardedArguments =
-          parameters.stream().skip(1).map(Variable::createReference).collect(toImmutableList());
-    } else if (!needsQualifier && hasQualifier) {
-      // This is a reference to a static method or local function but has an explicit qualifier.
-      // This path cannot be invoked by Java method references, because references to static methods
-      // in Java cannot have qualifiers and local functions do not exist in Java. It can only be a
-      // Kotlin extension method, e.g.:
-      //
-      // q::extensionMethod
-      //
-      // We pass the qualifier as the first argument of the referenced method:
-      //
-      // (a, b) -> { extensionMethod(q, a, b) }
-      checkArgument(
-          parameters.size() + 1 == targetMethodDescriptor.getParameterTypeDescriptors().size());
-      forwardedArguments =
-          Stream.concat(Stream.of(qualifier), parameters.stream().map(Variable::createReference))
-              .collect(toImmutableList());
-      qualifier = null;
-    } else {
-      // General case: forward all parameters normally.
-      forwardedArguments =
-          parameters.stream().map(Variable::createReference).collect(toImmutableList());
+    ImmutableList<Expression> forwardedArguments =
+        parameters.stream().map(Variable::createReference).collect(toImmutableList());
+    // Reconcile the qualifier with the forwarded arguments when the reference's qualifier does not
+    // match whether the target expects an instance receiver. Constructors are excluded because an
+    // inner class's enclosing instance comes from lexical scope rather than the parameter list.
+    if (!targetMethodDescriptor.isConstructor()) {
+      // A class-name qualifier (modeled as a JsConstructorReference) is not an instance receiver.
+      boolean hasQualifier = qualifier != null && !(qualifier instanceof JsConstructorReference);
+      boolean needsQualifier =
+          !targetMethodDescriptor.isStatic() && !targetMethodDescriptor.isLocalFunction();
+      if (needsQualifier && !hasQualifier) {
+        // This is a reference to an instance method without an explicit qualifier, e.g.:
+        //
+        // Class::instanceMethod
+        //
+        // The first parameter of the functional interface becomes the qualifier for the method
+        // call:
+        //
+        // (a, b) -> { a.instanceMethod(b) }
+        checkArgument(!forwardedArguments.isEmpty());
+        qualifier = forwardedArguments.getFirst();
+        forwardedArguments = forwardedArguments.subList(1, forwardedArguments.size());
+      } else if (!needsQualifier && hasQualifier) {
+        // This is a reference to a static method or local function but has an explicit qualifier.
+        // This path cannot be invoked by Java method references, because references to static
+        // methods in Java cannot have qualifiers and local functions do not exist in Java. It can
+        // only be a Kotlin extension method, e.g.:
+        //
+        // q::extensionMethod
+        //
+        // We pass the qualifier as the first argument of the referenced method:
+        //
+        // (a, b) -> { extensionMethod(q, a, b) }
+        forwardedArguments =
+            Stream.concat(Stream.of(qualifier), forwardedArguments.stream())
+                .collect(toImmutableList());
+        qualifier = null;
+      }
     }
 
-    Statement forwardingStatement =
-        AstUtils.createForwardingStatement(
-            sourcePosition,
-            qualifier,
-            targetMethodDescriptor,
-            isStaticDispatch,
-            forwardedArguments,
-            functionalMethodDescriptor.getReturnTypeDescriptor());
     return FunctionExpression.builder()
         .setTypeDescriptor(expressionTypeDescriptor)
         .setJsAsync(targetMethodDescriptor.isJsAsync() || functionalMethodDescriptor.isJsAsync())
         .setParameters(parameters)
-        .setStatements(forwardingStatement)
+        .setStatements(
+            createLambdaBody(
+                sourcePosition,
+                functionalMethodDescriptor.getReturnTypeDescriptor(),
+                qualifier,
+                targetMethodDescriptor,
+                forwardedArguments))
         .setSourcePosition(sourcePosition)
         .build();
   }
 
-  /**
-   * Creates a class instantiation lambda from a method reference.
-   *
-   * <p>
-   *
-   * <pre>{@code
-   * A:new into (par1, ..., parN) -> new A(par1, ..., parN) or
-   *            (par1, ..., parN) -> B.this.new A(par1, ..., parN)
-   * }</pre>
-   */
-  protected Expression createInstantiationLambda(
-      MethodDescriptor functionalMethodDescriptor,
-      MethodDescriptor targetConstructorMethodDescriptor,
+  private static Statement createLambdaBody(
+      SourcePosition sourcePosition,
+      TypeDescriptor returnTypeDescriptor,
       Expression qualifier,
-      SourcePosition sourcePosition) {
-
-    List<Variable> parameters =
-        AstUtils.createParameterVariables(functionalMethodDescriptor.getParameterDescriptors());
+      MethodDescriptor targetMethodDescriptor,
+      List<Expression> arguments) {
+    int parameterCount = targetMethodDescriptor.getParameterTypeDescriptors().size();
     checkArgument(
-        targetConstructorMethodDescriptor.getParameterTypeDescriptors().size()
-            == parameters.size());
+        arguments.size() == parameterCount
+            || (targetMethodDescriptor.isVarargs() && arguments.size() >= parameterCount - 1));
+    List<Expression> packagedArguments =
+        AstUtils.maybePackageVarargs(targetMethodDescriptor, arguments);
 
-    NewInstance instantiation =
-        NewInstance.builderFrom(targetConstructorMethodDescriptor)
-            .setQualifier(qualifier)
-            .setArguments(
-                parameters.stream().map(Variable::createReference).collect(toImmutableList()))
-            .build();
+    if (targetMethodDescriptor.isConstructor()) {
+      // Converts A::new into `return new A(par1, ..., parN)` (or `return B.this.new A(...)` once
+      // implicit instance qualifiers are resolved), or an expression statement if void-returning.
+      return AstUtils.createReturnOrExpressionStatement(
+          sourcePosition,
+          NewInstance.builderFrom(targetMethodDescriptor)
+              .setQualifier(qualifier)
+              .setArguments(packagedArguments)
+              .build(),
+          returnTypeDescriptor);
+    }
 
-    return FunctionExpression.builder()
-        .setTypeDescriptor(functionalMethodDescriptor.getEnclosingTypeDescriptor())
-        .setParameters(parameters)
-        .setStatements(
-            ReturnStatement.builder()
-                .setExpression(instantiation)
-                .setSourcePosition(sourcePosition)
-                .build())
-        .setSourcePosition(sourcePosition)
-        .build();
+    // Converts q::m / A::m / super::m into `return q.m(par1, ..., parN)` (or an expression
+    // statement if void-returning).
+    return AstUtils.createForwardingStatement(
+        sourcePosition,
+        qualifier,
+        targetMethodDescriptor,
+        /* isStaticDispatch= */ qualifier instanceof SuperReference,
+        packagedArguments,
+        returnTypeDescriptor);
   }
 
   /**
@@ -268,16 +225,16 @@ public class ConvertMethodReferencesToLambdas extends NormalizationPass {
    *
    * <pre>{@code convert A[]::new into (size) -> new A[size]} </pre>
    */
-  protected static Expression createArrayCreationLambda(
-      MethodDescriptor targetFunctionalMethodDescriptor,
-      ArrayTypeDescriptor arrayType,
-      SourcePosition sourcePosition) {
+  private static Expression createArrayCreationLambda(
+      SourcePosition sourcePosition,
+      MethodDescriptor functionalMethodDescriptor,
+      ArrayTypeDescriptor arrayType) {
 
     // Array creation method references always have exactly one parameter.
     Variable parameter =
         Iterables.getOnlyElement(
             AstUtils.createParameterVariables(
-                targetFunctionalMethodDescriptor.getParameterDescriptors()));
+                functionalMethodDescriptor.getParameterDescriptors()));
 
     // The size of the array is the only parameter in the implemented function. It's legal for
     // the source to provide only one dimension parameter to to create a multidimensional array
@@ -290,7 +247,7 @@ public class ConvertMethodReferencesToLambdas extends NormalizationPass {
             .build();
 
     return FunctionExpression.builder()
-        .setTypeDescriptor(targetFunctionalMethodDescriptor.getEnclosingTypeDescriptor())
+        .setTypeDescriptor(functionalMethodDescriptor.getEnclosingTypeDescriptor())
         .setParameters(parameter)
         .setStatements(
             ReturnStatement.builder()

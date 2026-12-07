@@ -206,13 +206,21 @@ class MethodReferences extends j_l_Object {
  /** @nodts */
  static m_testVarargsConstructorReferences__void() {
   MethodReferences.$clinit();
+  let zeroArgCtor = Producer.$adapt(/**  @return {!VarargsConstructor}*/ (() =>{
+   return VarargsConstructor.$create__arrayOf_int(/**@type {!Array<number>}*/ ($Arrays.$create([0], $int)));
+  }));
   let oneArgCtor = MethodReferences_Function.$adapt(/**  @return {!VarargsConstructor}*/ ((/** !Integer */ t) =>{
    let t_1 = /**@type {!Integer}*/ ($Casts.$to(t, Integer));
-   return VarargsConstructor.$create__arrayOf_int(t_1);
+   return VarargsConstructor.$create__arrayOf_int(/**@type {!Array<number>}*/ ($Arrays.$stampType([t_1.intValue()], $int)));
   }));
-  let arrayArgCtor = MethodReferences_Function.$adapt(/**  @return {!VarargsConstructor}*/ ((/** !Array<number> */ t_2) =>{
-   let t_3 = /**@type {!Array<number>}*/ ($Arrays.$castTo(t_2, $int, 1));
-   return VarargsConstructor.$create__arrayOf_int(t_3);
+  let twoArgCtor = BiFunction.$adapt(/**  @return {!VarargsConstructor}*/ ((/** !Integer */ t_2, /** !Integer */ u) =>{
+   let t_3 = /**@type {!Integer}*/ ($Casts.$to(t_2, Integer));
+   let u_1 = /**@type {!Integer}*/ ($Casts.$to(u, Integer));
+   return VarargsConstructor.$create__arrayOf_int(/**@type {!Array<number>}*/ ($Arrays.$stampType([t_3.intValue(), u_1.intValue()], $int)));
+  }));
+  let arrayArgCtor = MethodReferences_Function.$adapt(/**  @return {!VarargsConstructor}*/ ((/** !Array<number> */ t_4) =>{
+   let t_5 = /**@type {!Array<number>}*/ ($Arrays.$castTo(t_4, $int, 1));
+   return VarargsConstructor.$create__arrayOf_int(t_5);
   }));
   let varargsCtor = IntVarargsFunction.$adapt(/**  @return {!VarargsConstructor}*/ ((/** !Array<number> */ values) =>{
    return VarargsConstructor.$create__arrayOf_int(values);
