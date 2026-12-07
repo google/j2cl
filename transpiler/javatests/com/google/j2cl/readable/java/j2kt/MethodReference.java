@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// TODO(b/319346347): Move to j2kt when the bug is fixed.
 package j2kt;
 
 import org.jspecify.annotations.NullMarked;
