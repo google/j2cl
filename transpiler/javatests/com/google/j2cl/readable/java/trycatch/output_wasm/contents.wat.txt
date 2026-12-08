@@ -198,17 +198,12 @@
  (local $this (ref null $trycatch.TryCatch))
  (local.set $this (ref.cast (ref $trycatch.TryCatch) (local.get $this.untyped)))
  (block
-  (block ;; target for normal completion of the try block
-   (local.set $__$jsexc
-    (block (result externref) ;; catch target, receives the exception
-     (try_table (catch $exception.event 0)
-      (block
-       (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.ClassCastException )))
-      )
-     )
-     (br 1) ;; the try block completed normally, skip the catch block
-    )
+  (try (do
+   (block
+    (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.ClassCastException )))
    )
+  ) (catch $exception.event
+   (local.set $__$jsexc (pop externref))
    (block
     (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
     (if (if (result i32) (ref.test (ref $java.lang.NullPointerException) (local.get $__$exc)) (then (i32.const 1)) (else (ref.test (ref $java.lang.ClassCastException) (local.get $__$exc))))
@@ -233,7 +228,7 @@
      )
     )
    )
-  )
+  ))
  )
 )
 (elem declare func $m_testMultiCatch__void@trycatch.TryCatch)
@@ -248,31 +243,21 @@
  (local $this (ref null $trycatch.TryCatch))
  (local.set $this (ref.cast (ref $trycatch.TryCatch) (local.get $this.untyped)))
  (block
-  (block ;; target for normal completion of the try block
-   (local.set $__$jsexc
-    (block (result externref) ;; catch target, receives the exception
-     (try_table (catch $exception.event 0)
-      (block
-       (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.ClassCastException )))
-      )
-     )
-     (br 1) ;; the try block completed normally, skip the catch block
-    )
+  (try (do
+   (block
+    (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.ClassCastException )))
    )
+  ) (catch $exception.event
+   (local.set $__$jsexc (pop externref))
    (block
    )
-  )
-  (block ;; target for normal completion of the try block
-   (local.set $__$jsexc_1
-    (block (result externref) ;; catch target, receives the exception
-     (try_table (catch $exception.event 0)
-      (block
-       (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.ClassCastException )))
-      )
-     )
-     (br 1) ;; the try block completed normally, skip the catch block
-    )
+  ))
+  (try (do
+   (block
+    (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.ClassCastException )))
    )
+  ) (catch $exception.event
+   (local.set $__$jsexc_1 (pop externref))
    (block
     (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc_1)))
     (if (ref.test (ref $java.lang.Exception) (local.get $__$exc))
@@ -285,7 +270,7 @@
      )
     )
    )
-  )
+  ))
  )
 )
 (elem declare func $m_testEmptyThrowableCatch__void@trycatch.TryCatch)
@@ -300,17 +285,12 @@
  (local $this (ref null $trycatch.TryCatch))
  (local.set $this (ref.cast (ref $trycatch.TryCatch) (local.get $this.untyped)))
  (block
-  (block ;; target for normal completion of the try block
-   (local.set $__$jsexc
-    (block (result externref) ;; catch target, receives the exception
-     (try_table (catch $exception.event 0)
-      (block
-       (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.ClassCastException )))
-      )
-     )
-     (br 1) ;; the try block completed normally, skip the catch block
-    )
+  (try (do
+   (block
+    (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.ClassCastException )))
    )
+  ) (catch $exception.event
+   (local.set $__$jsexc (pop externref))
    (block
     (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
     (block
@@ -318,7 +298,7 @@
      (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $e)))
     )
    )
-  )
+  ))
  )
 )
 (elem declare func $m_testEmptyThrowableRethrow__void@trycatch.TryCatch)
@@ -338,31 +318,26 @@
    
    
    (block $FINALLY.0.BREAK
-    (block ;; target for normal completion of the try block
-     (local.set $__$jsexc
-      (block (result externref) ;; catch target, receives the exception
-       (try_table (catch $exception.event 0)
-        (block
-         
-         (block
-          (if (call $m_areWasmAssertionsEnabled__boolean@javaemul.internal.Asserts )
-           (then
-            (call $$assert__boolean__void@javaemul.internal.Asserts (i32.const 1))
-           )
-          )
-         )
+    (try (do
+     (block
+      
+      (block
+       (if (call $m_areWasmAssertionsEnabled__boolean@javaemul.internal.Asserts )
+        (then
+         (call $$assert__boolean__void@javaemul.internal.Asserts (i32.const 1))
         )
        )
-       (br 1) ;; the try block completed normally, skip the catch block
       )
      )
+    ) (catch $exception.event
+     (local.set $__$jsexc (pop externref))
      (block
       (local.set $t (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
       (local.set $savedThrown.0 (local.get $t))
       (local.set $exitSelector.0 (i32.const 1))
       (br $FINALLY.0.BREAK)
      )
-    )
+    ))
    )
    (if (i32.eqz (ref.is_null (local.get $savedThrown.0)))
     (then
@@ -393,78 +368,63 @@
  (local $this (ref null $trycatch.TryCatch))
  (local.set $this (ref.cast (ref $trycatch.TryCatch) (local.get $this.untyped)))
  (block
-  (block ;; target for normal completion of the try block
-   (local.set $__$jsexc_2
-    (block (result externref) ;; catch target, receives the exception
-     (try_table (catch $exception.event 0)
-      (block
-       (local.set $$primaryExc (ref.null $java.lang.Throwable))
-       (local.set $thing (ref.null $trycatch.TryCatch.ClosableThing))
-       (local.set $thing2 (ref.null $trycatch.TryCatch.ClosableThing))
+  (try (do
+   (block
+    (local.set $$primaryExc (ref.null $java.lang.Throwable))
+    (local.set $thing (ref.null $trycatch.TryCatch.ClosableThing))
+    (local.set $thing2 (ref.null $trycatch.TryCatch.ClosableThing))
+    (block
+     
+     
+     (block $FINALLY.0.BREAK
+      (try (do
        (block
-        
-        
-        (block $FINALLY.0.BREAK
-         (block ;; target for normal completion of the try block
-          (local.set $__$jsexc_1
-           (block (result externref) ;; catch target, receives the exception
-            (try_table (catch $exception.event 0)
-             (block
-              (block ;; target for normal completion of the try block
-               (local.set $__$jsexc
-                (block (result externref) ;; catch target, receives the exception
-                 (try_table (catch $exception.event 0)
-                  (block
-                   (local.set $thing (call $$create__@trycatch.TryCatch.ClosableThing ))
-                   (local.set $thing2 (call $$create__@trycatch.TryCatch.ClosableThing ))
-                   (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
-                  )
-                 )
-                 (br 1) ;; the try block completed normally, skip the catch block
-                )
-               )
-               (block
-                (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
-                (block
-                 (local.set $$exceptionFromTry (local.get $__$exc))
-                 (local.set $$primaryExc (local.get $$exceptionFromTry))
-                 (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$exceptionFromTry)))
-                )
-               )
-              )
-             )
-            )
-            (br 1) ;; the try block completed normally, skip the catch block
-           )
-          )
+        (try (do
+         (block
+          (local.set $thing (call $$create__@trycatch.TryCatch.ClosableThing ))
+          (local.set $thing2 (call $$create__@trycatch.TryCatch.ClosableThing ))
+          (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
+         )
+        ) (catch $exception.event
+         (local.set $__$jsexc (pop externref))
+         (block
+          (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
           (block
-           (local.set $t (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc_1)))
-           (local.set $savedThrown.0 (local.get $t))
-           (local.set $exitSelector.0 (i32.const 1))
-           (br $FINALLY.0.BREAK)
+           (local.set $$exceptionFromTry (local.get $__$exc))
+           (local.set $$primaryExc (local.get $$exceptionFromTry))
+           (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$exceptionFromTry)))
           )
          )
-        )
-        (block
-         (local.set $$primaryExc (call $m_safeClose__java_lang_AutoCloseable__java_lang_Throwable__java_lang_Throwable@javaemul.internal.Exceptions (local.get $thing2)(local.get $$primaryExc)))
-         (local.set $$primaryExc (call $m_safeClose__java_lang_AutoCloseable__java_lang_Throwable__java_lang_Throwable@javaemul.internal.Exceptions (local.get $thing)(local.get $$primaryExc)))
-         (if (i32.eqz (ref.is_null (local.get $$primaryExc)))
-          (then
-           (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$primaryExc)))
-          )
-         )
-        )
-        (if (i32.eqz (ref.is_null (local.get $savedThrown.0)))
-         (then
-          (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $savedThrown.0)))
-         )
-        )
+        ))
+       )
+      ) (catch $exception.event
+       (local.set $__$jsexc_1 (pop externref))
+       (block
+        (local.set $t (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc_1)))
+        (local.set $savedThrown.0 (local.get $t))
+        (local.set $exitSelector.0 (i32.const 1))
+        (br $FINALLY.0.BREAK)
+       )
+      ))
+     )
+     (block
+      (local.set $$primaryExc (call $m_safeClose__java_lang_AutoCloseable__java_lang_Throwable__java_lang_Throwable@javaemul.internal.Exceptions (local.get $thing2)(local.get $$primaryExc)))
+      (local.set $$primaryExc (call $m_safeClose__java_lang_AutoCloseable__java_lang_Throwable__java_lang_Throwable@javaemul.internal.Exceptions (local.get $thing)(local.get $$primaryExc)))
+      (if (i32.eqz (ref.is_null (local.get $$primaryExc)))
+       (then
+        (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$primaryExc)))
        )
       )
      )
-     (br 1) ;; the try block completed normally, skip the catch block
+     (if (i32.eqz (ref.is_null (local.get $savedThrown.0)))
+      (then
+       (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $savedThrown.0)))
+      )
+     )
     )
    )
+  ) (catch $exception.event
+   (local.set $__$jsexc_2 (pop externref))
    (block
     (local.set $__$exc_1 (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc_2)))
     (if (ref.test (ref $java.lang.Exception) (local.get $__$exc_1))
@@ -478,7 +438,7 @@
      )
     )
    )
-  )
+  ))
  )
 )
 (elem declare func $m_testTryWithResource__void@trycatch.TryCatch)
@@ -507,85 +467,70 @@
    
    
    (block $FINALLY.1.BREAK
-    (block ;; target for normal completion of the try block
-     (local.set $__$jsexc_2
-      (block (result externref) ;; catch target, receives the exception
-       (try_table (catch $exception.event 0)
-        (block
-         
-         (block
-          (local.set $$primaryExc (ref.null $java.lang.Throwable))
-          (local.set $thing (ref.null $trycatch.TryCatch.ClosableThing))
+    (try (do
+     (block
+      
+      (block
+       (local.set $$primaryExc (ref.null $java.lang.Throwable))
+       (local.set $thing (ref.null $trycatch.TryCatch.ClosableThing))
+       (block
+        
+        
+        (block $FINALLY.0.BREAK
+         (try (do
           (block
-           
-           
-           (block $FINALLY.0.BREAK
-            (block ;; target for normal completion of the try block
-             (local.set $__$jsexc_1
-              (block (result externref) ;; catch target, receives the exception
-               (try_table (catch $exception.event 0)
-                (block
-                 (block ;; target for normal completion of the try block
-                  (local.set $__$jsexc
-                   (block (result externref) ;; catch target, receives the exception
-                    (try_table (catch $exception.event 0)
-                     (block
-                      (local.set $thing (call $$create__@trycatch.TryCatch.ClosableThing ))
-                      (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
-                     )
-                    )
-                    (br 1) ;; the try block completed normally, skip the catch block
-                   )
-                  )
-                  (block
-                   (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
-                   (block
-                    (local.set $$exceptionFromTry (local.get $__$exc))
-                    (local.set $$primaryExc (local.get $$exceptionFromTry))
-                    (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$exceptionFromTry)))
-                   )
-                  )
-                 )
-                )
-               )
-               (br 1) ;; the try block completed normally, skip the catch block
-              )
-             )
+           (try (do
+            (block
+             (local.set $thing (call $$create__@trycatch.TryCatch.ClosableThing ))
+             (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
+            )
+           ) (catch $exception.event
+            (local.set $__$jsexc (pop externref))
+            (block
+             (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
              (block
-              (local.set $t (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc_1)))
-              (local.set $savedThrown.0 (local.get $t))
-              (local.set $exitSelector.0 (i32.const 1))
-              (br $FINALLY.0.BREAK)
+              (local.set $$exceptionFromTry (local.get $__$exc))
+              (local.set $$primaryExc (local.get $$exceptionFromTry))
+              (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$exceptionFromTry)))
              )
             )
-           )
-           (block
-            (local.set $$primaryExc (call $m_safeClose__java_lang_AutoCloseable__java_lang_Throwable__java_lang_Throwable@javaemul.internal.Exceptions (local.get $thing)(local.get $$primaryExc)))
-            (if (i32.eqz (ref.is_null (local.get $$primaryExc)))
-             (then
-              (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$primaryExc)))
-             )
-            )
-           )
-           (if (i32.eqz (ref.is_null (local.get $savedThrown.0)))
-            (then
-             (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $savedThrown.0)))
-            )
-           )
+           ))
+          )
+         ) (catch $exception.event
+          (local.set $__$jsexc_1 (pop externref))
+          (block
+           (local.set $t (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc_1)))
+           (local.set $savedThrown.0 (local.get $t))
+           (local.set $exitSelector.0 (i32.const 1))
+           (br $FINALLY.0.BREAK)
+          )
+         ))
+        )
+        (block
+         (local.set $$primaryExc (call $m_safeClose__java_lang_AutoCloseable__java_lang_Throwable__java_lang_Throwable@javaemul.internal.Exceptions (local.get $thing)(local.get $$primaryExc)))
+         (if (i32.eqz (ref.is_null (local.get $$primaryExc)))
+          (then
+           (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$primaryExc)))
           )
          )
         )
+        (if (i32.eqz (ref.is_null (local.get $savedThrown.0)))
+         (then
+          (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $savedThrown.0)))
+         )
+        )
        )
-       (br 1) ;; the try block completed normally, skip the catch block
       )
      )
+    ) (catch $exception.event
+     (local.set $__$jsexc_2 (pop externref))
      (block
       (local.set $t_1 (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc_2)))
       (local.set $savedThrown.1 (local.get $t_1))
       (local.set $exitSelector.1 (i32.const 1))
       (br $FINALLY.1.BREAK)
      )
-    )
+    ))
    )
    (if (i32.eqz (ref.is_null (local.get $savedThrown.1)))
     (then
@@ -622,45 +567,35 @@
     
     
     (block $FINALLY.0.BREAK
-     (block ;; target for normal completion of the try block
-      (local.set $__$jsexc_1
-       (block (result externref) ;; catch target, receives the exception
-        (try_table (catch $exception.event 0)
+     (try (do
+      (block
+       (try (do
+        (block
+         (local.set $thing (call $$create__@trycatch.TryCatch.ClosableThing ))
+         (local.set $thing2 (call $$create__@trycatch.TryCatch.ClosableThing ))
+         (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
+        )
+       ) (catch $exception.event
+        (local.set $__$jsexc (pop externref))
+        (block
+         (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
          (block
-          (block ;; target for normal completion of the try block
-           (local.set $__$jsexc
-            (block (result externref) ;; catch target, receives the exception
-             (try_table (catch $exception.event 0)
-              (block
-               (local.set $thing (call $$create__@trycatch.TryCatch.ClosableThing ))
-               (local.set $thing2 (call $$create__@trycatch.TryCatch.ClosableThing ))
-               (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
-              )
-             )
-             (br 1) ;; the try block completed normally, skip the catch block
-            )
-           )
-           (block
-            (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
-            (block
-             (local.set $$exceptionFromTry (local.get $__$exc))
-             (local.set $$primaryExc (local.get $$exceptionFromTry))
-             (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$exceptionFromTry)))
-            )
-           )
-          )
+          (local.set $$exceptionFromTry (local.get $__$exc))
+          (local.set $$primaryExc (local.get $$exceptionFromTry))
+          (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$exceptionFromTry)))
          )
         )
-        (br 1) ;; the try block completed normally, skip the catch block
-       )
+       ))
       )
+     ) (catch $exception.event
+      (local.set $__$jsexc_1 (pop externref))
       (block
        (local.set $t (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc_1)))
        (local.set $savedThrown.0 (local.get $t))
        (local.set $exitSelector.0 (i32.const 1))
        (br $FINALLY.0.BREAK)
       )
-     )
+     ))
     )
     (block
      (local.set $$primaryExc (call $m_safeClose__java_lang_AutoCloseable__java_lang_Throwable__java_lang_Throwable@javaemul.internal.Exceptions (local.get $thing2)(local.get $$primaryExc)))
@@ -705,78 +640,63 @@
  (block
   (local.set $thing (call $$create__@trycatch.TryCatch.ClosableThing ))
   (local.set $thing2 (call $$create__@trycatch.TryCatch.ClosableThing ))
-  (block ;; target for normal completion of the try block
-   (local.set $__$jsexc_2
-    (block (result externref) ;; catch target, receives the exception
-     (try_table (catch $exception.event 0)
-      (block
-       (local.set $$primaryExc (ref.null $java.lang.Throwable))
-       (local.set $$resource (ref.null $trycatch.TryCatch.ClosableThing))
-       (local.set $$resource_1 (ref.null $trycatch.TryCatch.ClosableThing))
+  (try (do
+   (block
+    (local.set $$primaryExc (ref.null $java.lang.Throwable))
+    (local.set $$resource (ref.null $trycatch.TryCatch.ClosableThing))
+    (local.set $$resource_1 (ref.null $trycatch.TryCatch.ClosableThing))
+    (block
+     
+     
+     (block $FINALLY.0.BREAK
+      (try (do
        (block
-        
-        
-        (block $FINALLY.0.BREAK
-         (block ;; target for normal completion of the try block
-          (local.set $__$jsexc_1
-           (block (result externref) ;; catch target, receives the exception
-            (try_table (catch $exception.event 0)
-             (block
-              (block ;; target for normal completion of the try block
-               (local.set $__$jsexc
-                (block (result externref) ;; catch target, receives the exception
-                 (try_table (catch $exception.event 0)
-                  (block
-                   (local.set $$resource (local.get $thing))
-                   (local.set $$resource_1 (local.get $thing2))
-                   (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
-                  )
-                 )
-                 (br 1) ;; the try block completed normally, skip the catch block
-                )
-               )
-               (block
-                (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
-                (block
-                 (local.set $$exceptionFromTry (local.get $__$exc))
-                 (local.set $$primaryExc (local.get $$exceptionFromTry))
-                 (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$exceptionFromTry)))
-                )
-               )
-              )
-             )
-            )
-            (br 1) ;; the try block completed normally, skip the catch block
-           )
-          )
+        (try (do
+         (block
+          (local.set $$resource (local.get $thing))
+          (local.set $$resource_1 (local.get $thing2))
+          (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
+         )
+        ) (catch $exception.event
+         (local.set $__$jsexc (pop externref))
+         (block
+          (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
           (block
-           (local.set $t (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc_1)))
-           (local.set $savedThrown.0 (local.get $t))
-           (local.set $exitSelector.0 (i32.const 1))
-           (br $FINALLY.0.BREAK)
+           (local.set $$exceptionFromTry (local.get $__$exc))
+           (local.set $$primaryExc (local.get $$exceptionFromTry))
+           (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$exceptionFromTry)))
           )
          )
-        )
-        (block
-         (local.set $$primaryExc (call $m_safeClose__java_lang_AutoCloseable__java_lang_Throwable__java_lang_Throwable@javaemul.internal.Exceptions (local.get $$resource_1)(local.get $$primaryExc)))
-         (local.set $$primaryExc (call $m_safeClose__java_lang_AutoCloseable__java_lang_Throwable__java_lang_Throwable@javaemul.internal.Exceptions (local.get $$resource)(local.get $$primaryExc)))
-         (if (i32.eqz (ref.is_null (local.get $$primaryExc)))
-          (then
-           (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$primaryExc)))
-          )
-         )
-        )
-        (if (i32.eqz (ref.is_null (local.get $savedThrown.0)))
-         (then
-          (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $savedThrown.0)))
-         )
-        )
+        ))
+       )
+      ) (catch $exception.event
+       (local.set $__$jsexc_1 (pop externref))
+       (block
+        (local.set $t (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc_1)))
+        (local.set $savedThrown.0 (local.get $t))
+        (local.set $exitSelector.0 (i32.const 1))
+        (br $FINALLY.0.BREAK)
+       )
+      ))
+     )
+     (block
+      (local.set $$primaryExc (call $m_safeClose__java_lang_AutoCloseable__java_lang_Throwable__java_lang_Throwable@javaemul.internal.Exceptions (local.get $$resource_1)(local.get $$primaryExc)))
+      (local.set $$primaryExc (call $m_safeClose__java_lang_AutoCloseable__java_lang_Throwable__java_lang_Throwable@javaemul.internal.Exceptions (local.get $$resource)(local.get $$primaryExc)))
+      (if (i32.eqz (ref.is_null (local.get $$primaryExc)))
+       (then
+        (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$primaryExc)))
        )
       )
      )
-     (br 1) ;; the try block completed normally, skip the catch block
+     (if (i32.eqz (ref.is_null (local.get $savedThrown.0)))
+      (then
+       (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $savedThrown.0)))
+      )
+     )
     )
    )
+  ) (catch $exception.event
+   (local.set $__$jsexc_2 (pop externref))
    (block
     (local.set $__$exc_1 (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc_2)))
     (if (ref.test (ref $java.lang.Exception) (local.get $__$exc_1))
@@ -790,7 +710,7 @@
      )
     )
    )
-  )
+  ))
  )
 )
 (elem declare func $m_testTryWithResourceJava9__void@trycatch.TryCatch)
@@ -813,75 +733,60 @@
  (local $this (ref null $trycatch.TryCatch))
  (local.set $this (ref.cast (ref $trycatch.TryCatch) (local.get $this.untyped)))
  (block
-  (block ;; target for normal completion of the try block
-   (local.set $__$jsexc_2
-    (block (result externref) ;; catch target, receives the exception
-     (try_table (catch $exception.event 0)
-      (block
-       (local.set $$primaryExc (ref.null $java.lang.Throwable))
-       (local.set $$resource (ref.null $trycatch.TryCatch.ClosableThing))
+  (try (do
+   (block
+    (local.set $$primaryExc (ref.null $java.lang.Throwable))
+    (local.set $$resource (ref.null $trycatch.TryCatch.ClosableThing))
+    (block
+     
+     
+     (block $FINALLY.0.BREAK
+      (try (do
        (block
-        
-        
-        (block $FINALLY.0.BREAK
-         (block ;; target for normal completion of the try block
-          (local.set $__$jsexc_1
-           (block (result externref) ;; catch target, receives the exception
-            (try_table (catch $exception.event 0)
-             (block
-              (block ;; target for normal completion of the try block
-               (local.set $__$jsexc
-                (block (result externref) ;; catch target, receives the exception
-                 (try_table (catch $exception.event 0)
-                  (block
-                   (local.set $$resource (global.get $closableThing@trycatch.TryCatch))
-                   (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
-                  )
-                 )
-                 (br 1) ;; the try block completed normally, skip the catch block
-                )
-               )
-               (block
-                (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
-                (block
-                 (local.set $$exceptionFromTry (local.get $__$exc))
-                 (local.set $$primaryExc (local.get $$exceptionFromTry))
-                 (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$exceptionFromTry)))
-                )
-               )
-              )
-             )
-            )
-            (br 1) ;; the try block completed normally, skip the catch block
-           )
-          )
+        (try (do
+         (block
+          (local.set $$resource (global.get $closableThing@trycatch.TryCatch))
+          (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
+         )
+        ) (catch $exception.event
+         (local.set $__$jsexc (pop externref))
+         (block
+          (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
           (block
-           (local.set $t (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc_1)))
-           (local.set $savedThrown.0 (local.get $t))
-           (local.set $exitSelector.0 (i32.const 1))
-           (br $FINALLY.0.BREAK)
+           (local.set $$exceptionFromTry (local.get $__$exc))
+           (local.set $$primaryExc (local.get $$exceptionFromTry))
+           (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$exceptionFromTry)))
           )
          )
-        )
-        (block
-         (local.set $$primaryExc (call $m_safeClose__java_lang_AutoCloseable__java_lang_Throwable__java_lang_Throwable@javaemul.internal.Exceptions (local.get $$resource)(local.get $$primaryExc)))
-         (if (i32.eqz (ref.is_null (local.get $$primaryExc)))
-          (then
-           (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$primaryExc)))
-          )
-         )
-        )
-        (if (i32.eqz (ref.is_null (local.get $savedThrown.0)))
-         (then
-          (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $savedThrown.0)))
-         )
-        )
+        ))
+       )
+      ) (catch $exception.event
+       (local.set $__$jsexc_1 (pop externref))
+       (block
+        (local.set $t (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc_1)))
+        (local.set $savedThrown.0 (local.get $t))
+        (local.set $exitSelector.0 (i32.const 1))
+        (br $FINALLY.0.BREAK)
+       )
+      ))
+     )
+     (block
+      (local.set $$primaryExc (call $m_safeClose__java_lang_AutoCloseable__java_lang_Throwable__java_lang_Throwable@javaemul.internal.Exceptions (local.get $$resource)(local.get $$primaryExc)))
+      (if (i32.eqz (ref.is_null (local.get $$primaryExc)))
+       (then
+        (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $$primaryExc)))
        )
       )
      )
-     (br 1) ;; the try block completed normally, skip the catch block
+     (if (i32.eqz (ref.is_null (local.get $savedThrown.0)))
+      (then
+       (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (local.get $savedThrown.0)))
+      )
+     )
     )
    )
+  ) (catch $exception.event
+   (local.set $__$jsexc_2 (pop externref))
    (block
     (local.set $__$exc_1 (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc_2)))
     (if (ref.test (ref $java.lang.Exception) (local.get $__$exc_1))
@@ -895,7 +800,7 @@
      )
     )
    )
-  )
+  ))
  )
 )
 (elem declare func $m_testTryWithResouceOnStaticField__void@trycatch.TryCatch)
@@ -912,34 +817,24 @@
  (local $this (ref null $trycatch.TryCatch))
  (local.set $this (ref.cast (ref $trycatch.TryCatch) (local.get $this.untyped)))
  (block
-  (block ;; target for normal completion of the try block
-   (local.set $__$jsexc
-    (block (result externref) ;; catch target, receives the exception
-     (try_table (catch $exception.event 0)
-      (block
-       (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
-      )
-     )
-     (br 1) ;; the try block completed normally, skip the catch block
-    )
+  (try (do
+   (block
+    (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
    )
+  ) (catch $exception.event
+   (local.set $__$jsexc (pop externref))
    (block
     (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
     (if (ref.test (ref $java.lang.Exception) (local.get $__$exc))
      (then
       (block
        (local.set $ae (ref.cast (ref null $java.lang.Exception) (local.get $__$exc)))
-       (block ;; target for normal completion of the try block
-        (local.set $__$jsexc_1
-         (block (result externref) ;; catch target, receives the exception
-          (try_table (catch $exception.event 0)
-           (block
-            (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
-           )
-          )
-          (br 1) ;; the try block completed normally, skip the catch block
-         )
+       (try (do
+        (block
+         (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__@java.lang.Exception )))
         )
+       ) (catch $exception.event
+        (local.set $__$jsexc_1 (pop externref))
         (block
          (local.set $__$exc_1 (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc_1)))
          (if (ref.test (ref $java.lang.Exception) (local.get $__$exc_1))
@@ -953,7 +848,7 @@
           )
          )
         )
-       )
+       ))
       )
      )(else
       (block
@@ -962,7 +857,7 @@
      )
     )
    )
-  )
+  ))
  )
 )
 (elem declare func $m_testNestedTryCatch__void@trycatch.TryCatch)
@@ -1034,17 +929,12 @@
  (local $this (ref null $trycatch.TryCatch))
  (local.set $this (ref.cast (ref $trycatch.TryCatch) (local.get $this.untyped)))
  (block
-  (block ;; target for normal completion of the try block
-   (local.set $__$jsexc
-    (block (result externref) ;; catch target, receives the exception
-     (try_table (catch $exception.event 0)
-      (block
-       (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__trycatch_TryCatch@trycatch.TryCatch.Exception1 (local.get $this))))
-      )
-     )
-     (br 1) ;; the try block completed normally, skip the catch block
-    )
+  (try (do
+   (block
+    (throw $exception.event (call $m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject@javaemul.internal.Exceptions (call $$create__trycatch_TryCatch@trycatch.TryCatch.Exception1 (local.get $this))))
    )
+  ) (catch $exception.event
+   (local.set $__$jsexc (pop externref))
    (block
     (local.set $__$exc (call $m_toJava__javaemul_internal_ThrowableUtils_JsObject__java_lang_Throwable@javaemul.internal.Exceptions (local.get $__$jsexc)))
     (if (if (result i32) (ref.test (ref $trycatch.TryCatch.Exception2) (local.get $__$exc)) (then (i32.const 1)) (else (ref.test (ref $trycatch.TryCatch.Exception1) (local.get $__$exc))))
@@ -1063,7 +953,7 @@
      )
     )
    )
-  )
+  ))
  )
 )
 (elem declare func $m_testMultiCatchParameterizedException__void@trycatch.TryCatch)
