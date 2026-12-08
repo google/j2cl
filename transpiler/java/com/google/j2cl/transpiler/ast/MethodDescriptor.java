@@ -118,7 +118,7 @@ public abstract class MethodDescriptor extends MemberDescriptor {
       public ParameterDescriptor build() {
         checkState(!isOptional() || !isVarargs(), "Parameters cannot be both varargs and optional");
         ParameterDescriptor parameterDescriptor = autoBuild();
-        // TODO(b/236400205): we need to think through the implications of something being both
+        // TODO(b/447378957): we need to think through the implications of something being both
         //  optional and explicitly JsOptional. For now we'll prevent frontends from getting us into
         //  that state.
         checkState(
