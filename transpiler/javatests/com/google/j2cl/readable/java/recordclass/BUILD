@@ -10,6 +10,7 @@ package(
 
 readable_example(
     srcs = glob(["**/*.java"]),
+    generate_wasm_custom_descriptors_jsinterop_readables = True,
     deps = [
         "//third_party:jsinterop-annotations-j2cl",
     ],
