@@ -26,6 +26,7 @@ import com.google.j2cl.common.OutputUtils.Output;
 import com.google.j2cl.common.SourcePosition;
 import com.google.j2cl.transpiler.ast.AstUtils;
 import com.google.j2cl.transpiler.ast.FieldDescriptor;
+import com.google.j2cl.transpiler.ast.FieldDescriptor.FieldOrigin;
 import com.google.j2cl.transpiler.ast.JsMemberType;
 import com.google.j2cl.transpiler.ast.Library;
 import com.google.j2cl.transpiler.ast.MemberDescriptor;
@@ -337,6 +338,10 @@ final class JsExternsGenerator {
           .setName(primary.getSimpleJsName())
           .setTypeDescriptor(typeDescriptor)
           .setStatic(primary.isStatic())
+          // Mark as synthetic so it is not treated as a record component backing field, which has
+          // special handling in FieldDescriptor that makes it not externally referenceable (and
+          // thus emitted with @nodts).
+          .setOrigin(FieldOrigin.SYNTHETIC_FIELD)
           // If there is no setter, mark as compile time constant. It's not technically a compile
           // time constant, but this is needed to emit @const which is used for constants and
           // read-only properties.

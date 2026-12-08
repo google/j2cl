@@ -147,7 +147,9 @@ public abstract class FieldDescriptor extends MemberDescriptor {
   }
 
   public boolean isRecordComponentField() {
-    return !isStatic() && getEnclosingTypeDescriptor().getTypeDeclaration().isJavaRecord();
+    return !isStatic()
+        && !isSynthetic()
+        && getEnclosingTypeDescriptor().getTypeDeclaration().isJavaRecord();
   }
 
   @Override
