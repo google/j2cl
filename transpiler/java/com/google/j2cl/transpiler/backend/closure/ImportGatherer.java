@@ -79,7 +79,6 @@ public class ImportGatherer extends AbstractVisitor {
         .collect(toImmutableMap(Import::getElement, Import::getAlias));
   }
 
-  // TODO(b/80201427): We should also include TypeVariables on name recording.
   private final Set<String> localNameUses = new HashSet<>();
 
   private final Set<TypeDescriptor> collectedForJsDoc = new HashSet<>();
