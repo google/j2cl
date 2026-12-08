@@ -248,9 +248,10 @@ public class JsInteropRestrictionsChecker {
       return true;
     }
 
-    if ((!AstUtils.isAnnotatedWithAutoValue(superType) || checkAutoValueTypeName(typeDeclaration))
+    if ((!AstUtils.isAnnotatedWithAutoValue(superType)
+            || AstUtils.isAutoValueGenerated(typeDeclaration))
         && (!AstUtils.isAnnotatedWithAutoValueBuilder(superType)
-            || checkAutoValueTypeName(typeDeclaration.getEnclosingTypeDeclaration()))) {
+            || AstUtils.isAutoValueGenerated(typeDeclaration.getEnclosingTypeDeclaration()))) {
       return true;
     }
 
@@ -260,14 +261,6 @@ public class JsInteropRestrictionsChecker {
         typeDeclaration.getReadableDescription());
 
     return false;
-  }
-
-  private static boolean checkAutoValueTypeName(TypeDeclaration typeDeclaration) {
-    // TODO(b/221280581): Replace with checking the generator name passed via @Generated when J2CL
-    //  starts modeling annotations in the AST.
-    return typeDeclaration != null
-        // Note: We normally expect the name to start with a $, but J2KT will replace that with __.
-        && typeDeclaration.getSimpleSourceName().matches("(\\$|_)*AutoValue_.+");
   }
 
   private void checkSystemProperties(Type type) {
@@ -2002,7 +1995,7 @@ public class JsInteropRestrictionsChecker {
     if (!enclosingTypeDescriptor.isJsType()
         // AutoValue copies member annotations but not type annotations to the generated
         // implementation class, resulting in @JsIgnore on a non-@JsType class.
-        && !checkAutoValueTypeName(enclosingTypeDescriptor.getTypeDeclaration())) {
+        && !AstUtils.isAutoValueGenerated(enclosingTypeDescriptor.getTypeDeclaration())) {
       cannotHaveJsIgnore(member, "Non-JsType");
       return false;
     }

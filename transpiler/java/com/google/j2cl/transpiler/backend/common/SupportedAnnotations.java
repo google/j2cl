@@ -35,6 +35,7 @@ public class SupportedAnnotations {
           .add("javaemul.internal.annotations.Wasm")
           .add("javaemul.lang.annotations.WasAutoValue")
           .add("javaemul.lang.annotations.WasAutoValue.Builder")
+          .add("javax.annotation.processing.Generated")
           .add("jsinterop.annotations.JsAsync")
           .add("jsinterop.annotations.JsConstructor")
           .add("jsinterop.annotations.JsEnum")

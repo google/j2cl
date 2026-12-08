@@ -85,7 +85,14 @@ public class JsInteropRestrictionsCheckerTest extends TestCase {
             }
             @JsType
             record RecordWithJsIgnore(@JsIgnore int x, String y) {}
-            class AutoValue_Foo extends Parent {
+            @javax.annotation.processing.Generated("com.google.auto.value.processor.AutoValueProcessor")
+            class $AutoValue_Foo extends Parent {
+              @JsIgnore
+              @Override
+              public void m() {}
+            }
+            @javax.annotation.processing.Generated("com.google.auto.value.extension.memoized.processor.MemoizeExtension")
+            class AutoValue_Foo extends $AutoValue_Foo {
               @JsIgnore
               @Override
               public void m() {}
@@ -175,10 +182,16 @@ public class JsInteropRestrictionsCheckerTest extends TestCase {
           void m3() {}
           > Error: Non-public member 'void NonPublicMembers.m3()' cannot have @JsIgnore.
         }
+        @javax.annotation.processing.Generated("com.google.auto.value.processor.AutoValueProcessor")
         class AutoValue_Foo {
           @JsIgnore
           void nonPublic() {}
           > Error: Non-public member 'void AutoValue_Foo.nonPublic()' cannot have @JsIgnore.
+        }
+        class NonGeneratedAutoValue_Foo {
+          @JsIgnore
+          public void m() {}
+          > Error: Non-JsType member 'void NonGeneratedAutoValue_Foo.m()' cannot have @JsIgnore.
         }
         @JsType(isNative = true)
         interface NativeInterface {
@@ -6065,7 +6078,7 @@ public class JsInteropRestrictionsCheckerTest extends TestCase {
             "com.google.auto.value.AutoValue",
             """
             public @interface AutoValue {
-            public @interface Builder{}
+              public @interface Builder {}
             }
             """)
         .addCompilationUnit(
@@ -6080,10 +6093,19 @@ public class JsInteropRestrictionsCheckerTest extends TestCase {
               static class CustomFooBuilder extends Foo.Builder {}
             }
             class CustomFooBuilder extends Foo.Builder {}
+            class AutoValue_Fake extends Foo {
+              static class FakeBuilder extends Foo.Builder {}
+            }
+            @javax.annotation.processing.Generated("other.Processor")
+            class AutoValue_OtherGenerator extends Foo {
+              static class OtherGeneratorBuilder extends Foo.Builder {}
+            }
             // Following are allowed since that's what AutoValue generates.
+            @javax.annotation.processing.Generated("com.google.auto.value.processor.AutoValueProcessor")
             class AutoValue_Foo extends Foo {
               static class Builder extends Foo.Builder {}
             }
+            @javax.annotation.processing.Generated("com.google.auto.value.processor.AutoValueProcessor")
             class $$AutoValue_Foo extends Foo {
               static class Builder extends Foo.Builder {}
             }
@@ -6093,6 +6115,16 @@ public class JsInteropRestrictionsCheckerTest extends TestCase {
             "Extending @AutoValue with CustomFoo is not supported when AutoValue optimization is"
                 + " enabled. (Also see https://errorprone.info/bugpattern/ExtendsAutoValue)",
             "Extending @AutoValue with CustomFooBuilder is not supported when AutoValue"
+                + " optimization is enabled. (Also see"
+                + " https://errorprone.info/bugpattern/ExtendsAutoValue)",
+            "Extending @AutoValue with AutoValue_Fake is not supported when AutoValue optimization"
+                + " is enabled. (Also see https://errorprone.info/bugpattern/ExtendsAutoValue)",
+            "Extending @AutoValue with FakeBuilder is not supported when AutoValue optimization"
+                + " is enabled. (Also see https://errorprone.info/bugpattern/ExtendsAutoValue)",
+            "Extending @AutoValue with AutoValue_OtherGenerator is not supported when AutoValue"
+                + " optimization is enabled. (Also see"
+                + " https://errorprone.info/bugpattern/ExtendsAutoValue)",
+            "Extending @AutoValue with OtherGeneratorBuilder is not supported when AutoValue"
                 + " optimization is enabled. (Also see"
                 + " https://errorprone.info/bugpattern/ExtendsAutoValue)");
   }

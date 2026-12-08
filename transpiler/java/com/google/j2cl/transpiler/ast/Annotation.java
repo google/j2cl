@@ -16,8 +16,10 @@
 package com.google.j2cl.transpiler.ast;
 
 import static com.google.common.base.Preconditions.checkState;
+import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.auto.value.AutoValue;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.j2cl.transpiler.ast.TypeDeclaration.Kind;
@@ -40,6 +42,17 @@ public abstract class Annotation {
     }
     checkState(value == null);
     return null;
+  }
+
+  public ImmutableList<String> getStringArrayValue(String elementName) {
+    AnnotationValue value = getValues().get(elementName);
+    if (value instanceof ArrayConstant arrayConstant) {
+      return arrayConstant.getValueExpressions().stream()
+          .map(v -> ((StringLiteral) v).getValue())
+          .collect(toImmutableList());
+    }
+    checkState(value == null);
+    return ImmutableList.of();
   }
 
   @Nullable

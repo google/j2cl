@@ -21,6 +21,7 @@ package autovalue
 import javaemul.lang.*
 import autovalue.AutoValueJsType
 import java.lang.IllegalStateException
+import javax.annotation.processing.Generated
 import jsinterop.annotations.JsIgnore
 import jsinterop.annotations.JsMethod
 import kotlin.Any
@@ -31,6 +32,7 @@ import kotlin.String
 import kotlin.Suppress
 import kotlin.text.StringBuilder
 
+@Generated(value = ["com.google.auto.value.processor.AutoValueProcessor"])
 class AutoValue_AutoValueJsType: AutoValueJsType {
  private val getField: Int
  

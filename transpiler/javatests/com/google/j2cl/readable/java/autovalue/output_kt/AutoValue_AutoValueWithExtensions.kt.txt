@@ -21,6 +21,7 @@ package autovalue
 import javaemul.lang.*
 import autovalue.___AutoValue_AutoValueWithExtensions
 import javaemul.lang.J2ktMonitor
+import javax.annotation.processing.Generated
 import kotlin.Boolean
 import kotlin.Int
 import kotlin.String
@@ -29,6 +30,7 @@ import kotlin.Unit
 import kotlin.concurrent.Volatile
 import kotlin.synchronized
 
+@Generated(value = ["com.google.auto.value.extension.memoized.processor.MemoizeExtension"])
 class AutoValue_AutoValueWithExtensions: ___AutoValue_AutoValueWithExtensions {
  private val monitor: J2ktMonitor? = J2ktMonitor()
  

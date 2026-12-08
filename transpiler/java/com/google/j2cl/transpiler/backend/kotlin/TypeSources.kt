@@ -16,6 +16,10 @@
 package com.google.j2cl.transpiler.backend.kotlin
 
 import com.google.j2cl.transpiler.ast.AstUtils.getConstructorInvocation
+import com.google.j2cl.transpiler.ast.AstUtils.getGeneratedBy
+import com.google.j2cl.transpiler.ast.AstUtils.isAnnotatedWithAutoValue
+import com.google.j2cl.transpiler.ast.AstUtils.isAnnotatedWithAutoValueBuilder
+import com.google.j2cl.transpiler.ast.AstUtils.isAutoValueGenerated
 import com.google.j2cl.transpiler.ast.Method
 import com.google.j2cl.transpiler.ast.Type
 import com.google.j2cl.transpiler.ast.TypeDeclaration
@@ -26,6 +30,8 @@ import com.google.j2cl.transpiler.ast.TypeDescriptors.isJavaLangObject
 import com.google.j2cl.transpiler.ast.TypeDescriptors.isJavaLangRecord
 import com.google.j2cl.transpiler.backend.kotlin.KotlinSource.INTERFACE_KEYWORD
 import com.google.j2cl.transpiler.backend.kotlin.KotlinSource.annotation
+import com.google.j2cl.transpiler.backend.kotlin.KotlinSource.assignment
+import com.google.j2cl.transpiler.backend.kotlin.KotlinSource.literal
 import com.google.j2cl.transpiler.backend.kotlin.objc.comment
 import com.google.j2cl.transpiler.backend.kotlin.source.Source
 import com.google.j2cl.transpiler.backend.kotlin.source.Source.Companion.afterSpace
@@ -38,6 +44,7 @@ import com.google.j2cl.transpiler.backend.kotlin.source.Source.Companion.inNewLi
 import com.google.j2cl.transpiler.backend.kotlin.source.Source.Companion.inNewLinesWithCommas
 import com.google.j2cl.transpiler.backend.kotlin.source.Source.Companion.inOptionalParentheses
 import com.google.j2cl.transpiler.backend.kotlin.source.Source.Companion.inParentheses
+import com.google.j2cl.transpiler.backend.kotlin.source.Source.Companion.inSquareBrackets
 import com.google.j2cl.transpiler.backend.kotlin.source.Source.Companion.indentedMultiLine
 import com.google.j2cl.transpiler.backend.kotlin.source.Source.Companion.join
 import com.google.j2cl.transpiler.backend.kotlin.source.Source.Companion.newLineSeparated
@@ -207,13 +214,21 @@ internal data class TypeSources(val nameSources: NameSources) {
 
   private fun autoValueAnnotationsSource(typeDeclaration: TypeDeclaration): Source =
     when {
-      typeDeclaration.hasAnnotation("com.google.auto.value.AutoValue") ->
+      isAnnotatedWithAutoValue(typeDeclaration) ->
         annotation(
           nameSources.topLevelQualifiedNameSource("javaemul.lang.annotations.WasAutoValue")
         )
-      typeDeclaration.hasAnnotation("com.google.auto.value.AutoValue.Builder") ->
+      isAnnotatedWithAutoValueBuilder(typeDeclaration) ->
         annotation(
           nameSources.topLevelQualifiedNameSource("javaemul.lang.annotations.WasAutoValue.Builder")
+        )
+      isAutoValueGenerated(typeDeclaration) ->
+        annotation(
+          nameSources.topLevelQualifiedNameSource("javax.annotation.processing.Generated"),
+          assignment(
+            source("value"),
+            inSquareBrackets(commaSeparated(getGeneratedBy(typeDeclaration).map { literal(it) })),
+          ),
         )
       else -> Source.EMPTY
     }

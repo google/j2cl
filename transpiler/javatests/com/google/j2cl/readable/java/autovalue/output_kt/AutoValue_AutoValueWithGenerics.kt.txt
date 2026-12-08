@@ -20,12 +20,14 @@ package autovalue
 
 import javaemul.lang.*
 import autovalue.AutoValueWithGenerics
+import javax.annotation.processing.Generated
 import kotlin.Any
 import kotlin.Boolean
 import kotlin.Int
 import kotlin.String
 import kotlin.Suppress
 
+@Generated(value = ["com.google.auto.value.processor.AutoValueProcessor"])
 class AutoValue_AutoValueWithGenerics<T>: AutoValueWithGenerics<T> {
  private val booleanField: Boolean
  
