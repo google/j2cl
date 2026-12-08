@@ -348,6 +348,7 @@ def _strip_incompatible_annotation(ctx, name, java_srcs, mnemonic, strip_annotat
         execution_requirements = {
             "supports-multiplex-workers": "1",
             "supports-multiplex-sandboxing": "1",
+            "supports-path-mapping": "1",
         },
         mnemonic = mnemonic,
     )
