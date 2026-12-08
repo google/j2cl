@@ -895,11 +895,9 @@
 - (void)testDataClassRecord {
   J2ktiosinteropDataClassRecord *record =
       create_J2ktiosinteropDataClassRecord_initWithInt_withNSString_(123, @"foo");
-#if J2KT
-  // TODO(b/445545563): Uncomment once Java records are translated to Kotlin data classes with
-  // @JvmRecord annotation.
-  // XCTAssertTrue([record isKindOfClass:[JavaLangRecord class]]);
-#else
+#if !J2KT
+  // Infeasible in J2KT: Java records translate to Kotlin data classes, which cannot extend
+  // JavaLangRecord on Kotlin/Native (@JvmRecord is JVM-only).
   XCTAssertTrue([record isKindOfClass:[JavaLangRecord class]]);
 #endif
   XCTAssertEqual([record a], 123);
