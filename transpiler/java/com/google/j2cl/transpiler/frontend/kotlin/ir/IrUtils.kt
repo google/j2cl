@@ -766,7 +766,7 @@ val IrSimpleFunction.signatureRequiresMangling
   get() =
     (nonDispatchParameters.any { it.type.getRequiresMangling() } ||
       returnType.getRequiresMangling()) &&
-      // TODO(b/228143153): Bridge methods should be created for overrides as part of lowering.
+      // TODO(b/317553886): Bridge methods should be created for overrides as part of lowering.
       !isOverridableOrOverrides
 
 fun IrBreakContinue.resolveLabel(): String? = label ?: loop.label
