@@ -124,7 +124,7 @@
   i = J2ktiosinteropDefaultNamesCompanion.shared.staticIntField_;
   J2ktiosinteropDefaultNamesCompanion.shared.staticIntField_ = i;
 #else
-  // TODO(b/543364803): How does this work at all without a reference to obj?
+  // Compile-time constant final fields are exposed via static inline getters in J2ObjC.
   i = J2ktiosinteropDefaultNames_get_finalIntField();
   // Note the arrow syntax vs. dots above.
   i = obj->intField_;
