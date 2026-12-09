@@ -244,6 +244,7 @@ public class SystemTest extends TestCase {
     assertEquals('a', charDest[offset + manyNulls.length]);
   }
 
+  @SuppressWarnings("ValueClassIdentity")
   public void testIdentityHashCode() {
     String s = "str";
     assertEquals(System.identityHashCode(s), System.identityHashCode(s));
