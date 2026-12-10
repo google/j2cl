@@ -28,6 +28,7 @@ import com.google.j2cl.transpiler.ast.BindingPattern;
 import com.google.j2cl.transpiler.ast.BooleanLiteral;
 import com.google.j2cl.transpiler.ast.DeclaredTypeDescriptor;
 import com.google.j2cl.transpiler.ast.Expression;
+import com.google.j2cl.transpiler.ast.Field;
 import com.google.j2cl.transpiler.ast.FieldAccess;
 import com.google.j2cl.transpiler.ast.FieldDescriptor;
 import com.google.j2cl.transpiler.ast.IfStatement;
@@ -96,10 +97,10 @@ public class ImplementRecordClasses extends NormalizationPass {
 
   private static void addFieldAccessors(Type type) {
     var typeDescriptor = type.getTypeDescriptor();
-    for (FieldDescriptor field : typeDescriptor.getRecordComponentFieldDescriptors()) {
+    for (Field field : type.getInstanceFields()) {
       var fieldAccessorDescriptor =
           typeDescriptor.getRecordComponentAccessors().stream()
-              .filter(m -> m.getName().equals(field.getName()))
+              .filter(m -> m.getName().equals(field.getDescriptor().getName()))
               .collect(MoreCollectors.onlyElement());
 
       if (type.containsMethod(fieldAccessorDescriptor::isSameSignature)) {
@@ -116,7 +117,7 @@ public class ImplementRecordClasses extends NormalizationPass {
                               .build())
                       .setSourcePosition(SourcePosition.NONE)
                       .build())
-              .setSourcePosition(type.getSourcePosition())
+              .setSourcePosition(field.getSourcePosition())
               .build());
     }
   }
