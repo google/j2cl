@@ -24,7 +24,6 @@ import com.google.j2cl.transpiler.ast.Library;
 import com.google.j2cl.transpiler.ast.MethodDescriptor;
 import com.google.j2cl.transpiler.ast.Type;
 import com.google.j2cl.transpiler.ast.TypeDeclaration;
-import com.google.j2cl.transpiler.ast.TypeDescriptors;
 import com.google.j2cl.transpiler.ast.Variable;
 import java.util.ArrayList;
 import java.util.List;
@@ -56,17 +55,16 @@ public class OptimizeStandardDataClass extends LibraryNormalizationPass {
    * data class the frontend skipped.
    */
   private static int getObjectMethodsMask(Type type) {
-    int mask = ValueTypeOptimizer.ALL_METHODS_MASK;
+    int mask = 0;
     DeclaredTypeDescriptor typeDescriptor = type.getTypeDescriptor();
     for (MethodDescriptor method : typeDescriptor.getPolymorphicMethods()) {
       if (!method.isOrOverridesJavaLangObjectMethod()) {
         continue;
       }
-      DeclaredTypeDescriptor enclosingType = method.getEnclosingTypeDescriptor();
-      if (enclosingType.isSameBaseType(typeDescriptor)
-          || (!TypeDescriptors.isJavaLangObject(enclosingType) && method.isFinal())) {
-        mask &= ~ValueTypeOptimizer.getMethodMask(method);
+      if (method.getEnclosingTypeDescriptor().isSameBaseType(typeDescriptor) || method.isFinal()) {
+        continue;
       }
+      mask |= ValueTypeOptimizer.getMethodMask(method);
     }
     return mask;
   }
