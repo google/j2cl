@@ -186,6 +186,21 @@ abstract class SpecializesMyGenericValueMap : MyGenericValueMap<String>() {
   }
 }
 
+abstract class MyGenericMap<K, V> : MutableMap<K, V> {
+  override fun getOrDefault(key: K, defaultValue: V): V {
+    return defaultValue
+  }
+}
+
+// TODO(b/502705596): The `getOrDefault` bridge should take `key` as `*` and delegate to the special
+// bridge that checks the type of `key`. Instead it takes `key` as `string`, which Closure reports
+// as an invalid override of `Map.getOrDefault`, and casts `key` to `String`.
+abstract class SpecializesMyGenericMap : MyGenericMap<String, String>() {
+  override fun getOrDefault(key: String, defaultValue: String): String {
+    return defaultValue
+  }
+}
+
 fun callRemove(list: MutableList<String>, intList: MutableList<Int>) {
   // Calls java.util.List.remove(Object), which must not be confused with List.remove(int) (i.e.
   // Kotlin's `removeAt`).
