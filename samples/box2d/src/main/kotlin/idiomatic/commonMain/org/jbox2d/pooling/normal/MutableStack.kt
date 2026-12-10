@@ -24,8 +24,7 @@ package org.jbox2d.pooling.normal
 import org.jbox2d.pooling.IDynamicStack
 
 abstract class MutableStack<E>(argInitSize: Int) : IDynamicStack<E> {
-  // TODO(b/242202958): use a late-initialized variable.
-  private var stack: Array<Any?>? = null
+  private lateinit var stack: Array<Any?>
   private var index = 0
   private var size = 0
 
@@ -35,8 +34,8 @@ abstract class MutableStack<E>(argInitSize: Int) : IDynamicStack<E> {
 
   private fun extendStack(argSize: Int) {
     val newStack = arrayOfNulls<Any>(argSize)
-    if (stack != null) {
-      stack!!.copyInto(newStack, 0, 0, size)
+    if (this::stack.isInitialized) {
+      stack.copyInto(newStack, 0, 0, size)
     }
     for (i in newStack.indices) {
       newStack[i] = newInstance()
@@ -50,12 +49,12 @@ abstract class MutableStack<E>(argInitSize: Int) : IDynamicStack<E> {
       extendStack(size * 2)
     }
     @Suppress("UNCHECKED_CAST")
-    return stack!![index++] as E
+    return stack[index++] as E
   }
 
   override fun push(argObject: E) {
     assert(index > 0)
-    stack!![--index] = argObject
+    stack[--index] = argObject
   }
 
   /** Creates a new instance of the object contained by this stack. */
