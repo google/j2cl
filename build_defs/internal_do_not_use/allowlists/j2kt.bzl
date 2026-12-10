@@ -66,6 +66,8 @@ WEBASYNC_COROUTINES_ALLOWLIST = allowlists.of_packages([
 
 # Packages for which the K2K Kotlin cleaner post-processes J2KT-transpiled Kotlin sources.
 K2K_CLEANER_ALLOWLIST = allowlists.of_packages([
+    "//jre/javatests",
     "//transpiler/javatests/com/google/j2cl/integration/...",
     "//transpiler/javatests/com/google/j2cl/readable/...",
+    "//third_party/java_src/xplat/j2kt/jre/javatests/smoke",
 ])
