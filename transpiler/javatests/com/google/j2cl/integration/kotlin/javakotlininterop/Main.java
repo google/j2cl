@@ -69,9 +69,7 @@ public class Main {
     assertEquals(3, WithCompanion.Companion.nonJvmStaticFunction());
     assertEquals(4, WithCompanion.Companion.jvmStaticFunction());
     assertEquals(4, WithCompanion.jvmStaticFunction());
-    // TODO(b/232172836): Enable when constant of companion object are converted to static final
-    //  field of the enclosing class.
-    // assertEquals(10, WithCompanion.CONSTANT);
+    assertEquals(10, WithCompanion.CONSTANT);
 
     assertEquals(5, InterfaceWithCompanion.Companion.nonJvmStaticMethod());
     assertEquals(6, InterfaceWithCompanion.Companion.jvmStaticMethod());

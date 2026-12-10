@@ -23,6 +23,15 @@ interface CompileTimeConstantInterface {
   }
 }
 
+@Suppress("ClassShouldBeObject")
+class CompileTimeConstantClass {
+  companion object {
+    const val CONSTANT = 1
+    val OBJ: Any? = null
+    val OBJ2 = markClinit()
+  }
+}
+
 fun markClinit(): Any? {
   ranClinit = true
   return null

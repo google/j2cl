@@ -25,7 +25,6 @@ import com.google.j2cl.integration.testing.Asserts.assertTrue
  * clinit.
  */
 fun main(vararg unused: String) {
-  // TODO(b/232172836): Add tests with constants in companion object.
   testClinitOrder()
 }
 
@@ -83,5 +82,12 @@ private fun testClinitOrder() {
   assertFalse(ranClinit)
   assertTrue(total == 79)
   assertTrue(CompileTimeConstantInterface.OBJ == null)
+  assertTrue(ranClinit)
+
+  ranClinit = false
+  total += CompileTimeConstantClass.CONSTANT
+  assertFalse(ranClinit)
+  assertTrue(total == 80)
+  assertTrue(CompileTimeConstantClass.OBJ == null)
   assertTrue(ranClinit)
 }
