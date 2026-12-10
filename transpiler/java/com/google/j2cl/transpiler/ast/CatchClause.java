@@ -20,7 +20,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import com.google.common.collect.ImmutableList;
 import com.google.j2cl.common.visitor.Processor;
 import com.google.j2cl.common.visitor.Visitable;
-import java.util.Collections;
 
 /** Class for catch clause. */
 @Visitable
@@ -54,7 +53,7 @@ public class CatchClause extends Node implements Cloneable<CatchClause> {
     Block clonedBody =
         AstUtils.replaceDeclarations(
             ImmutableList.of(exceptionVariable),
-            Collections.singletonList(clonedExceptionVariable),
+            ImmutableList.of(clonedExceptionVariable),
             body.clone());
 
     return new CatchClause(clonedExceptionVariable, clonedBody);

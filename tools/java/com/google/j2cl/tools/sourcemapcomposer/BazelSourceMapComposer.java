@@ -15,6 +15,8 @@
  */
 package com.google.j2cl.tools.sourcemapcomposer;
 
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
+
 import com.google.j2cl.common.OutputUtils;
 import com.google.j2cl.common.SourceUtils;
 import com.google.j2cl.common.SourceUtils.FileInfo;
@@ -71,12 +73,12 @@ final class BazelSourceMapComposer extends BazelWorker {
       PartitionedSources intermediate = separateOutSourceMaps(intermediatePaths);
       PartitionedSources target = separateOutSourceMaps(targetPaths);
 
-      intermediate.sources.stream().forEach(f -> output.copyFile(f.sourcePath(), f.originalPath()));
+      intermediate.sources.forEach(f -> output.copyFile(f.sourcePath(), f.originalPath()));
 
       if (copyIntermediateSourceMaps) {
         // Copy the intermediate source maps that are not replaced by a composed source map.
         Set<String> composedSourceMapPaths =
-            target.sourceMaps.stream().map(FileInfo::originalPath).collect(Collectors.toSet());
+            target.sourceMaps.stream().map(FileInfo::originalPath).collect(toImmutableSet());
         intermediate.sourceMaps.stream()
             .filter(f -> !composedSourceMapPaths.contains(f.originalPath()))
             .forEach(f -> output.copyFile(f.sourcePath(), f.originalPath()));

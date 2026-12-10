@@ -32,7 +32,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Collectors;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -347,7 +346,7 @@ public class AsyncTestRunner extends BlockJUnit4ClassRunner {
         Arrays.stream(shouldBePromise.getMethods())
             .filter(m -> m.getName().equals("then"))
             .filter(m -> m.getParameterCount() == 2)
-            .collect(Collectors.toList());
+            .toList();
 
     if (methods.isEmpty()) {
       throw new InvalidTypeException(

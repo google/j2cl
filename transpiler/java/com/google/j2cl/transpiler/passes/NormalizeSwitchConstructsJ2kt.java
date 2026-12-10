@@ -17,11 +17,11 @@ package com.google.j2cl.transpiler.passes;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static com.google.common.primitives.Booleans.falseFirst;
+import static java.util.Comparator.comparing;
 
 import com.google.auto.value.AutoValue;
-import com.google.common.base.Predicates;
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Streams;
 import com.google.j2cl.common.SourcePosition;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.AbstractVisitor;
@@ -423,11 +423,8 @@ public class NormalizeSwitchConstructsJ2kt extends NormalizationPass {
           @Override
           public Node rewriteSwitchExpression(SwitchExpression switchExpression) {
             var cases =
-                Streams.concat(
-                        switchExpression.getCases().stream()
-                            .filter(Predicates.not(SwitchCase::isDefault)),
-                        switchExpression.getCases().stream().filter(SwitchCase::isDefault))
-                    .collect(toImmutableList());
+                ImmutableList.sortedCopyOf(
+                    comparing(SwitchCase::isDefault, falseFirst()), switchExpression.getCases());
             return switchExpression.toBuilder().setCases(cases).build();
           }
         });

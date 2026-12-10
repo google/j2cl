@@ -3480,7 +3480,7 @@ public class JsInteropRestrictionsChecker {
       return ImmutableList.of();
     }
     ImmutableSet<TypeVariable> enclosingTypeParameters =
-        Streams.concat(
+        Stream.concat(
                 Stream.ofNullable(typeDeclaration.getEnclosingTypeDeclaration())
                     .flatMap(t -> t.getTypeParameterDescriptors().stream()),
                 Stream.iterate(

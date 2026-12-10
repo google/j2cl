@@ -20,6 +20,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 import static java.util.stream.Collectors.joining;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterables;
 import com.google.j2cl.common.SourcePosition;
 import com.google.j2cl.transpiler.ast.AbstractVisitor;
@@ -64,7 +65,6 @@ import com.google.j2cl.transpiler.ast.Variable;
 import com.google.j2cl.transpiler.ast.VariableDeclarationExpression;
 import com.google.j2cl.transpiler.ast.VariableReference;
 import com.google.j2cl.transpiler.backend.common.SourceBuilder;
-import java.util.Collections;
 import java.util.List;
 
 /** Transforms Expression to JavaScript source strings. */
@@ -331,8 +331,7 @@ public final class ExpressionTranspiler {
       renderDelimitedAndCommaSeparated(
           "(",
           ")",
-          Iterables.concat(
-              Collections.singletonList(expression.getQualifier()), expression.getArguments()));
+          Iterables.concat(ImmutableList.of(expression.getQualifier()), expression.getArguments()));
     }
 
     private void renderQualifiedName(Expression enclosingExpression, String jsPropertyName) {
@@ -494,7 +493,7 @@ public final class ExpressionTranspiler {
     @Override
     public boolean enterVariableDeclarationExpression(
         VariableDeclarationExpression variableDeclarationExpression) {
-      renderMultiVariableDeclaration(Collections.singletonList(variableDeclarationExpression));
+      renderMultiVariableDeclaration(ImmutableList.of(variableDeclarationExpression));
       return false;
     }
 

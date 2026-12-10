@@ -42,24 +42,21 @@ public class StringLiteralGettersCreator {
   @CanIgnoreReturnValue
   public MethodDescriptor getOrCreateLiteralMethod(
       Type type, StringLiteral stringLiteral, boolean synthesizeMethod) {
-    String value = stringLiteral.getValue();
-    if (literalMethodByString.containsKey(value)) {
-      return literalMethodByString.get(value);
-    }
+    return literalMethodByString.computeIfAbsent(
+        stringLiteral.getValue(),
+        value -> {
+          String snippet = createSnippet(type, value);
+          MethodDescriptor getLiteralMethod =
+              getLazyStringLiteralGettterMethodDescriptor(
+                  type.getTypeDescriptor(), "$getString_" + snippet);
 
-    String snippet = createSnippet(type, value);
-    MethodDescriptor getLiteralMethod =
-        getLazyStringLiteralGettterMethodDescriptor(
-            type.getTypeDescriptor(), "$getString_" + snippet);
+          if (synthesizeMethod) {
+            type.synthesizeLazilyInitializedField(
+                "$string_" + snippet, createStringFromLiteral(value), getLiteralMethod);
+          }
 
-    if (synthesizeMethod) {
-      type.synthesizeLazilyInitializedField(
-          "$string_" + snippet, createStringFromLiteral(value), getLiteralMethod);
-    }
-
-    literalMethodByString.put(value, getLiteralMethod);
-
-    return getLiteralMethod;
+          return getLiteralMethod;
+        });
   }
 
   // See https://webassembly.github.io/gc/js-api/index.html#limits

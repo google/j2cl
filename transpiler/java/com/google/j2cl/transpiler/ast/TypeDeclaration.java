@@ -26,7 +26,6 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterables;
-import com.google.common.collect.Streams;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.j2cl.common.ThreadLocalInterner;
 import com.google.j2cl.common.visitor.Processor;
@@ -595,7 +594,7 @@ public abstract class TypeDeclaration
   @Memoized
   public String getQualifiedSourceName() {
     return AstUtils.buildQualifiedName(
-        Streams.concat(Stream.of(getPackageName()), getClassComponents().stream()));
+        Stream.concat(Stream.of(getPackageName()), getClassComponents().stream()));
   }
 
   @Memoized

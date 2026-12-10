@@ -16,9 +16,11 @@
 package com.google.j2cl.common;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.collect.ImmutableList.toImmutableList;
 import static java.lang.Boolean.getBoolean;
 
 import com.google.common.base.Throwables;
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Multimaps;
 import com.google.common.collect.SetMultimap;
@@ -27,11 +29,9 @@ import com.google.errorprone.annotations.FormatString;
 import java.io.PrintStream;
 import java.io.PrintWriter;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /** An error logger class that records the number of errors and provides error print methods. */
 public class Problems {
@@ -277,16 +277,14 @@ public class Problems {
   }
 
   private List<String> getMessages(Severity severity) {
-    return getMessages(Collections.singleton(severity));
+    return getMessages(ImmutableSet.of(severity));
   }
 
   private List<String> getMessages(Collection<Severity> severities) {
-    return problemsBySeverity
-        .entries()
-        .stream()
+    return problemsBySeverity.entries().stream()
         .filter(e -> severities.contains(e.getKey()))
         .map(Map.Entry::getValue)
-        .collect(Collectors.toList());
+        .collect(toImmutableList());
   }
 
   /**

@@ -16,6 +16,7 @@
 package com.google.j2cl.transpiler.ast;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static java.util.stream.Collectors.joining;
 
 import com.google.auto.value.AutoValue;
@@ -27,7 +28,6 @@ import com.google.j2cl.common.visitor.Processor;
 import com.google.j2cl.common.visitor.Visitable;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 
@@ -97,11 +97,9 @@ public abstract non-sealed class UnionTypeDescriptor extends TypeDescriptor {
   @Override
   @Memoized
   public Set<TypeVariable> getAllTypeVariables() {
-    return getUnionTypeDescriptors()
-        .stream()
-        .map(TypeDescriptor::getAllTypeVariables)
-        .flatMap(Set::stream)
-        .collect(Collectors.toSet());
+    return getUnionTypeDescriptors().stream()
+        .flatMap(td -> td.getAllTypeVariables().stream())
+        .collect(toImmutableSet());
   }
 
   @Override

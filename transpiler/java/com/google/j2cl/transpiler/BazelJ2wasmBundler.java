@@ -881,7 +881,7 @@ final class BazelJ2wasmBundler extends BazelWorker {
        * order they appear in this stream.
        */
       Stream<JsMemberInfo> streamJsMembersExceptConstructor() {
-        return Streams.concat(staticJsMembers.stream(), instanceJsMembers.stream());
+        return Stream.concat(staticJsMembers.stream(), instanceJsMembers.stream());
       }
 
       /**

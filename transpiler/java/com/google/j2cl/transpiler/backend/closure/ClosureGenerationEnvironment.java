@@ -66,10 +66,7 @@ public class ClosureGenerationEnvironment {
   }
 
   public String getUniqueNameForVariable(HasName variable) {
-    if (uniqueNameByVariable.containsKey(variable)) {
-      return uniqueNameByVariable.get(variable);
-    }
-    return variable.getName();
+    return uniqueNameByVariable.getOrDefault(variable, variable.getName());
   }
 
   public String aliasForType(DeclaredTypeDescriptor typeDescriptor) {

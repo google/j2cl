@@ -740,7 +740,7 @@ public abstract non-sealed class DeclaredTypeDescriptor extends TypeDescriptor {
 
   /** The list of all methods available on a given type. */
   private ImmutableList<MethodDescriptor> getMethodDescriptors() {
-    return Streams.concat(
+    return Stream.concat(
             getPolymorphicMethods().stream(),
             getDeclaredMethodDescriptors().stream()
                 .filter(Predicates.not(MethodDescriptor::isPolymorphic)))
