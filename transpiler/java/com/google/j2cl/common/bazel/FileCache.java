@@ -46,12 +46,25 @@ public final class FileCache<T> {
   }
 
   public FileCache(FileFunction<T> fn, int cacheSize, int parallelism) {
+    this(fn, newCacheBuilder(cacheSize, parallelism));
+  }
+
+  private FileCache(FileFunction<T> fn, CacheBuilder<Object, Object> cacheBuilder) {
     this.fn = fn;
-    this.cache =
-        CacheBuilder.newBuilder()
-            .maximumSize(cacheSize)
-            .concurrencyLevel(parallelism)
-            .build(CacheLoader.from(CachedFile::new));
+    this.cache = cacheBuilder.build(CacheLoader.from(CachedFile::new));
+  }
+
+  /**
+   * Creates a cache whose entries are softly referenced, so they can be evicted by the garbage
+   * collector in response to memory pressure.
+   */
+  public static <T> FileCache<T> createWithSoftValues(FileFunction<T> fn, int cacheSize) {
+    return new FileCache<>(
+        fn, newCacheBuilder(cacheSize, ForkJoinPool.getCommonPoolParallelism()).softValues());
+  }
+
+  private static CacheBuilder<Object, Object> newCacheBuilder(int cacheSize, int parallelism) {
+    return CacheBuilder.newBuilder().maximumSize(cacheSize).concurrencyLevel(parallelism);
   }
 
   public T get(String path) {

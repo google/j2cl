@@ -88,8 +88,10 @@ final class BazelJ2wasmBundler extends BazelWorker {
   private static final int CACHE_SIZE =
       Integer.parseInt(System.getProperty("j2cl.bundler.cachesize", "5000"));
 
+  // Module contents can be large and are only read once per bundling, hence they are cached with
+  // soft values so that they can be evicted on memory pressure.
   private static final FileCache<String> moduleContentsCache =
-      new FileCache<>(BazelJ2wasmBundler::readModule, CACHE_SIZE);
+      FileCache.createWithSoftValues(BazelJ2wasmBundler::readModule, CACHE_SIZE);
 
   private static final FileCache<Summary> summaryCache =
       new FileCache<>(BazelJ2wasmBundler::readSummary, CACHE_SIZE);
@@ -171,32 +173,32 @@ final class BazelJ2wasmBundler extends BazelWorker {
 
     String literalGlobals = generatorStage.emitToString(g -> g.emitGlobals(library));
 
-    ImmutableList<String> moduleContents =
+    // Stream the contents directly to the output to avoid holding all the module parts in memory.
+    Stream<String> moduleContents =
         Streams.concat(
-                Stream.of("(module "),
-                streamDedupedValues(Summary::getNativeArrayTypeSnippetsList),
-                Stream.of("(rec"),
-                getModuleParts("types"),
-                streamDedupedValues(Summary::getTypeSnippetsList),
-                Stream.of(typeGraph.getTopLevelItableStructDeclaration()),
-                typeGraph.getClasses().stream().map(TypeGraph.Type::getItableStructDeclaration),
-                Stream.of(")"),
-                Stream.of(getJsExportsTypes()),
-                streamDedupedValues(Summary::getWasmImportSnippetsList),
-                getModuleParts("imports"),
-                Stream.of(generatorStage.emitToString(WasmConstructsGenerator::emitExceptionTag)),
-                getModuleParts("contents"),
-                streamDedupedValues(Summary::getGlobalSnippetsList),
-                Stream.of(typeGraph.getEmptyItableDeclaration()),
-                typeGraph.getClasses().stream().map(TypeGraph.Type::getItableInitialization),
-                Stream.of(literalGlobals),
-                literalGetterMethods,
-                Stream.of(typeGraph.getItableInterfaceGetters(generatorStage.getEnvironment())),
-                Stream.of(getJsPrototypes(typeGraph, generatorStage.getEnvironment())),
-                Stream.of(getJsFunctions(typeGraph)),
-                Stream.of(getJsConfigurationDataAndStartFunction(typeGraph)),
-                Stream.of(")"))
-            .collect(toImmutableList());
+            Stream.of("(module "),
+            streamDedupedValues(Summary::getNativeArrayTypeSnippetsList),
+            Stream.of("(rec"),
+            getModuleParts("types"),
+            streamDedupedValues(Summary::getTypeSnippetsList),
+            Stream.of(typeGraph.getTopLevelItableStructDeclaration()),
+            typeGraph.getClasses().stream().map(TypeGraph.Type::getItableStructDeclaration),
+            Stream.of(")"),
+            Stream.of(getJsExportsTypes()),
+            streamDedupedValues(Summary::getWasmImportSnippetsList),
+            getModuleParts("imports"),
+            Stream.of(generatorStage.emitToString(WasmConstructsGenerator::emitExceptionTag)),
+            getModuleParts("contents"),
+            streamDedupedValues(Summary::getGlobalSnippetsList),
+            Stream.of(typeGraph.getEmptyItableDeclaration()),
+            typeGraph.getClasses().stream().map(TypeGraph.Type::getItableInitialization),
+            Stream.of(literalGlobals),
+            literalGetterMethods,
+            Stream.of(typeGraph.getItableInterfaceGetters(generatorStage.getEnvironment())),
+            Stream.of(getJsPrototypes(typeGraph, generatorStage.getEnvironment())),
+            Stream.of(getJsFunctions(typeGraph)),
+            Stream.of(getJsConfigurationDataAndStartFunction(typeGraph)),
+            Stream.of(")"));
 
     writeToFile(output.toString(), moduleContents, problems);
   }
@@ -904,7 +906,7 @@ final class BazelJ2wasmBundler extends BazelWorker {
 
     writeToFile(
         jsimportPath.toString(),
-        ImmutableList.of(
+        Stream.of(
             JsImportsGenerator.generateOutputs(
                 requiredModules,
                 jsImportsContents,
@@ -919,11 +921,17 @@ final class BazelJ2wasmBundler extends BazelWorker {
         .map(summaryCache::get);
   }
 
+  /**
+   * Streams the module parts, reading them lazily.
+   *
+   * <p>The parts are only softly referenced by the cache, so they can be garbage collected after
+   * they are written to the output if memory is needed.
+   */
   private Stream<String> getModuleParts(String name) {
     return inputs.stream()
         .map(d -> format("%s/%s.wat", d, name))
         .filter(n -> new File(n).exists())
-        .map(BazelJ2wasmBundler.moduleContentsCache::get);
+        .map(moduleContentsCache::get);
   }
 
   private static Summary readSummary(Path summaryPath) throws IOException {
@@ -937,7 +945,7 @@ final class BazelJ2wasmBundler extends BazelWorker {
     return java.nio.file.Files.readString(modulePath);
   }
 
-  private static void writeToFile(String filePath, List<String> contents, Problems problems) {
+  private static void writeToFile(String filePath, Stream<String> contents, Problems problems) {
     try {
       Files.asCharSink(new File(filePath), UTF_8).writeLines(contents);
     } catch (IOException e) {
