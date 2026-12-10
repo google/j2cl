@@ -21,6 +21,7 @@ import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.j2cl.transpiler.ast.AstUtils.isWasmJsExportedType;
 import static com.google.j2cl.transpiler.backend.closure.ClosureGenerationEnvironment.isDeprecated;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.j2cl.common.OutputUtils.Output;
 import com.google.j2cl.common.SourcePosition;
@@ -28,18 +29,17 @@ import com.google.j2cl.transpiler.ast.AstUtils;
 import com.google.j2cl.transpiler.ast.FieldDescriptor;
 import com.google.j2cl.transpiler.ast.FieldDescriptor.FieldOrigin;
 import com.google.j2cl.transpiler.ast.JsMemberType;
+import com.google.j2cl.transpiler.ast.JsPropertyAccessorPair;
 import com.google.j2cl.transpiler.ast.Library;
 import com.google.j2cl.transpiler.ast.MemberDescriptor;
 import com.google.j2cl.transpiler.ast.Method;
 import com.google.j2cl.transpiler.ast.MethodDescriptor;
 import com.google.j2cl.transpiler.ast.Type;
 import com.google.j2cl.transpiler.ast.TypeDeclaration;
-import com.google.j2cl.transpiler.ast.TypeDescriptor;
 import com.google.j2cl.transpiler.backend.closure.ImportGatherer;
 import com.google.j2cl.transpiler.backend.closure.NativeJavaScriptFile;
 import com.google.j2cl.transpiler.backend.common.SourceBuilder;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
@@ -239,7 +239,12 @@ final class JsExternsGenerator {
   }
 
   private void appendMembers(SourceBuilder sb) {
-    Stream.concat(streamExportedMembers(type), streamGetterSetterPairsAsFields(type))
+    ImmutableList<MemberDescriptor> exportedMembers =
+        streamExportedMembers(type).collect(toImmutableList());
+    Stream.concat(
+            exportedMembers.stream(),
+            JsPropertyAccessorPair.streamFrom(exportedMembers.stream())
+                .map(JsExternsGenerator::toFieldDescriptor))
         .forEach(member -> {
           switch (member) {
             case FieldDescriptor f -> appendField(sb, f);
@@ -297,66 +302,33 @@ final class JsExternsGenerator {
             .filter(AstUtils::isWasmNativeJsMember));
   }
 
-  /** Collates getter/setter pairs and presents them as a field descriptor. */
-  private static Stream<MemberDescriptor> streamGetterSetterPairsAsFields(Type type) {
-    record PropertyKey(String name, boolean isStatic) {}
-
-    var getterSetters = new LinkedHashMap<PropertyKey, GetterSetterPair>();
-    streamExportedMembers(type)
-        .filter(MemberDescriptor::isJsProperty)
-        .filter(MethodDescriptor.class::isInstance)
-        .map(MethodDescriptor.class::cast)
-        .forEach(m -> {
-          GetterSetterPair getterSetterPair =
-              getterSetters.computeIfAbsent(
-                  new PropertyKey(m.getSimpleJsName(), m.isStatic()), k -> new GetterSetterPair());
-          if (m.isJsPropertyGetter()) {
-            getterSetterPair.getter = m;
-          } else if (m.isJsPropertySetter()) {
-            getterSetterPair.setter = m;
-          }
-        });
-    return getterSetters.values().stream().map(GetterSetterPair::asFieldDescriptor);
-  }
-
-  private static class GetterSetterPair {
-    private MethodDescriptor getter = null;
-    private MethodDescriptor setter = null;
-
-    /**
-     * Returns a field descriptor representing the getter/setter pair which can be used to generate
-     * the extern as if it were a field.
-     */
-    FieldDescriptor asFieldDescriptor() {
-      MethodDescriptor primary = getter != null ? getter : setter;
-      TypeDescriptor typeDescriptor =
-          getter != null
-              ? getter.getReturnTypeDescriptor()
-              : setter.getParameterTypeDescriptors().get(0);
-      return FieldDescriptor.builder()
-          .setEnclosingTypeDescriptor(primary.getEnclosingTypeDescriptor())
-          .setName(primary.getSimpleJsName())
-          .setTypeDescriptor(typeDescriptor)
-          .setStatic(primary.isStatic())
-          // Mark as synthetic so it is not treated as a record component backing field, which has
-          // special handling in FieldDescriptor that makes it not externally referenceable (and
-          // thus emitted with @nodts).
-          .setOrigin(FieldOrigin.SYNTHETIC_FIELD)
-          // If there is no setter, mark as compile time constant. It's not technically a compile
-          // time constant, but this is needed to emit @const which is used for constants and
-          // read-only properties.
-          .setFinal(
-              setter == null
-                  // We cannot declare injected properties as final since they are defined in
-                  // the '.native.js' file through assignment.
-                  && !AstUtils.isWasmNativeJsMember(primary))
-          .setOriginalJsInfo(
-              primary.getJsInfo().toBuilder()
-                  .setJsName(primary.getSimpleJsName())
-                  .setJsMemberType(JsMemberType.PROPERTY)
-                  .build())
-          .build();
-    }
+  /**
+   * Returns a field descriptor representing the getter/setter pair which can be used to generate
+   * the extern as if it were a field.
+   */
+  private static FieldDescriptor toFieldDescriptor(JsPropertyAccessorPair pair) {
+    MethodDescriptor accessor = pair.getGetterOrSetter();
+    return FieldDescriptor.builder()
+        .setEnclosingTypeDescriptor(accessor.getEnclosingTypeDescriptor())
+        .setName(accessor.getSimpleJsName())
+        .setTypeDescriptor(pair.getTypeDescriptor())
+        .setStatic(accessor.isStatic())
+        // Mark as synthetic so it is not treated as a record component backing field, which has
+        // special handling in FieldDescriptor that makes it not externally referenceable (and
+        // thus emitted with @nodts).
+        .setOrigin(FieldOrigin.SYNTHETIC_FIELD)
+        // If there is no setter, mark as final so that @const is emitted for read-only properties.
+        .setFinal(
+            pair.isReadOnly()
+                // We cannot declare injected properties as final since they are defined in
+                // the '.native.js' file through assignment.
+                && !AstUtils.isWasmNativeJsMember(accessor))
+        .setOriginalJsInfo(
+            accessor.getJsInfo().toBuilder()
+                .setJsName(accessor.getSimpleJsName())
+                .setJsMemberType(JsMemberType.PROPERTY)
+                .build())
+        .build();
   }
 
   /**

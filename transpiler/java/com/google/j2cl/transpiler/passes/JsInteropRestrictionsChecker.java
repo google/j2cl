@@ -62,6 +62,7 @@ import com.google.j2cl.transpiler.ast.IntersectionTypeDescriptor;
 import com.google.j2cl.transpiler.ast.Invocation;
 import com.google.j2cl.transpiler.ast.JsEnumInfo;
 import com.google.j2cl.transpiler.ast.JsMemberType;
+import com.google.j2cl.transpiler.ast.JsPropertyAccessorPair;
 import com.google.j2cl.transpiler.ast.JsUtils;
 import com.google.j2cl.transpiler.ast.Library;
 import com.google.j2cl.transpiler.ast.LocalFunctionDeclarationStatement;
@@ -2883,9 +2884,9 @@ public class JsInteropRestrictionsChecker {
 
   @CanIgnoreReturnValue
   private boolean checkJsPropertyConsistency(
-      SourcePosition sourcePosition, MethodDescriptor thisMember, MethodDescriptor thatMember) {
-    MethodDescriptor setter = thisMember.isJsPropertySetter() ? thisMember : thatMember;
-    MethodDescriptor getter = thisMember.isJsPropertyGetter() ? thisMember : thatMember;
+      SourcePosition sourcePosition, JsPropertyAccessorPair pair) {
+    MethodDescriptor setter = pair.setter();
+    MethodDescriptor getter = pair.getter();
 
     ImmutableList<TypeDescriptor> setterParams = setter.getParameterTypeDescriptors();
     if (!getter.getReturnTypeDescriptor().isSameBaseType(setterParams.getFirst())) {
@@ -2970,11 +2971,10 @@ public class JsInteropRestrictionsChecker {
     checkState(memberDescriptor != potentiallyCollidingMember);
 
     if (potentiallyCollidingMembers.size() == 2
-        && isJsPropertyAccessorPair(memberDescriptor, potentiallyCollidingMember)) {
+        && JsPropertyAccessorPair.isMatchingPair(memberDescriptor, potentiallyCollidingMember)) {
       checkJsPropertyConsistency(
           sourcePosition,
-          (MethodDescriptor) memberDescriptor,
-          (MethodDescriptor) potentiallyCollidingMember);
+          JsPropertyAccessorPair.create(memberDescriptor, potentiallyCollidingMember));
       return;
     }
 
@@ -2994,12 +2994,6 @@ public class JsInteropRestrictionsChecker {
         collidingMemberDescriptions.getLast(),
         potentiallyCollidingMembers.size() == 2 ? "both" : "all",
         memberDescriptor.getSimpleJsName());
-  }
-
-  private static boolean isJsPropertyAccessorPair(
-      MemberDescriptor thisMember, MemberDescriptor thatMember) {
-    return (thisMember.isJsPropertyGetter() && thatMember.isJsPropertySetter())
-        || (thatMember.isJsPropertyGetter() && thisMember.isJsPropertySetter());
   }
 
   private static boolean isInstanceJsMember(MemberDescriptor memberDescriptor) {
