@@ -44,6 +44,7 @@ import com.google.j2cl.transpiler.ast.TypeDescriptor;
 import com.google.j2cl.transpiler.ast.TypeDescriptor.TypeReplacer;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
@@ -279,6 +280,13 @@ public class OptimizeAutoValue extends LibraryNormalizationPass {
   }
 
   private static void rewriteTypeReferences(Library library, TypeReplacer fn) {
+    // The same (interned) descriptors are referenced from many places in the AST, so memoize the
+    // rewrites to process each distinct descriptor only once. Note that rewriting a descriptor
+    // depends only on the descriptor itself.
+    var rewrittenTypeDescriptors = new IdentityHashMap<TypeDescriptor, TypeDescriptor>();
+    var rewrittenMethodDescriptors = new IdentityHashMap<MethodDescriptor, MethodDescriptor>();
+    var rewrittenFieldDescriptors = new IdentityHashMap<FieldDescriptor, FieldDescriptor>();
+
     library.accept(
         new AbstractRewriter() {
 
@@ -301,7 +309,8 @@ public class OptimizeAutoValue extends LibraryNormalizationPass {
 
           @Override
           public TypeDescriptor rewriteTypeDescriptor(TypeDescriptor typeDescriptor) {
-            return replaceTypeDescriptors(typeDescriptor, fn);
+            return rewrittenTypeDescriptors.computeIfAbsent(
+                typeDescriptor, t -> replaceTypeDescriptors(t, fn));
           }
 
           @Override
@@ -311,39 +320,46 @@ public class OptimizeAutoValue extends LibraryNormalizationPass {
 
           @Override
           public MethodDescriptor rewriteMethodDescriptor(MethodDescriptor descriptor) {
-            return descriptor.transform(
-                builder -> {
-                  DeclaredTypeDescriptor newEnclosingTypeDescriptor =
-                      replaceTypeDescriptors(builder.getEnclosingTypeDescriptor(), fn);
-                  if (!newEnclosingTypeDescriptor.equals(builder.getEnclosingTypeDescriptor())) {
-                    // When a method moves from one class to another, preserve its original
-                    // JsInfo. This is needed both to retain JsMember status (which might no
-                    // longer be inferred from overrides in the new class) and to prevent
-                    // non-JsMember methods from being incorrectly promoted to implicit
-                    // JsMembers when inlined into a @JsType class (e.g. @JsIgnore-d methods
-                    // whose generated implementations lack the annotation).
-                    builder.setOriginalJsInfo(descriptor.getJsInfo());
-                  }
-                  builder
-                      .setEnclosingTypeDescriptor(newEnclosingTypeDescriptor)
-                      .setReturnTypeDescriptor(
-                          replaceTypeDescriptors(builder.getReturnTypeDescriptor(), fn))
-                      .updateParameterTypeDescriptors(
-                          replaceTypeDescriptors(builder.getParameterTypeDescriptors(), fn));
-                });
+            return rewrittenMethodDescriptors.computeIfAbsent(
+                descriptor, this::rewriteMethodDescriptorUncached);
+          }
+
+          private MethodDescriptor rewriteMethodDescriptorUncached(MethodDescriptor descriptor) {
+            return descriptor.transform(builder -> {
+              DeclaredTypeDescriptor newEnclosingTypeDescriptor =
+                  replaceTypeDescriptors(builder.getEnclosingTypeDescriptor(), fn);
+              if (!newEnclosingTypeDescriptor.equals(builder.getEnclosingTypeDescriptor())) {
+                // When a method moves from one class to another, preserve its original
+                // JsInfo. This is needed both to retain JsMember status (which might no
+                // longer be inferred from overrides in the new class) and to prevent
+                // non-JsMember methods from being incorrectly promoted to implicit
+                // JsMembers when inlined into a @JsType class (e.g. @JsIgnore-d methods
+                // whose generated implementations lack the annotation).
+                builder.setOriginalJsInfo(descriptor.getJsInfo());
+              }
+              builder
+                  .setEnclosingTypeDescriptor(newEnclosingTypeDescriptor)
+                  .setReturnTypeDescriptor(
+                      replaceTypeDescriptors(builder.getReturnTypeDescriptor(), fn))
+                  .updateParameterTypeDescriptors(
+                      replaceTypeDescriptors(builder.getParameterTypeDescriptors(), fn));
+            });
           }
 
           @Override
           public FieldDescriptor rewriteFieldDescriptor(FieldDescriptor descriptor) {
+            return rewrittenFieldDescriptors.computeIfAbsent(
+                descriptor, this::rewriteFieldDescriptorUncached);
+          }
+
+          private FieldDescriptor rewriteFieldDescriptorUncached(FieldDescriptor descriptor) {
             // Note that we are not re-writing enclosing type to preserve the mangling to avoid
             // potential name collisions.
             // TODO(b/193926520): Add getManglingDescriptor concept similar to MethodDescriptor so
             // that we can set an origin of FieldDescriptor to preserve its mangled name. This will
-            // let us set correct enclosing type while preserving manged names.
-            return descriptor.transform(
-                builder ->
-                    builder.setTypeDescriptor(
-                        replaceTypeDescriptors(builder.getTypeDescriptor(), fn)));
+            // let us set correct enclosing type while preserving mangled names.
+            return descriptor.transform(builder ->
+                builder.setTypeDescriptor(replaceTypeDescriptors(builder.getTypeDescriptor(), fn)));
           }
         });
   }

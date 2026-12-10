@@ -237,17 +237,24 @@ public abstract class FieldDescriptor extends MemberDescriptor {
   }
 
   @Override
+  @SuppressWarnings("ReferenceEquality")
   public FieldDescriptor specializeTypeVariables(
       Function<TypeVariable, ? extends TypeDescriptor> replacingTypeDescriptorByTypeVariable) {
     if (AstUtils.isIdentityFunction(replacingTypeDescriptorByTypeVariable)) {
       return this;
     }
 
+    TypeDescriptor typeDescriptor = getTypeDescriptor();
+    TypeDescriptor specializedTypeDescriptor =
+        typeDescriptor.specializeTypeVariables(replacingTypeDescriptorByTypeVariable);
+    if (specializedTypeDescriptor == typeDescriptor) {
+      return this;
+    }
+
     return toBuilder()
         // Ensure that declaration descriptor is set to original since we are modifying the types.
         .setDeclarationDescriptor(getDeclarationDescriptor())
-        .setTypeDescriptor(
-            getTypeDescriptor().specializeTypeVariables(replacingTypeDescriptorByTypeVariable))
+        .setTypeDescriptor(specializedTypeDescriptor)
         .build();
   }
 
