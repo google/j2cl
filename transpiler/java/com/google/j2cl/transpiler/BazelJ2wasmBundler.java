@@ -71,8 +71,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -745,7 +745,7 @@ final class BazelJ2wasmBundler extends BazelWorker {
     private class Type {
       private final String name;
       private Type superType;
-      private final Set<Type> implementedInterfaces = new HashSet<>();
+      private final Set<Type> implementedInterfaces = new LinkedHashSet<>();
       private final boolean isAbstract;
       private TypeGraph.Prototype prototype;
 
