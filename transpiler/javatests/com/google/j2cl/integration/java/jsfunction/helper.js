@@ -176,3 +176,23 @@ exports.createObject = function() {
 exports.hasField = function(object, fieldName) {
   return object[fieldName] != undefined;
 };
+
+/**
+ * @return {!Function}
+ * @public
+ */
+exports.createVarargsFunction = function() {
+  return (...args) =>
+      args.map((r) => (/** @type {!RegExp} */ (r)).source).join(',');
+};
+
+/**
+ * @return {!Function}
+ * @public
+ */
+exports.createPrefixVarargsFunction = function() {
+  return (prefix, ...args) =>
+      (/** @type {!RegExp} */ (prefix)).source +
+      ':' +
+      args.map((r) => (/** @type {!RegExp} */ (r)).source).join(',');
+};

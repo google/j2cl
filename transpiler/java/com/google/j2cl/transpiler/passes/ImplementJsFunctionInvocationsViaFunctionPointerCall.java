@@ -158,11 +158,11 @@ public class ImplementJsFunctionInvocationsViaFunctionPointerCall extends Normal
         .setName("$invokeJsFunction")
         .setNative(true)
         .setStatic(true)
-        .setParameterDescriptors(
-            createForwardedParameterDescriptors(
-                ParameterDescriptor.create(
-                    "$jsFuncref", TypeDescriptors.get().javaemulInternalWasmExtern),
-                functionalMethod))
+        .addParameterDescriptors(
+            0,
+            ParameterDescriptor.create(
+                "$jsFuncref", TypeDescriptors.get().javaemulInternalWasmExtern))
+        .addParameterDescriptors(1, functionalMethod.getParameterDescriptors())
         .setReturnTypeDescriptor(functionalMethod.getReturnTypeDescriptor())
         .setOriginalJsInfo(
             JsInfo.builder()
@@ -242,28 +242,12 @@ public class ImplementJsFunctionInvocationsViaFunctionPointerCall extends Normal
         .setEnclosingTypeDescriptor(jsFunctionInterfaceType)
         .setName(functionalMethod.getName() + "$jsFunction")
         .setStatic(true)
-        .setParameterDescriptors(
-            createForwardedParameterDescriptors(
-                ParameterDescriptor.create(
-                    "$instance", TypeDescriptors.get().javaemulInternalJsFunctionAdaptor),
-                functionalMethod))
+        .addParameterDescriptors(
+            0,
+            ParameterDescriptor.create(
+                "$instance", TypeDescriptors.get().javaemulInternalJsFunctionAdaptor))
+        .addParameterDescriptors(1, functionalMethod.getParameterDescriptors())
         .setReturnTypeDescriptor(functionalMethod.getReturnTypeDescriptor())
-        .build();
-  }
-
-  /**
-   * Returns parameter descriptors with the given first parameter followed by parameters with the
-   * same names and types as the parameters of the functional method, but that are neither varargs
-   * nor optional since the helper methods receive the arguments as is.
-   */
-  private static ImmutableList<ParameterDescriptor> createForwardedParameterDescriptors(
-      ParameterDescriptor firstParameter, MethodDescriptor functionalMethod) {
-    return ImmutableList.<ParameterDescriptor>builder()
-        .add(firstParameter)
-        .addAll(
-            functionalMethod.getParameterDescriptors().stream()
-                .map(p -> ParameterDescriptor.create(p.getName(), p.getTypeDescriptor()))
-                .iterator())
         .build();
   }
 

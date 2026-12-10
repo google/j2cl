@@ -680,6 +680,16 @@ public class Main {
     }
   }
 
+  @JsFunction
+  interface JsFunctionNativeVarargs {
+    String apply(NativeRegExp... items);
+  }
+
+  @JsFunction
+  interface JsFunctionNativeVarargsWithPrefix {
+    String apply(NativeRegExp first, NativeRegExp... items);
+  }
+
   private static void testJsFunctionWithVarArgs() {
     assertEquals(3, ((JsFunctionWithVarargs) new JsFunctionWithVarargsOptimizable()).f(1, 1, 3));
     assertEquals(3, ((JsFunctionWithVarargs) new JsFunctionWithVarargsNonOptimizable()).f(1, 1, 3));
@@ -688,6 +698,20 @@ public class Main {
     assertEquals(3, ((JsFunctionWithVarargs) (int n, int[] numbers) -> numbers[n]).f(1, 1, 3));
 
     new JsFunctionWithVarargsTestSub().test();
+
+    NativeRegExp a = new NativeRegExp("a");
+    NativeRegExp b = new NativeRegExp("b");
+    NativeRegExp c = new NativeRegExp("c");
+
+    JsFunctionNativeVarargs jsVarargs = createVarargsFunction();
+    assertEquals("", jsVarargs.apply());
+    assertEquals("a,b,c", jsVarargs.apply(a, b, c));
+    assertEquals("a,b,c", jsVarargs.apply(new NativeRegExp[] {a, b, c}));
+
+    JsFunctionNativeVarargsWithPrefix jsVarargsWithPrefix = createPrefixVarargsFunction();
+    assertEquals("a:", jsVarargsWithPrefix.apply(a));
+    assertEquals("a:b,c", jsVarargsWithPrefix.apply(a, b, c));
+    assertEquals("a:b,c", jsVarargsWithPrefix.apply(a, new NativeRegExp[] {b, c}));
   }
 
   private static void testJsFunctionCalls_autoboxing() {
@@ -1021,6 +1045,12 @@ public class Main {
 
   @JsMethod(namespace = "jsfunction.helper")
   public static native Object createFunction();
+
+  @JsMethod(namespace = "jsfunction.helper")
+  public static native JsFunctionNativeVarargs createVarargsFunction();
+
+  @JsMethod(namespace = "jsfunction.helper")
+  public static native JsFunctionNativeVarargsWithPrefix createPrefixVarargsFunction();
 
   @JsMethod(namespace = "jsfunction.helper")
   public static native Object createObject();
