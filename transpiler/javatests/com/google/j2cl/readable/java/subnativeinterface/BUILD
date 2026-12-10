@@ -1,4 +1,3 @@
-load("//build_defs:rules.bzl", "j2kt_jvm_library")
 load(
     "//transpiler/javatests/com/google/j2cl/readable:readable_example.bzl",
     "readable_example",
@@ -7,14 +6,6 @@ load(
 package(
     default_applicable_licenses = ["//:j2cl_license"],
     licenses = ["reciprocal"],
-)
-
-# Exclude native sources from j2kt_jvm_library.
-j2kt_jvm_library(
-    name = "readable-j2kt-jvm",
-    srcs = glob(["*.java"]),
-    j2kt_j2objc_interop_enabled = False,
-    deps = ["//third_party:jsinterop-annotations-j2kt-jvm"],
 )
 
 readable_example(

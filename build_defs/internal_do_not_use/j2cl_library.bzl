@@ -124,6 +124,11 @@ def j2cl_library(
             **j2wasm_args
         )
 
+    # J2KT JVM/Native does not consume JavaScript sources (e.g. native.js files).
+    j2kt_kwargs = dict(kwargs)
+    if type(kwargs.get("srcs")) == "list":
+        j2kt_kwargs["srcs"] = [s for s in kwargs["srcs"] if not s.endswith(".js")]
+
     j2kt_native_library_name = j2kt_common.to_j2kt_native_name(name)
 
     if generate_j2kt_native_library == None:
@@ -134,7 +139,7 @@ def j2cl_library(
         )
 
     if generate_j2kt_native_library:
-        j2kt_args = _filter_j2kt_native_attrs(dict(kwargs))
+        j2kt_args = _filter_j2kt_native_attrs(j2kt_kwargs)
 
         to_parallel_targets("deps", j2kt_args, j2kt_common.to_j2kt_native_name)
         to_parallel_targets("exports", j2kt_args, j2kt_common.to_j2kt_native_name)
@@ -155,7 +160,7 @@ def j2cl_library(
         )
 
     if generate_j2kt_jvm_library:
-        j2kt_args = _filter_j2kt_jvm_attrs(dict(kwargs))
+        j2kt_args = _filter_j2kt_jvm_attrs(j2kt_kwargs)
 
         to_parallel_targets("deps", j2kt_args, j2kt_common.to_j2kt_jvm_name)
         to_parallel_targets("exports", j2kt_args, j2kt_common.to_j2kt_jvm_name)
