@@ -2,7 +2,6 @@
 #   j2cl/jre: JRE subset for transpilation.
 #
 
-load("@rules_closure//closure:defs.bzl", "closure_js_library")
 load("//build_defs:rules.bzl", "j2cl_import", "j2cl_library", "j2wasm_library")
 load("//build_defs/internal_do_not_use:j2cl_common.bzl", "DEFAULT_J2CL_JAVAC_OPTS")
 load("//build_defs/internal_do_not_use:j2wasm_common.bzl", "DEFAULT_J2WASM_JAVAC_OPTS")
@@ -85,24 +84,10 @@ package_sources(
 
 filegroup(
     name = "jre_native_files",
-    srcs = glob(
-        ["java*/**/*.js"],
-        exclude = [
-            # TODO(b/202311596): Stop excluding externs.js when infra correctly handles them.
-            "**/externs.js",
-        ],
-    ) + [
+    srcs = glob(["java*/**/*.js"]) + [
         "//jre/java/javaemul/internal/primitives",
     ],
     visibility = ["//transpiler/javatests/com/google/j2cl/transpiler:__pkg__"],
-)
-
-closure_js_library(
-    name = "jre_externs",
-    srcs = glob(
-        ["**/externs.js"],
-        exclude = ["super-wasm/**"],
-    ),
 )
 
 j2wasm_library(
@@ -133,7 +118,6 @@ j2cl_library(
     ],
     deps = [
         ":javaemul_internal_annotations-j2cl",
-        ":jre_externs",
         "//third_party:closure_math_long",
         "//third_party:closure_reflect",
         "//third_party:jsinterop-annotations-j2cl",
