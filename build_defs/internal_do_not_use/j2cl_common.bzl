@@ -309,6 +309,8 @@ def get_bootclasspath(ctx):
     return depset(transitive = [toolchain.bootclasspath, toolchain._bootclasspath_info._auxiliary])
 
 def get_java_toolchain(ctx):
+    if ctx.attr._experimental_emulate_j2wasm[BuildSettingInfo].value:
+        return ctx.attr._j2wasm_java_toolchain[java_common.JavaToolchainInfo]
     return ctx.attr._j2cl_java_toolchain[java_common.JavaToolchainInfo]
 
 def get_jdk_system(java_toolchain, javac_opts):
@@ -527,6 +529,9 @@ J2CL_JAVA_TOOLCHAIN_ATTRS = {
     "_j2cl_java_toolchain": attr.label(
         default = Label("//jre/java:j2cl_java_toolchain"),
     ),
+    "_j2wasm_java_toolchain": attr.label(
+        default = Label("//jre/java:j2wasm_java_toolchain"),
+    ),
     "_j2cl_stripper": attr.label(
         default = Label("//tools/java/com/google/j2cl/tools/gwtincompatible:GwtIncompatibleStripper_worker"),
         cfg = "exec",
@@ -552,6 +557,10 @@ J2CL_TOOLCHAIN_ATTRS = {
         default = Label("//tools/java/com/google/j2cl/tools/sourcemapcomposer:SourceMapComposer_worker"),
         cfg = "exec",
         executable = True,
+    ),
+    "_experimental_emulate_j2wasm": attr.label(
+        default = Label("//build_defs/internal_do_not_use:experimental_emulate_j2wasm"),
+        providers = [BuildSettingInfo],
     ),
 }
 J2CL_TOOLCHAIN_ATTRS.update(J2CL_JAVA_TOOLCHAIN_ATTRS)

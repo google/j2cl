@@ -106,22 +106,34 @@ j2wasm_library(
 
 j2cl_library(
     name = "jre",
-    srcs = [
-        ":jre_java_files",
-        ":jre_native_files",
-    ],
+    srcs = select({
+        "//build_defs/internal_do_not_use:experimental_emulate_j2wasm_enabled": [
+            ":jre_java_files-j2wasm",
+        ] + glob(["super-wasm/*.js"]),
+        "//conditions:default": [
+            ":jre_java_files",
+            ":jre_native_files",
+        ],
+    }),
     javacopts = JRE_JAVAC_OPTS,
     visibility = ["//:__pkg__"],
-    exports = [
-        # J2CL transpiler optimizations to AutoValue may add this dependency.
-        "//third_party:closure_reflect",
-    ],
+    exports = select({
+        "//build_defs/internal_do_not_use:experimental_emulate_j2wasm_enabled": [],
+        "//conditions:default": [
+            # J2CL transpiler optimizations to AutoValue may add this dependency.
+            "//third_party:closure_reflect",
+        ],
+    }),
     deps = [
         ":javaemul_internal_annotations-j2cl",
         "//third_party:closure_math_long",
-        "//third_party:closure_reflect",
         "//third_party:jsinterop-annotations-j2cl",
-    ],
+    ] + select({
+        "//build_defs/internal_do_not_use:experimental_emulate_j2wasm_enabled": [],
+        "//conditions:default": [
+            "//third_party:closure_reflect",
+        ],
+    }),
 )
 
 # Note that these two targets below are separately compiled as a java_library

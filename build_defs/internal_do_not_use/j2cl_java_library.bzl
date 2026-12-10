@@ -6,6 +6,7 @@ load(":j2cl_common.bzl", "J2CL_TOOLCHAIN_ATTRS", "j2cl_common", "split_srcs")
 load(":j2cl_js_common.bzl", "J2CL_JS_ATTRS", "JsInfo", "j2cl_js_provider")
 load(":j2kt_common.bzl", "J2KT_CLEANER_ATTRS", "j2kt_common")
 load(":j2kt_import.bzl", "create_J2ktInfo_for_java_import")
+load(":j2wasm_common.bzl", "J2WASM_FEATURE_SET", "j2wasm_common")
 load(":klib_common.bzl", "klib_common")
 load(":provider.bzl", "J2clInfo", "J2ktInfo")
 
@@ -23,6 +24,35 @@ def _impl_j2cl_library(ctx):
     ]
     if ctx.attr.optimize_autovalue:
         extra_javacopts.append("-Acom.google.auto.value.OmitIdentifiers")
+
+    if ctx.attr._experimental_emulate_j2wasm[BuildSettingInfo].value:
+        if ctx.files.kt_common_srcs or any([f.extension == "kt" for f in ctx.files.srcs]):
+            fail("Kotlin sources are not supported with experimental_emulate_j2wasm")
+
+        j2wasm_provider = j2wasm_common.compile(
+            ctx = ctx,
+            name = ctx.label.name,
+            srcs = ctx.files.srcs,
+            deps = _j2cl_or_js_providers_of(ctx.attr.deps),
+            exports = _j2cl_or_js_providers_of(ctx.attr.exports),
+            plugins = [p[JavaPluginInfo] for p in ctx.attr.plugins],
+            exported_plugins = [p[JavaPluginInfo] for p in ctx.attr.exported_plugins],
+            javac_opts = extra_javacopts + ctx.attr.javacopts,
+            default_feature_set = J2WASM_FEATURE_SET.CUSTOM_DESCRIPTORS_JSINTEROP,
+        )
+
+        outputs = [
+            ctx.outputs.jar,
+        ]
+        feature_info = j2wasm_provider._private_.feature_set_map[J2WASM_FEATURE_SET.CUSTOM_DESCRIPTORS_JSINTEROP]
+        feature_output = feature_info._private_.output_js
+        if feature_output:
+            outputs.append(feature_output)
+
+        return j2cl_common.create_js_lib_struct(
+            j2cl_info = feature_info,
+            extra_providers = [DefaultInfo(files = depset(outputs))],
+        )
 
     if enable_j2kt_web:
         jvm_srcs, js_srcs = split_srcs(ctx.files.srcs)
@@ -204,6 +234,8 @@ def _impl_java_import(ctx):
                 js_info = j2cl_js_provider(ctx),
                 library_info = [],
                 klib_info = klib_common.create_klib_info_for_import(java_info),
+                # Needed by J2Wasm emulation.
+                transitive_modules = depset(),
             ),
             _is_j2cl_provider = 1,
         ),

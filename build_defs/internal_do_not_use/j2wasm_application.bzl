@@ -4,10 +4,11 @@ Takes Java source, translates it into Wasm.
 This is an experimental tool and should not be used.
 """
 
+load("@bazel_skylib//rules:common_settings.bzl", "BuildSettingInfo")
 load(":j2cl_common.bzl", "get_bootclasspath", "get_java_toolchain", "get_jdk_system")
 load(":j2cl_js_common.bzl", "J2CL_JS_TOOLCHAIN_ATTRS", "j2cl_js_provider")
 load(":j2wasm_common.bzl", "J2WASM_FEATURE_SET", "J2WASM_TOOLCHAIN_ATTRS", "j2wasm_common")
-load(":provider.bzl", "J2wasmInfo")
+load(":provider.bzl", "J2clInfo", "J2wasmInfo")
 
 visibility(["//build_defs/..."])
 
@@ -97,6 +98,20 @@ def _impl_j2wasm_application(ctx):
     feature_set = ctx.attr.feature_set
     if feature_set == J2WASM_FEATURE_SET.UNSPECIFIED:
         feature_set = j2wasm_common.get_build_setting_feature_set(ctx)
+
+    # Ensure that all the dependencies have an appropriate provider for the feature set.
+    for d in ctx.attr.deps:
+        if J2wasmInfo in d:
+            continue
+        if J2clInfo in d:
+            if not ctx.attr._experimental_emulate_j2wasm[BuildSettingInfo].value:
+                fail("Must enable experimental_emulate_j2wasm when depending on j2cl_library targets")
+            if feature_set != J2WASM_FEATURE_SET.CUSTOM_DESCRIPTORS_JSINTEROP:
+                fail("Must set feature_set = \"%s\" when depending on j2cl_library targets" % (
+                    J2WASM_FEATURE_SET.CUSTOM_DESCRIPTORS_JSINTEROP,
+                ))
+            continue
+        fail("Could not find appropriate provider on %s" % str(d.label))
 
     deps = _get_j2cl_infos_for_feature_set(ctx.attr.deps, feature_set)
     classpath = _get_all_classjars(deps).to_list()
@@ -300,7 +315,10 @@ def _impl_j2wasm_application(ctx):
     ]
 
 def _get_j2cl_infos_for_feature_set(deps, feature_set):
-    return [d[J2wasmInfo]._private_.feature_set_map[feature_set] for d in deps]
+    return [
+        d[J2wasmInfo]._private_.feature_set_map[feature_set] if J2wasmInfo in d else d[J2clInfo]
+        for d in deps
+    ]
 
 def _get_transitive_modules(j2cl_infos):
     return depset(transitive = [d._private_.transitive_modules for d in j2cl_infos], order = "postorder")
@@ -341,7 +359,7 @@ def _remap_symbol_map(ctx, transpile_out, binaryen_symbolmap):
     )
 
 _J2WASM_APP_ATTRS = {
-    "deps": attr.label_list(providers = [J2wasmInfo]),
+    "deps": attr.label_list(providers = [[J2wasmInfo], [J2clInfo]]),
     "entry_points": attr.string_list(),
     "binaryen_args": attr.string_list(),
     "transpiler_args": attr.string_list(),

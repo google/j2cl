@@ -1,7 +1,7 @@
 # Description:
 #   Build rules used by J2CL and BUILD targets used by the rules.
 
-load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag", "string_flag")
 load(":j2cl_library.bzl", "j2cl_library")
 load(":j2kt_library.bzl", "j2kt_jvm_library", "j2kt_native_library")
 load(":j2wasm_common.bzl", "J2WASM_FEATURE_SET", "J2WASM_FEATURE_SET_VALUES")
@@ -59,6 +59,20 @@ config_setting(
     name = "j2kt_web_disabled",
     flag_values = {
         "//:j2kt_web_environment": "disabled",
+    },
+)
+
+# Causes j2cl_library to behave like j2wasm_library (using the
+# custom_descriptors_jsinterop feature set).
+bool_flag(
+    name = "experimental_emulate_j2wasm",
+    build_setting_default = False,
+)
+
+config_setting(
+    name = "experimental_emulate_j2wasm_enabled",
+    flag_values = {
+        ":experimental_emulate_j2wasm": "true",
     },
 )
 

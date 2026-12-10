@@ -3,7 +3,7 @@
 load("@bazel_skylib//lib:structs.bzl", "structs")
 load("@bazel_skylib//rules:common_settings.bzl", "BuildSettingInfo")
 load(":j2cl_common.bzl", "J2CL_TOOLCHAIN_ATTRS", "j2cl_common")
-load(":provider.bzl", "J2wasmInfo")
+load(":provider.bzl", "J2clInfo", "J2wasmInfo")
 
 visibility([
     "//build_defs/...",
@@ -17,27 +17,31 @@ def _compile(
         deps = [],
         exports = [],
         artifact_suffix = "",
+        default_feature_set = None,
         **kwargs):
     """Performs compilation for all feature sets.
 
     Args:
       deps: List of dependency providers. This should be a list of `J2wasmInfo` and `JsInfo`s.
       exports: List of export providers. This should be a list of `J2wasmInfo` and `JsInfo`s.
-      artifact_suffix: The artifact suffix for the feature set specified by the build setting.
-        Other feature sets add an additional suffix.
+      artifact_suffix: The artifact suffix for `default_feature_set`. Other feature sets add an
+        additional suffix.
+      default_feature_set: The feature set that produces the unsuffixed artifacts. Defaults to the
+        feature set specified by the build setting.
 
     Returns:
       A J2wasmInfo provider that contains a map from each feature set to the compilation struct
       for that compilation.
     """
 
-    build_setting_feature_set = _get_build_setting_feature_set(ctx)
+    if default_feature_set == None:
+        default_feature_set = _get_build_setting_feature_set(ctx)
 
     def _compile_for_feature_set(feature_set):
         feature_set_suffix = "-%s" % feature_set
 
-        # The feature set selected by the build setting produces the unsuffixed artifacts.
-        if feature_set == build_setting_feature_set:
+        # The default feature set produces the unsuffixed artifacts.
+        if feature_set == default_feature_set:
             feature_set_suffix = ""
 
         feature_artifact_suffix = artifact_suffix + feature_set_suffix
@@ -105,12 +109,13 @@ def _create_j2cl_provider(j2cl_provider, deps):
     # The output_js could be "None" if there are no sources.
     output = j2cl_provider._private_.output_js
 
-    # TODO(b/445759849): Move transitive_modules into J2clInfo itself and remove this struct.
-    return struct(
+    # TODO(b/445759849): Move transitive_modules into J2clInfo created by j2cl_common.
+    return J2clInfo(
         _private_ = struct(
             java_info = j2cl_provider._private_.java_info,
             js_info = j2cl_provider._private_.js_info,
-            output = output,
+            library_info = j2cl_provider._private_.library_info,
+            output_js = output,
             transitive_modules = depset(
                 [output] if output else [],
                 transitive = [d._private_.transitive_modules for d in j2wasm_deps],

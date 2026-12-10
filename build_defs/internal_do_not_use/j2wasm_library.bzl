@@ -46,7 +46,7 @@ def _impl_j2wasm_library_rule(ctx):
         ctx.outputs.jar,
     ]
     feature_set = j2wasm_common.get_build_setting_feature_set(ctx)
-    feature_output = j2wasm_provider._private_.feature_set_map[feature_set]._private_.output
+    feature_output = j2wasm_provider._private_.feature_set_map[feature_set]._private_.output_js
     if feature_output:
         outputs.append(feature_output)
 
