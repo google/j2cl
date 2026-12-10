@@ -119,8 +119,6 @@ internal class StaticDefaultFunctionLowering(val context: JvmBackendContext) :
     // val newCall = irCall(expression, newCallee)
     val extractedTypeParameters = extractTypeParameters(callee.parentAsClass)
 
-    // TODO(b/445955020): There are still cases where we're not resolving all type variables
-    //  correctly.
     val capturedTypeMapping = expression.getCompleteTypeSubstitutionMap(callee, context.irBuiltIns)
 
     val newCall =
