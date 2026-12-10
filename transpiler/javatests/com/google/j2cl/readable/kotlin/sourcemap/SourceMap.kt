@@ -156,7 +156,7 @@ abstract class SourceMap<T : Number> @JsConstructor constructor(i: Int) : Compar
   enum class Enum1() {
     VALUE1,
     VALUE2(),
-    VALUE3(1);
+    @Deprecated("deprecated") VALUE3(1);
 
     constructor(i: Int) : this()
   }
@@ -205,7 +205,7 @@ abstract class SourceMap<T : Number> @JsConstructor constructor(i: Int) : Compar
   enum class FooJsEnum {
     A,
     B,
-    C,
+    @Deprecated("deprecated") C,
   }
 
   @JsEnum(hasCustomValue = true)

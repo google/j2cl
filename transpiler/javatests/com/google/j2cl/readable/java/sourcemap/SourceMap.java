@@ -162,6 +162,7 @@ abstract class SourceMap<T extends Number> implements Comparator<T> {
   enum Enum1 {
     VALUE1,
     VALUE2(),
+    @Deprecated
     VALUE3(1);
 
     Enum1() {}
@@ -217,6 +218,7 @@ abstract class SourceMap<T extends Number> implements Comparator<T> {
   public enum FooJsEnum {
     A,
     B,
+    @Deprecated
     C;
   }
 
