@@ -105,7 +105,7 @@ public class AssertsBase {
     try {
       runnable.run();
     } catch (Throwable e) {
-      if (e.getClass() == exceptionClass) {
+      if (Platform.isExpectedException(e, exceptionClass)) {
         return;
       }
     }

@@ -20,5 +20,12 @@ final class Platform {
 
   static final boolean IS_J2KT = true;
 
+  static boolean isExpectedException(Throwable e, Class<? extends Exception> exceptionClass) {
+    // On J2KT Native, bridged JDK exceptions (e.g. java.lang.IllegalStateException) are subclasses
+    // of their Kotlin native counterparts (kotlin.IllegalStateException), so exact class identity
+    // fails when Java code instantiates them directly.
+    return exceptionClass.isInstance(e);
+  }
+
   private Platform() {}
 }

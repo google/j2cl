@@ -20,5 +20,9 @@ final class Platform {
 
   static final boolean IS_J2KT = true;
 
+  static boolean isExpectedException(Throwable e, Class<? extends Exception> exceptionClass) {
+    return e.getClass() == exceptionClass;
+  }
+
   private Platform() {}
 }

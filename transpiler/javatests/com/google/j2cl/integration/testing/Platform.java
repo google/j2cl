@@ -14,10 +14,15 @@
  * limitations under the License.
  */
 package com.google.j2cl.integration.testing;
+
 final class Platform {
   static final int RUNTIME_ENVIRONMENT = Environment.JVM;
 
   static final boolean IS_J2KT = false;
+
+  static boolean isExpectedException(Throwable e, Class<? extends Exception> exceptionClass) {
+    return e.getClass() == exceptionClass;
+  }
 
   private Platform() {}
 }
