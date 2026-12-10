@@ -22,16 +22,17 @@ import javaemul.internal.ArrayHelper;
 import javaemul.internal.LongUtils;
 
 /**
- * This implementation uses a dense array holding bit groups of size 31 to keep track of when bits
- * are set to true or false. Using 31 bits keeps our implementation within the range of V8's "tagged
- * small integer" and improves performance. Using a dense array also makes access faster on V8.
+ * This implementation uses a dense array holding bit groups of size 30 to keep track of when bits
+ * are set to true or false. Using 30 bits keeps our implementation within the range of V8's 31-bit
+ * signed "tagged small integer" (max 0x3fffffff) and improves performance. Using a dense array also
+ * makes access faster on V8.
  *
  * <p>Not yet implemented: public static BitSet valueOf(ByteBuffer) public static BitSet
  * valueOf(LongBuffer)
  */
 public class BitSet implements Cloneable {
-  private static final int WORD_MASK = 0x7fffffff;
-  private static final int BITS_PER_WORD = 31;
+  private static final int WORD_MASK = 0x3fffffff;
+  private static final int BITS_PER_WORD = 30;
 
   private int[] array;
 
@@ -94,8 +95,8 @@ public class BitSet implements Cloneable {
 
   /**
    * Computes the offset within a word for a bit index. Within a word, the offset counts from right
-   * to left and caps at 31. This helps leaving the highest bit as zero to ensure that each word is
-   * a tagged small integer in V8.
+   * to left and caps at 30. This leaves the top two bits as zero to ensure that each word is a
+   * positive 31-bit signed small integer in V8.
    *
    * @param bitIndex The bit index.
    * @return The offset of the bit within a word, counting from right to left.
@@ -123,13 +124,13 @@ public class BitSet implements Cloneable {
       // Set the bits in between first and last.
       maskInWord(array, first, startBit, endBit);
     } else {
-      // Set the bits from fromIndex to the next 31 bit boundary.
+      // Set the bits from fromIndex to the next 30 bit boundary.
       maskInWord(array, first, startBit, BITS_PER_WORD);
 
       // Set everything in between.
       Arrays.fill(array, first + 1, last, WORD_MASK);
 
-      // Set the bits from the last 31 bit boundary to toIndex.
+      // Set the bits from the last 30 bit boundary to toIndex.
       maskInWord(array, last, 0, endBit);
     }
     if (last >= wordLength) {
@@ -330,13 +331,13 @@ public class BitSet implements Cloneable {
       // Clear the bits in between first and last.
       maskOutWord(array, first, startBit, endBit);
     } else {
-      // Clear the bits from fromIndex to the next 31 bit boundary.
+      // Clear the bits from fromIndex to the next 30 bit boundary.
       maskOutWord(array, first, startBit, BITS_PER_WORD);
 
       // Set everything in between.
       Arrays.fill(array, first + 1, last, 0);
 
-      // Clear the bits from the last 31 bit boundary to the toIndex.
+      // Clear the bits from the last 30 bit boundary to the toIndex.
       maskOutWord(array, last, 0, endBit);
     }
     updateWordLength();
@@ -421,7 +422,7 @@ public class BitSet implements Cloneable {
       flipMaskedWord(array, first, startBit, endBit);
 
     } else {
-      // Flip the bits from fromIndex to the next 31 bit boundary.
+      // Flip the bits from fromIndex to the next 30 bit boundary.
       flipMaskedWord(array, first, startBit, BITS_PER_WORD);
 
       // Flip everything in between.
@@ -429,7 +430,7 @@ public class BitSet implements Cloneable {
         array[i] = ~wordAt(array, i) & WORD_MASK;
       }
 
-      // Flip the bits from the last 31 bit boundary to the toIndex.
+      // Flip the bits from the last 30 bit boundary to the toIndex.
       flipMaskedWord(array, last, 0, endBit);
     }
 
@@ -467,43 +468,35 @@ public class BitSet implements Cloneable {
     }
 
     int first = wordIndex(fromIndex);
-    int last = wordIndex(toIndex);
+    int last = wordIndex(toIndex - 1);
+    int endBits = bitOffset(toIndex - 1) + 1;
+    int lastMask = WORD_MASK >>> (BITS_PER_WORD - endBits);
 
-    int[] subArray = new int[last - first + 1];
+    int[] subArray = new int[wordIndex(toIndex - fromIndex - 1) + 1];
     if (first == last) {
-      // Number of bits to cut from the end
-      int end = 32 - bitOffset(toIndex);
-      int word = wordAt(array, first);
-      subArray[0] = (word << end) >>> (rightShift + end);
+      int word = wordAt(array, first) & lastMask;
+      subArray[0] = word >>> rightShift;
     } else {
-      // Fence post, carry over initial bits.
-      int word = wordAt(array, first);
-
-      // This holds the newly packed bits.
-      int current = word >>> rightShift;
-
-      // The raw index into the subset
+      // Carry over initial bits from the first word.
+      int current = wordAt(array, first) >>> rightShift;
       int subIndex = 0;
-
-      // A left shift will be used to shift our bits to the top of "current".
       int leftShift = BITS_PER_WORD - rightShift;
 
-      // Loop through everything in the middle.
-      for (int i = first + 1; i <= last; i++) {
-        word = wordAt(array, i);
-
-        // Shift out the bits from the top, OR them into current bits.
+      // Loop through full middle words.
+      for (int i = first + 1; i < last; i++) {
+        int word = wordAt(array, i);
         current |= word << leftShift;
         subArray[subIndex++] = current & WORD_MASK;
-
-        // Carry over the unused bits.
         current = word >>> rightShift;
       }
 
-      // Fence post, flush out the extra bits, but don't go past the "end".
-      int end = 32 - bitOffset(toIndex);
-      current = (current << (rightShift + end)) >>> (rightShift + end);
-      subArray[subIndex] = current & WORD_MASK;
+      // Mask and fold in the last word without leaking bits at or past toIndex.
+      int lastWord = wordAt(array, last) & lastMask;
+      current |= lastWord << leftShift;
+      subArray[subIndex++] = current & WORD_MASK;
+      if (subIndex < subArray.length) {
+        subArray[subIndex] = lastWord >>> rightShift;
+      }
     }
 
     return new BitSet(subArray);
