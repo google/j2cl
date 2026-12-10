@@ -324,7 +324,6 @@ public final class NullabilityPropagationUtils {
 
     if (toVariable.isWildcard()) {
       // Propagate wildcard upper bounds only.
-      // TODO(b/407688032): Do we care about lower bounds?
       return toVariable.withRewrittenBounds(
           upperBound -> propagateNullabilityTo(upperBound, from, newSeen),
           lowerBound -> lowerBound);
