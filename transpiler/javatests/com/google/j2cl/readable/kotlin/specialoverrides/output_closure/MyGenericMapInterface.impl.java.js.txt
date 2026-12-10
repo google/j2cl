@@ -1,0 +1,45 @@
+goog.module('specialoverrides.MyGenericMapInterface$impl');
+
+const Map = goog.require('java.util.Map$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+/**
+ * @interface
+ * @template K, V
+ * @extends {Map<K, V>}
+ */
+class MyGenericMapInterface {
+ /** @abstract @override @return {V} */
+ getOrDefault(/** K */ key, /** V */ defaultValue) {}
+ /** @abstract @nodts @return {V} */
+ m_lookup__java_lang_Object__java_lang_Object(/** K */ key) {}
+ /** @nodts @template K, V @return {V} */
+ static m_getOrDefault__$default__specialoverrides_MyGenericMapInterface__java_lang_Object__java_lang_Object__java_lang_Object(/** !MyGenericMapInterface<K, V> */ $thisArg, /** K */ key, /** V */ defaultValue) {
+  MyGenericMapInterface.$clinit();
+  return $thisArg.containsKey(key) ? $thisArg.m_lookup__java_lang_Object__java_lang_Object(key) : defaultValue;
+ }
+ /** @nodts */
+ static $clinit() {
+  MyGenericMapInterface.$clinit = () =>{};
+  MyGenericMapInterface.$loadModules();
+  Map.$clinit();
+ }
+ 
+ static $markImplementor(/** Function */ ctor) {
+  Map.$markImplementor(ctor);
+  ctor.prototype.$implements__specialoverrides_MyGenericMapInterface = true;
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance != null && !!instance.$implements__specialoverrides_MyGenericMapInterface;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+MyGenericMapInterface.$markImplementor(/**@type {Function}*/ (MyGenericMapInterface));
+$Util.$setClassMetadataForInterface(/**@type {Function}*/ (MyGenericMapInterface), 'specialoverrides.MyGenericMapInterface');
+
+exports = MyGenericMapInterface;
+
+//# sourceMappingURL=MyGenericMapInterface.js.map

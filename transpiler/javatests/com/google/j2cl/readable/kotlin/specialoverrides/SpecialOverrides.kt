@@ -187,19 +187,55 @@ abstract class SpecializesMyGenericValueMap : MyGenericValueMap<String>() {
 }
 
 abstract class MyGenericMap<K, V> : MutableMap<K, V> {
+  @Suppress("USELESS_CAST")
   override fun getOrDefault(key: K, defaultValue: V): V {
-    return defaultValue
+    return if (containsKey(key)) lookup(key as K) else defaultValue
+  }
+
+  abstract fun lookup(key: K): V
+}
+
+// TODO(b/502705596): In the specialized subtypes below, the `getOrDefault` bridge should take `key`
+// as `*` and delegate to the special bridge that checks the type of `key`. Instead it takes `key`
+// as `string`, which Closure reports as an invalid override of `Map.getOrDefault`, and casts `key`
+// to `String`.
+abstract class SpecializesMyGenericMap : MyGenericMap<String, String>() {
+  override fun getOrDefault(key: String, defaultValue: String): String {
+    return super.getOrDefault(key, defaultValue)
   }
 }
 
-// TODO(b/502705596): The `getOrDefault` bridge should take `key` as `*` and delegate to the special
-// bridge that checks the type of `key`. Instead it takes `key` as `string`, which Closure reports
-// as an invalid override of `Map.getOrDefault`, and casts `key` to `String`.
-abstract class SpecializesMyGenericMap : MyGenericMap<String, String>() {
+abstract class InheritsMyGenericMap : MyGenericMap<String, String>()
+
+abstract class MyBoundedGenericMap<K : Comparable<K>, V> : MutableMap<K, V> {
+  override fun getOrDefault(key: K, defaultValue: V): V {
+    return if (containsKey(key)) lookup(key) else defaultValue
+  }
+
+  abstract fun lookup(key: K): V
+}
+
+abstract class SpecializesMyBoundedGenericMap : MyBoundedGenericMap<String, String>() {
   override fun getOrDefault(key: String, defaultValue: String): String {
-    return defaultValue
+    return super.getOrDefault(key, defaultValue)
   }
 }
+
+interface MyGenericMapInterface<K, V> : MutableMap<K, V> {
+  override fun getOrDefault(key: K, defaultValue: V): V {
+    return if (containsKey(key)) lookup(key) else defaultValue
+  }
+
+  fun lookup(key: K): V
+}
+
+abstract class SpecializesMyGenericMapInterface : MyGenericMapInterface<String, String> {
+  override fun getOrDefault(key: String, defaultValue: String): String {
+    return super.getOrDefault(key, defaultValue)
+  }
+}
+
+abstract class InheritsMyGenericMapInterface : MyGenericMapInterface<String, String>
 
 fun callRemove(list: MutableList<String>, intList: MutableList<Int>) {
   // Calls java.util.List.remove(Object), which must not be confused with List.remove(int) (i.e.

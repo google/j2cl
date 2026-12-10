@@ -1,0 +1,110 @@
+goog.module('specialoverrides.SpecializesMyBoundedGenericMap$impl');
+
+const $Util = goog.require('nativebootstrap.Util$impl');
+const MyBoundedGenericMap = goog.require('specialoverrides.MyBoundedGenericMap$impl');
+
+let j_l_String = goog.forwardDeclare('java.lang.String$impl');
+let Map = goog.forwardDeclare('java.util.Map$impl');
+let $Casts = goog.forwardDeclare('vmbootstrap.Casts$impl');
+
+/**
+ * @abstract
+ * @extends {MyBoundedGenericMap<string, string>}
+ */
+class SpecializesMyBoundedGenericMap extends MyBoundedGenericMap {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts */
+ $ctor__specialoverrides_SpecializesMyBoundedGenericMap__void() {
+  this.$ctor__specialoverrides_MyBoundedGenericMap__void();
+ }
+ /** @nodts @return {string} */
+ m_getOrDefault__java_lang_String__java_lang_String__java_lang_String(/** string */ key, /** string */ defaultValue) {
+  return /**@type {string}*/ ($Casts.$to(super.m_getOrDefault__java_lang_Comparable__java_lang_Object__java_lang_Object(key, defaultValue), j_l_String));
+ }
+ /** @nodts @return {string} */
+ m_getOrDefault__java_lang_Object__java_lang_String__java_lang_String(/** * */ key, /** string */ defaultValue) {
+  if (!j_l_String.$isInstance(key)) {
+   return defaultValue;
+  }
+  return this.m_getOrDefault__java_lang_String__java_lang_String__java_lang_String(/**@type {string}*/ (key), defaultValue);
+ }
+ /** @abstract @nodts @return {?string} */
+ m_remove__java_lang_String__java_lang_String(/** string */ key) {}
+ /** @override @return {?string} */
+ remove(/** * */ key) {
+  if (!j_l_String.$isInstance(key)) {
+   return null;
+  }
+  return this.m_remove__java_lang_String__java_lang_String(/**@type {string}*/ (key));
+ }
+ /** @abstract @nodts @return {boolean} */
+ m_containsValue__java_lang_String__boolean(/** string */ value) {}
+ /** @final @override @return {boolean} */
+ containsValue(/** * */ value) {
+  if (!j_l_String.$isInstance(value)) {
+   return false;
+  }
+  return this.m_containsValue__java_lang_String__boolean(/**@type {string}*/ (value));
+ }
+ /** @abstract @nodts @return {?string} */
+ m_get__java_lang_String__java_lang_String(/** string */ key) {}
+ /** @override @return {?string} */
+ get(/** * */ key) {
+  if (!j_l_String.$isInstance(key)) {
+   return null;
+  }
+  return this.m_get__java_lang_String__java_lang_String(/**@type {string}*/ (key));
+ }
+ //Bridge method.
+ /** @final @override @suppress{visibility} @return {string} */
+ getOrDefault(/** * */ key, /** string */ defaultValue) {
+  return this.m_getOrDefault__java_lang_Object__java_lang_String__java_lang_String(key, /**@type {string}*/ ($Casts.$to(defaultValue, j_l_String)));
+ }
+ //Bridge method.
+ /** @final @override @nodts @suppress{visibility} @return {string} */
+ m_getOrDefault__java_lang_Comparable__java_lang_Object__java_lang_Object(/** string */ key, /** string */ defaultValue) {
+  return this.m_getOrDefault__java_lang_String__java_lang_String__java_lang_String(/**@type {string}*/ ($Casts.$to(key, j_l_String)), /**@type {string}*/ ($Casts.$to(defaultValue, j_l_String)));
+ }
+ //Bridge method.
+ /** @final @override @nodts @suppress{visibility} @return {?string} */
+ m_remove__java_lang_Comparable__java_lang_Object(/** string */ key) {
+  return this.m_remove__java_lang_String__java_lang_String(/**@type {string}*/ ($Casts.$to(key, j_l_String)));
+ }
+ //Bridge method.
+ /** @final @override @nodts @suppress{visibility} @return {?string} */
+ m_get__java_lang_Comparable__java_lang_Object(/** string */ key) {
+  return this.m_get__java_lang_String__java_lang_String(/**@type {string}*/ ($Casts.$to(key, j_l_String)));
+ }
+ /** @nodts */
+ static $clinit() {
+  SpecializesMyBoundedGenericMap.$clinit = () =>{};
+  SpecializesMyBoundedGenericMap.$loadModules();
+  MyBoundedGenericMap.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof SpecializesMyBoundedGenericMap;
+ }
+ /** @abstract @override @suppress{visibility} */
+ clear() {}
+ /** @abstract @override @suppress{visibility} @return {boolean} */
+ isEmpty() {}
+ /** @abstract @override @suppress{visibility} @return {string} */
+ put(/** string */ key, /** string */ value) {}
+ /** @abstract @override @suppress{visibility} */
+ putAll(/** Map<?, ?> */ t) {}
+ 
+ /** @nodts */
+ static $loadModules() {
+  j_l_String = goog.module.get('java.lang.String$impl');
+  $Casts = goog.module.get('vmbootstrap.Casts$impl');
+ }
+}
+$Util.$setClassMetadata(SpecializesMyBoundedGenericMap, 'specialoverrides.SpecializesMyBoundedGenericMap');
+
+exports = SpecializesMyBoundedGenericMap;
+
+//# sourceMappingURL=SpecializesMyBoundedGenericMap.js.map

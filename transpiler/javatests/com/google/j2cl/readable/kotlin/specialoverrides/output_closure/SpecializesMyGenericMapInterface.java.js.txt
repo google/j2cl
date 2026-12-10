@@ -1,0 +1,17 @@
+goog.module('specialoverrides.SpecializesMyGenericMapInterface');
+
+goog.require('java.lang.Object');
+goog.require('java.lang.String');
+goog.require('java.util.Collection');
+goog.require('java.util.Map');
+goog.require('java.util.Map.Entry');
+goog.require('java.util.Set');
+goog.require('java.util.function.BiConsumer');
+goog.require('java.util.function.BiFunction');
+goog.require('java.util.function.Function');
+goog.require('nativebootstrap.Util');
+goog.require('specialoverrides.MyGenericMapInterface');
+goog.require('vmbootstrap.Casts');
+
+const SpecializesMyGenericMapInterface = goog.require('specialoverrides.SpecializesMyGenericMapInterface$impl');
+exports = SpecializesMyGenericMapInterface;

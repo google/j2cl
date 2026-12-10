@@ -1,0 +1,219 @@
+goog.module('specialoverrides.InheritsMyGenericMapInterface$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+const MyGenericMapInterface = goog.require('specialoverrides.MyGenericMapInterface$impl');
+
+let j_l_String = goog.forwardDeclare('java.lang.String$impl');
+let Collection = goog.forwardDeclare('java.util.Collection$impl');
+let Map = goog.forwardDeclare('java.util.Map$impl');
+let Entry = goog.forwardDeclare('java.util.Map.Entry$impl');
+let Set = goog.forwardDeclare('java.util.Set$impl');
+let BiConsumer = goog.forwardDeclare('java.util.function.BiConsumer$impl');
+let BiFunction = goog.forwardDeclare('java.util.function.BiFunction$impl');
+let j_u_function_Function = goog.forwardDeclare('java.util.function.Function$impl');
+let $Casts = goog.forwardDeclare('vmbootstrap.Casts$impl');
+
+/**
+ * @abstract
+ * @implements {MyGenericMapInterface<string, string>}
+ */
+class InheritsMyGenericMapInterface extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts */
+ $ctor__specialoverrides_InheritsMyGenericMapInterface__void() {
+  this.$ctor__java_lang_Object__void();
+ }
+ /** @abstract @nodts @return {?string} */
+ m_remove__java_lang_String__java_lang_String(/** string */ key) {}
+ /** @override @return {?string} */
+ remove(/** * */ key) {
+  if (!j_l_String.$isInstance(key)) {
+   return null;
+  }
+  return this.m_remove__java_lang_String__java_lang_String(/**@type {string}*/ (key));
+ }
+ /** @abstract @nodts @return {!Set<string>} */
+ m_getKeys__java_util_Set() {}
+ /** @override @return {!Set<string>} */
+ keySet() {
+  return this.m_getKeys__java_util_Set();
+ }
+ /** @abstract @nodts @return {!Collection<string>} */
+ m_getValues__java_util_Collection() {}
+ /** @override @return {!Collection<string>} */
+ values() {
+  return this.m_getValues__java_util_Collection();
+ }
+ /** @abstract @nodts @return {!Set<!Entry<string, string>>} */
+ m_getEntries__java_util_Set() {}
+ /** @override @return {!Set<!Entry<string, string>>} */
+ entrySet() {
+  return this.m_getEntries__java_util_Set();
+ }
+ /** @abstract @nodts @return {boolean} */
+ m_containsKey__java_lang_String__boolean(/** string */ key) {}
+ /** @final @override @return {boolean} */
+ containsKey(/** * */ key) {
+  if (!j_l_String.$isInstance(key)) {
+   return false;
+  }
+  return this.m_containsKey__java_lang_String__boolean(/**@type {string}*/ (key));
+ }
+ /** @abstract @nodts @return {boolean} */
+ m_containsValue__java_lang_String__boolean(/** string */ value) {}
+ /** @final @override @return {boolean} */
+ containsValue(/** * */ value) {
+  if (!j_l_String.$isInstance(value)) {
+   return false;
+  }
+  return this.m_containsValue__java_lang_String__boolean(/**@type {string}*/ (value));
+ }
+ /** @abstract @nodts @return {?string} */
+ m_get__java_lang_String__java_lang_String(/** string */ key) {}
+ /** @override @return {?string} */
+ get(/** * */ key) {
+  if (!j_l_String.$isInstance(key)) {
+   return null;
+  }
+  return this.m_get__java_lang_String__java_lang_String(/**@type {string}*/ (key));
+ }
+ /** @abstract @nodts @return {number} */
+ m_getSize__int() {}
+ /** @final @override @return {number} */
+ size() {
+  return this.m_getSize__int();
+ }
+ //Bridge method.
+ /** @final @override @nodts @suppress{visibility} @return {string} */
+ m_compute__java_lang_Object__java_util_function_BiFunction__java_lang_Object(/** string */ key, /** !BiFunction<?, ?, ?> */ remappingFunction) {
+  return /**@type {string}*/ ($Casts.$to(Map.m_compute__$default__java_util_Map__java_lang_Object__java_util_function_BiFunction__java_lang_Object(this, /**@type {string}*/ ($Casts.$to(key, j_l_String)), remappingFunction), j_l_String));
+ }
+ //Bridge method.
+ /** @final @override @nodts @suppress{visibility} @return {string} */
+ m_computeIfAbsent__java_lang_Object__java_util_function_Function__java_lang_Object(/** string */ key, /** !j_u_function_Function<?, ?> */ remappingFunction) {
+  return /**@type {string}*/ ($Casts.$to(Map.m_computeIfAbsent__$default__java_util_Map__java_lang_Object__java_util_function_Function__java_lang_Object(this, /**@type {string}*/ ($Casts.$to(key, j_l_String)), remappingFunction), j_l_String));
+ }
+ //Bridge method.
+ /** @final @override @nodts @suppress{visibility} @return {string} */
+ m_computeIfPresent__java_lang_Object__java_util_function_BiFunction__java_lang_Object(/** string */ key, /** !BiFunction<?, ?, ?> */ remappingFunction) {
+  return /**@type {string}*/ ($Casts.$to(Map.m_computeIfPresent__$default__java_util_Map__java_lang_Object__java_util_function_BiFunction__java_lang_Object(this, /**@type {string}*/ ($Casts.$to(key, j_l_String)), remappingFunction), j_l_String));
+ }
+ //Default method forwarding stub.
+ /** @override @nodts @suppress{visibility} */
+ m_forEach__java_util_function_BiConsumer__void(/** !BiConsumer<?, ?> */ consumer) {
+  Map.m_forEach__$default__java_util_Map__java_util_function_BiConsumer__void(this, consumer);
+ }
+ //Bridge method.
+ /** @override @suppress{visibility} @return {string} */
+ getOrDefault(/** string */ key, /** string */ defaultValue) {
+  return /**@type {string}*/ ($Casts.$to(MyGenericMapInterface.m_getOrDefault__$default__specialoverrides_MyGenericMapInterface__java_lang_Object__java_lang_Object__java_lang_Object(this, /**@type {string}*/ ($Casts.$to(key, j_l_String)), /**@type {string}*/ ($Casts.$to(defaultValue, j_l_String))), j_l_String));
+ }
+ //Bridge method.
+ /** @final @override @nodts @suppress{visibility} @return {string} */
+ m_merge__java_lang_Object__java_lang_Object__java_util_function_BiFunction__java_lang_Object(/** string */ key, /** string */ value, /** !BiFunction<?, ?, ?> */ remappingFunction) {
+  return /**@type {string}*/ ($Casts.$to(Map.m_merge__$default__java_util_Map__java_lang_Object__java_lang_Object__java_util_function_BiFunction__java_lang_Object(this, /**@type {string}*/ ($Casts.$to(key, j_l_String)), /**@type {string}*/ ($Casts.$to(value, j_l_String)), remappingFunction), j_l_String));
+ }
+ //Bridge method.
+ /** @override @suppress{visibility} @return {string} */
+ putIfAbsent(/** string */ key, /** string */ value) {
+  return /**@type {string}*/ ($Casts.$to(Map.m_putIfAbsent__$default__java_util_Map__java_lang_Object__java_lang_Object__java_lang_Object(this, /**@type {string}*/ ($Casts.$to(key, j_l_String)), /**@type {string}*/ ($Casts.$to(value, j_l_String))), j_l_String));
+ }
+ //Default method forwarding stub.
+ /** @override @nodts @suppress{visibility} @return {boolean} */
+ m_remove__java_lang_Object__java_lang_Object__boolean(/** * */ key, /** * */ value) {
+  return Map.m_remove__$default__java_util_Map__java_lang_Object__java_lang_Object__boolean(this, key, value);
+ }
+ //Bridge method.
+ /** @override @suppress{visibility} @return {string} */
+ replace(/** string */ key, /** string */ value) {
+  return /**@type {string}*/ ($Casts.$to(Map.m_replace__$default__java_util_Map__java_lang_Object__java_lang_Object__java_lang_Object(this, /**@type {string}*/ ($Casts.$to(key, j_l_String)), /**@type {string}*/ ($Casts.$to(value, j_l_String))), j_l_String));
+ }
+ //Bridge method.
+ /** @final @override @nodts @suppress{visibility} @return {boolean} */
+ m_replace__java_lang_Object__java_lang_Object__java_lang_Object__boolean(/** string */ key, /** string */ oldValue, /** string */ newValue) {
+  return Map.m_replace__$default__java_util_Map__java_lang_Object__java_lang_Object__java_lang_Object__boolean(this, /**@type {string}*/ ($Casts.$to(key, j_l_String)), /**@type {string}*/ ($Casts.$to(oldValue, j_l_String)), /**@type {string}*/ ($Casts.$to(newValue, j_l_String)));
+ }
+ //Default method forwarding stub.
+ /** @override @nodts @suppress{visibility} */
+ m_replaceAll__java_util_function_BiFunction__void(/** !BiFunction<?, ?, ?> */ function_1) {
+  Map.m_replaceAll__$default__java_util_Map__java_util_function_BiFunction__void(this, function_1);
+ }
+ //Default method forwarding stub.
+ /** @nodts @suppress{visibility} @return {string} */
+ m_compute__java_lang_String__java_util_function_BiFunction__java_lang_String(/** string */ key, /** !BiFunction<?, ?, ?> */ remappingFunction) {
+  return /**@type {string}*/ ($Casts.$to(Map.m_compute__$default__java_util_Map__java_lang_Object__java_util_function_BiFunction__java_lang_Object(this, key, remappingFunction), j_l_String));
+ }
+ //Default method forwarding stub.
+ /** @nodts @suppress{visibility} @return {string} */
+ m_computeIfAbsent__java_lang_String__java_util_function_Function__java_lang_String(/** string */ key, /** !j_u_function_Function<?, ?> */ remappingFunction) {
+  return /**@type {string}*/ ($Casts.$to(Map.m_computeIfAbsent__$default__java_util_Map__java_lang_Object__java_util_function_Function__java_lang_Object(this, key, remappingFunction), j_l_String));
+ }
+ //Default method forwarding stub.
+ /** @nodts @suppress{visibility} @return {string} */
+ m_computeIfPresent__java_lang_String__java_util_function_BiFunction__java_lang_String(/** string */ key, /** !BiFunction<?, ?, ?> */ remappingFunction) {
+  return /**@type {string}*/ ($Casts.$to(Map.m_computeIfPresent__$default__java_util_Map__java_lang_Object__java_util_function_BiFunction__java_lang_Object(this, key, remappingFunction), j_l_String));
+ }
+ //Default method forwarding stub.
+ /** @nodts @suppress{visibility} @return {string} */
+ m_getOrDefault__java_lang_String__java_lang_String__java_lang_String(/** string */ key, /** string */ defaultValue) {
+  return /**@type {string}*/ ($Casts.$to(MyGenericMapInterface.m_getOrDefault__$default__specialoverrides_MyGenericMapInterface__java_lang_Object__java_lang_Object__java_lang_Object(this, key, defaultValue), j_l_String));
+ }
+ //Default method forwarding stub.
+ /** @nodts @suppress{visibility} @return {string} */
+ m_merge__java_lang_String__java_lang_String__java_util_function_BiFunction__java_lang_String(/** string */ key, /** string */ value, /** !BiFunction<?, ?, ?> */ remappingFunction) {
+  return /**@type {string}*/ ($Casts.$to(Map.m_merge__$default__java_util_Map__java_lang_Object__java_lang_Object__java_util_function_BiFunction__java_lang_Object(this, key, value, remappingFunction), j_l_String));
+ }
+ //Default method forwarding stub.
+ /** @nodts @suppress{visibility} @return {string} */
+ m_putIfAbsent__java_lang_String__java_lang_String__java_lang_String(/** string */ key, /** string */ value) {
+  return /**@type {string}*/ ($Casts.$to(Map.m_putIfAbsent__$default__java_util_Map__java_lang_Object__java_lang_Object__java_lang_Object(this, key, value), j_l_String));
+ }
+ //Default method forwarding stub.
+ /** @nodts @suppress{visibility} @return {string} */
+ m_replace__java_lang_String__java_lang_String__java_lang_String(/** string */ key, /** string */ value) {
+  return /**@type {string}*/ ($Casts.$to(Map.m_replace__$default__java_util_Map__java_lang_Object__java_lang_Object__java_lang_Object(this, key, value), j_l_String));
+ }
+ //Default method forwarding stub.
+ /** @nodts @suppress{visibility} @return {boolean} */
+ m_replace__java_lang_String__java_lang_String__java_lang_String__boolean(/** string */ key, /** string */ oldValue, /** string */ newValue) {
+  return Map.m_replace__$default__java_util_Map__java_lang_Object__java_lang_Object__java_lang_Object__boolean(this, key, oldValue, newValue);
+ }
+ /** @nodts */
+ static $clinit() {
+  InheritsMyGenericMapInterface.$clinit = () =>{};
+  InheritsMyGenericMapInterface.$loadModules();
+  j_l_Object.$clinit();
+  MyGenericMapInterface.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof InheritsMyGenericMapInterface;
+ }
+ /** @abstract @override @suppress{visibility} */
+ clear() {}
+ /** @abstract @override @suppress{visibility} @return {boolean} */
+ isEmpty() {}
+ /** @abstract @override @suppress{visibility} @return {string} */
+ put(/** string */ key, /** string */ value) {}
+ /** @abstract @override @suppress{visibility} */
+ putAll(/** Map<?, ?> */ t) {}
+ /** @abstract @override @nodts @suppress{visibility} @return {string} */
+ m_lookup__java_lang_Object__java_lang_Object(/** string */ key) {}
+ 
+ /** @nodts */
+ static $loadModules() {
+  j_l_String = goog.module.get('java.lang.String$impl');
+  Map = goog.module.get('java.util.Map$impl');
+  $Casts = goog.module.get('vmbootstrap.Casts$impl');
+ }
+}
+MyGenericMapInterface.$markImplementor(InheritsMyGenericMapInterface);
+$Util.$setClassMetadata(InheritsMyGenericMapInterface, 'specialoverrides.InheritsMyGenericMapInterface');
+
+exports = InheritsMyGenericMapInterface;
+
+//# sourceMappingURL=InheritsMyGenericMapInterface.js.map

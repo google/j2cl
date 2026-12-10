@@ -1,0 +1,17 @@
+goog.module('specialoverrides.MyBoundedGenericMap');
+
+goog.require('goog.math.Long');
+goog.require('java.lang.Comparable');
+goog.require('java.lang.Object');
+goog.require('java.util.Collection');
+goog.require('java.util.Map');
+goog.require('java.util.Map.Entry');
+goog.require('java.util.Set');
+goog.require('java.util.function.BiConsumer');
+goog.require('java.util.function.BiFunction');
+goog.require('java.util.function.Function');
+goog.require('nativebootstrap.Util');
+goog.require('vmbootstrap.Casts');
+
+const MyBoundedGenericMap = goog.require('specialoverrides.MyBoundedGenericMap$impl');
+exports = MyBoundedGenericMap;
