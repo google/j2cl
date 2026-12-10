@@ -15,7 +15,6 @@
  */
 package com.google.j2cl.transpiler.passes;
 
-import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.Block;
 import com.google.j2cl.transpiler.ast.DeclaredTypeDescriptor;
 import com.google.j2cl.transpiler.ast.Expression;
@@ -26,7 +25,7 @@ import com.google.j2cl.transpiler.ast.NullLiteral;
 import com.google.j2cl.transpiler.ast.Type;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
+import java.util.ListIterator;
 
 /**
  * Makes sure all fields are initialized correctly wrt Java semantics by making implicit default
@@ -44,36 +43,35 @@ public class NormalizeFieldInitialization extends NormalizationPass {
 
     // Move field initialization to InitializerBlocks keeping them in source order.
     List<Field> fieldDeclarations = new ArrayList<>();
-    type.accept(
-        new AbstractRewriter() {
-          @Nullable
-          @Override
-          public Member rewriteField(Field field) {
-            fieldDeclarations.add(
-                field.toBuilder()
-                    .setInitializer(getDeclarationValue(field))
-                    .setSourcePosition(field.getSourcePosition())
-                    .build());
+    for (ListIterator<Member> members = type.getMembers().listIterator(); members.hasNext(); ) {
+      if (!(members.next() instanceof Field field)) {
+        continue;
+      }
+      fieldDeclarations.add(
+          field.toBuilder()
+              .setInitializer(getDeclarationValue(field))
+              .setSourcePosition(field.getSourcePosition())
+              .build());
 
-            if (!field.hasInitializer() || field.isCompileTimeConstant()) {
-              // Not initialized in <clinit> nor <init>.
-              return null;
-            }
+      if (!field.hasInitializer() || field.isCompileTimeConstant()) {
+        // Not initialized in <clinit> nor <init>.
+        members.remove();
+        continue;
+      }
 
-            // Replace the field declaration with an initializer block in place to preserve
-            // ordering.
-            DeclaredTypeDescriptor enclosingTypeDescriptor =
-                field.getDescriptor().getEnclosingTypeDescriptor();
-            return InitializerBlock.builder()
-                .setDescriptor(
-                    field.isStatic()
-                        ? enclosingTypeDescriptor.getClinitMethodDescriptor()
-                        : enclosingTypeDescriptor.getInitMethodDescriptor())
-                .setSourcePosition(field.getSourcePosition())
-                .setBody(createInitializerBlockFromFieldInitializer(field))
-                .build();
-          }
-        });
+      // Replace the field declaration with an initializer block in place to preserve ordering.
+      DeclaredTypeDescriptor enclosingTypeDescriptor =
+          field.getDescriptor().getEnclosingTypeDescriptor();
+      members.set(
+          InitializerBlock.builder()
+              .setDescriptor(
+                  field.isStatic()
+                      ? enclosingTypeDescriptor.getClinitMethodDescriptor()
+                      : enclosingTypeDescriptor.getInitMethodDescriptor())
+              .setSourcePosition(field.getSourcePosition())
+              .setBody(createInitializerBlockFromFieldInitializer(field))
+              .build());
+    }
     // Keep the fields for declaration purpose.
     type.addMembers(fieldDeclarations);
   }

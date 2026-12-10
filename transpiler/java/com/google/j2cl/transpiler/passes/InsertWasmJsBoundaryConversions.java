@@ -54,25 +54,30 @@ public class InsertWasmJsBoundaryConversions extends NormalizationPass {
    * import declarations have the correct types.
    */
   private static void rewriteNativeMethodDeclarations(CompilationUnit compilationUnit) {
-    compilationUnit.accept(
-        new AbstractRewriter() {
-          @Override
-          public Method rewriteMethod(Method method) {
-            MethodDescriptor descriptor = method.getDescriptor();
-            if (!isNativeJsMethod(descriptor)) {
-              return method;
-            }
+    compilationUnit
+        .streamTypes()
+        .forEach(type ->
+            type.getMembers()
+                .replaceAll(member ->
+                    member instanceof Method method
+                        ? rewriteNativeMethodDeclaration(method)
+                        : member));
+  }
 
-            // Replace the types of the parameter variables.
-            method
-                .getParameters()
-                .forEach(p -> p.setTypeDescriptor(getExternalType(p.getTypeDescriptor())));
-            // Replace the method descriptor.
-            return method.toBuilder()
-                .setMethodDescriptor(createNativeImportMethodDescriptor(descriptor))
-                .build();
-          }
-        });
+  private static Method rewriteNativeMethodDeclaration(Method method) {
+    MethodDescriptor descriptor = method.getDescriptor();
+    if (!isNativeJsMethod(descriptor)) {
+      return method;
+    }
+
+    // Replace the types of the parameter variables.
+    method
+        .getParameters()
+        .forEach(p -> p.setTypeDescriptor(getExternalType(p.getTypeDescriptor())));
+    // Replace the method descriptor.
+    return method.toBuilder()
+        .setMethodDescriptor(createNativeImportMethodDescriptor(descriptor))
+        .build();
   }
 
   private static MethodDescriptor createNativeImportMethodDescriptor(MethodDescriptor descriptor) {

@@ -15,7 +15,6 @@
  */
 package com.google.j2cl.transpiler.passes;
 
-import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.AbstractVisitor;
 import com.google.j2cl.transpiler.ast.CompilationUnit;
 import com.google.j2cl.transpiler.ast.Invocation;
@@ -23,7 +22,6 @@ import com.google.j2cl.transpiler.ast.Method;
 import com.google.j2cl.transpiler.ast.MethodDescriptor;
 import java.util.HashSet;
 import java.util.Set;
-import javax.annotation.Nullable;
 
 /**
  * Removes certain private native methods that are not referenced. This avoids import generation for
@@ -50,18 +48,14 @@ public class RemoveNonreferencedNativeMethods extends NormalizationPass {
   }
 
   public void removeNonreferencedPrivateNativeMethods(CompilationUnit compilationUnit) {
-    compilationUnit.accept(
-        new AbstractRewriter() {
-          @Override
-          @Nullable
-          public Method rewriteMethod(Method method) {
-            if (isPrivateNativeMethod(method.getDescriptor())
-                && !isReferenced(method.getDescriptor())) {
-              return null;
-            }
-            return method;
-          }
-        });
+    compilationUnit
+        .streamTypes()
+        .forEach(type ->
+            type.getMembers()
+                .removeIf(member ->
+                    member instanceof Method method
+                        && isPrivateNativeMethod(method.getDescriptor())
+                        && !isReferenced(method.getDescriptor())));
   }
 
   private void recordReference(MethodDescriptor targetMember) {

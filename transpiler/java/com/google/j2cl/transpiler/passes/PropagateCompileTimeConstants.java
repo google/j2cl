@@ -24,7 +24,6 @@ import com.google.j2cl.transpiler.ast.FieldDescriptor;
 import com.google.j2cl.transpiler.ast.Literal;
 import com.google.j2cl.transpiler.ast.Node;
 import com.google.j2cl.transpiler.ast.Type;
-import javax.annotation.Nullable;
 
 /** Propagates compile time constant fields. */
 public class PropagateCompileTimeConstants extends NormalizationPass {
@@ -37,22 +36,14 @@ public class PropagateCompileTimeConstants extends NormalizationPass {
 
   /** Removes all compile constant fields since their values are propagated to all usage sites. */
   private void removeCompileTimeConstantFields(Type type) {
-    type.accept(
-        new AbstractRewriter() {
-          @Nullable
-          @Override
-          public Field rewriteField(Field field) {
-            if (field.getDescriptor().getConstantValue() != null) {
-              // Remove the compile time constant initialization since the values are propagated
-              // to all usage sites across compilation boundaries.
-              // This is particularly done to remove the initialization of string compile time
-              // constants which are rendered as globals and the current representation of string
-              // literal initializers can no be used for initializing them.
-              return null;
-            }
-            return field;
-          }
-        });
+    // Remove the compile time constant initialization since the values are propagated to all usage
+    // sites across compilation boundaries.
+    // This is particularly done to remove the initialization of string compile time constants which
+    // are rendered as globals and the current representation of string literal initializers can no
+    // be used for initializing them.
+    type.getMembers()
+        .removeIf(member ->
+            member instanceof Field field && field.getDescriptor().getConstantValue() != null);
   }
 
   /** Replaces references to compile time constant with the corresponding literal. */

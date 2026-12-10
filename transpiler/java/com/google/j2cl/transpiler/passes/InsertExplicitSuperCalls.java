@@ -15,8 +15,9 @@
  */
 package com.google.j2cl.transpiler.passes;
 
+import static com.google.common.base.Predicates.not;
+
 import com.google.common.collect.ImmutableList;
-import com.google.j2cl.transpiler.ast.AbstractVisitor;
 import com.google.j2cl.transpiler.ast.AstUtils;
 import com.google.j2cl.transpiler.ast.Method;
 import com.google.j2cl.transpiler.ast.MethodCall;
@@ -36,21 +37,11 @@ public class InsertExplicitSuperCalls extends NormalizationPass {
       return;
     }
 
-    type.accept(
-        new AbstractVisitor() {
-          @Override
-          public void exitMethod(Method method) {
-            if (!method.isConstructor()) {
-              return;
-            }
-            if (AstUtils.hasConstructorInvocation(method)) {
-              return;
-            }
-            // Only inserts explicit super() call to a constructor that does not have
-            // super() or this() call (provided that the type has a superclass).
-            synthesizeSuperCall(method, getCurrentType());
-          }
-        });
+    // Only inserts explicit super() call to a constructor that does not have super() or this()
+    // call (provided that the type has a superclass). Nested types are processed on their own.
+    type.streamConstructors()
+        .filter(not(AstUtils::hasConstructorInvocation))
+        .forEach(constructor -> synthesizeSuperCall(constructor, type));
   }
 
   private static void synthesizeSuperCall(Method constructor, Type type) {

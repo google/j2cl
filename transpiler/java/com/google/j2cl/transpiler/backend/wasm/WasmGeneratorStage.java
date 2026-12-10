@@ -389,17 +389,7 @@ public class WasmGeneratorStage {
 
   /** Emits a symbol to name mapping file for all methods in the library. */
   private void emitNameMappingFile(Library library, Output output) {
-    List<Method> methods = new ArrayList<>();
-
-    library.accept(
-        new AbstractVisitor() {
-          @Override
-          public void exitMethod(Method method) {
-            methods.add(method);
-          }
-        });
-
-    emitNameMappingFile(methods, output);
+    emitNameMappingFile(library.streamTypes().flatMap(Type::streamMethods).toList(), output);
   }
 
   /** Emits a symbol to name mapping file for the supplied methods. */

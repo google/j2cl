@@ -15,12 +15,12 @@
  */
 package com.google.j2cl.transpiler.passes;
 
+import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.SetMultimap;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
-import com.google.j2cl.transpiler.ast.AbstractVisitor;
 import com.google.j2cl.transpiler.ast.CompilationUnit;
 import com.google.j2cl.transpiler.ast.DeclaredTypeDescriptor;
 import com.google.j2cl.transpiler.ast.Expression;
@@ -28,11 +28,8 @@ import com.google.j2cl.transpiler.ast.JsDocCastExpression;
 import com.google.j2cl.transpiler.ast.Member;
 import com.google.j2cl.transpiler.ast.Method;
 import com.google.j2cl.transpiler.ast.Type;
-import com.google.j2cl.transpiler.ast.TypeDeclaration;
 import com.google.j2cl.transpiler.ast.TypeDescriptor;
 import com.google.j2cl.transpiler.ast.TypeVariable;
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -46,62 +43,22 @@ public class NormalizeJsDocCastExpressions extends NormalizationPass {
 
   @Override
   public void applyTo(CompilationUnit compilationUnit) {
-
-    // Collect all type variables that are in context in a given member.
-    compilationUnit.accept(
-        new AbstractVisitor() {
-          private final Deque<Set<TypeVariable>> typeVariablesInContext = new ArrayDeque<>();
-
-          {
-            typeVariablesInContext.add(new HashSet<>());
-          }
-
-          @Override
-          public boolean enterType(Type type) {
-            TypeDeclaration typeDeclaration = type.getDeclaration();
-            Set<TypeVariable> typeVariables =
-                new HashSet<>(typeDeclaration.getTypeParameterDescriptors());
-            if (typeDeclaration.isCapturingEnclosingInstance()) {
-              typeVariables.addAll(typeVariablesInContext.peek());
-            }
-            typeVariablesInContext.push(typeVariables);
-            return true;
-          }
-
-          @Override
-          public void exitType(Type type) {
-            typeVariablesInContext.pop();
-          }
-
-          @Override
-          public boolean enterMember(Member member) {
-            pushEnclosingTypeVariables(member);
-            return true;
-          }
-
-          private void pushEnclosingTypeVariables(Member member) {
-            Set<TypeVariable> enclosingTypeVariables = new HashSet<>();
-            if (!member.isStatic()) {
-              // Add type variables from enclosing context.
-              enclosingTypeVariables.addAll(typeVariablesInContext.peek());
-            }
-            typeVariablesInContext.push(enclosingTypeVariables);
-          }
-
-          @Override
-          public boolean enterMethod(Method method) {
-            pushEnclosingTypeVariables(method);
-            typeVariablesInContext
-                .peek()
-                .addAll(method.getDescriptor().getTypeParameterTypeDescriptors());
-            return true;
-          }
-
-          @Override
-          public void exitMember(Member member) {
-            typeVariablesByMember.putAll(member, typeVariablesInContext.pop());
-          }
-        });
+    // Collect all type variables that are in context in a given member. Since the compilation unit
+    // is flattened, these are the ones declared by the member and, for instance members, the ones
+    // of the type.
+    checkState(compilationUnit.isFlattened());
+    for (Type type : compilationUnit.getTypes()) {
+      for (Member member : type.getMembers()) {
+        Set<TypeVariable> typeVariablesInContext = new HashSet<>();
+        if (!member.isStatic()) {
+          typeVariablesInContext.addAll(type.getDeclaration().getTypeParameterDescriptors());
+        }
+        if (member instanceof Method method) {
+          typeVariablesInContext.addAll(method.getDescriptor().getTypeParameterTypeDescriptors());
+        }
+        typeVariablesByMember.putAll(member, typeVariablesInContext);
+      }
+    }
 
     compilationUnit.accept(
         new AbstractRewriter() {

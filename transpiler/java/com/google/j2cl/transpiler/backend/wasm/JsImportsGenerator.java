@@ -25,11 +25,10 @@ import com.google.auto.value.AutoValue;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.j2cl.common.OutputUtils.Output;
-import com.google.j2cl.transpiler.ast.AbstractVisitor;
 import com.google.j2cl.transpiler.ast.AstUtils;
 import com.google.j2cl.transpiler.ast.Library;
-import com.google.j2cl.transpiler.ast.Method;
 import com.google.j2cl.transpiler.ast.MethodDescriptor;
+import com.google.j2cl.transpiler.ast.Type;
 import com.google.j2cl.transpiler.ast.TypeDescriptors;
 import com.google.j2cl.transpiler.backend.common.SourceBuilder;
 import java.util.ArrayList;
@@ -65,7 +64,17 @@ public final class JsImportsGenerator {
   public static Imports collectImports(Library library, boolean enableJsInterop) {
     ImmutableSet.Builder<String> moduleImports = ImmutableSet.builder();
     ImmutableMap.Builder<MethodDescriptor, JsMethodImport> methodImports = ImmutableMap.builder();
-    library.accept(new ImportCollector(enableJsInterop, methodImports, moduleImports));
+    library
+        .streamTypes()
+        .flatMap(Type::streamMethods)
+        .filter(method -> shouldGenerateImport(method.getDescriptor()))
+        .forEach(method -> {
+          JsMethodImport methodImport = JsMethodImport.create(method, enableJsInterop);
+          methodImports.put(method.getDescriptor(), methodImport);
+          if (methodImport.getModuleDependency() != null) {
+            moduleImports.add(methodImport.getModuleDependency());
+          }
+        });
     return Imports.create(methodImports.buildOrThrow(), moduleImports.build());
   }
 
@@ -268,35 +277,6 @@ public final class JsImportsGenerator {
           default -> "!" + qualifier;
         };
     return format("/** %s */ $instance", closureType);
-  }
-
-  private static class ImportCollector extends AbstractVisitor {
-    private final boolean enableJsInterop;
-    private final ImmutableMap.Builder<MethodDescriptor, JsMethodImport> methodImports;
-    private final ImmutableSet.Builder<String> moduleImports;
-
-    ImportCollector(
-        boolean enableJsInterop,
-        ImmutableMap.Builder<MethodDescriptor, JsMethodImport> methodImports,
-        ImmutableSet.Builder<String> moduleImports) {
-      this.enableJsInterop = enableJsInterop;
-      this.methodImports = methodImports;
-      this.moduleImports = moduleImports;
-    }
-
-    @Override
-    public void exitMethod(Method method) {
-      MethodDescriptor methodDescriptor = method.getDescriptor();
-      if (!shouldGenerateImport(methodDescriptor)) {
-        return;
-      }
-
-      JsMethodImport methodImport = JsMethodImport.create(method, enableJsInterop);
-      methodImports.put(methodDescriptor, methodImport);
-      if (methodImport.getModuleDependency() != null) {
-        moduleImports.add(methodImport.getModuleDependency());
-      }
-    }
   }
 
   private static boolean shouldGenerateImport(MethodDescriptor methodDescriptor) {
