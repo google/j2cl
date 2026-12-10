@@ -1462,8 +1462,6 @@ public final class AstUtils {
    * Returns true if the member is a native member of a type declared in Wasm that is implemented in
    * a '.native.js' file.
    */
-  // TODO(b/510458415): Add a restriction check for injected members that are not JsMembers, which
-  // are currently not accessible from the '.native.js' file under a predictable name.
   public static boolean isWasmNativeJsMember(MemberDescriptor descriptor) {
     return descriptor.isNative()
         // Native members that specify a namespace are not part of the type's constructor or

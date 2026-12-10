@@ -1570,6 +1570,12 @@ public class JsInteropRestrictionsChecker {
     if (checkWasmRestrictions) {
       // Members of native types are checked elsewhere.
       checkWasmNativeMethodSignature(method);
+
+      if (AstUtils.isWasmNativeJsMember(methodDescriptor)) {
+        // We don't support native.js methods to be non-JS member in J2Wasm. The name would be
+        // undefined.
+        checkNativeMethodUnusableByJs(method);
+      }
       return;
     }
 
@@ -1577,6 +1583,12 @@ public class JsInteropRestrictionsChecker {
       return;
     }
 
+    checkNativeMethodUnusableByJs(method);
+  }
+
+  private void checkNativeMethodUnusableByJs(Method method) {
+    MethodDescriptor methodDescriptor = method.getDescriptor();
+    checkState(methodDescriptor.isNative());
     if (!methodDescriptor.isConstructor() && !methodDescriptor.isJsMember()) {
       problems.error(
           method.getSourcePosition(),

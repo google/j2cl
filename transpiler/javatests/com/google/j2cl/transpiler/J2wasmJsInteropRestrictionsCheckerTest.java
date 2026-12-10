@@ -550,6 +550,20 @@ public final class J2wasmJsInteropRestrictionsCheckerTest extends TestCase {
         .assertTranspileSucceeds();
   }
 
+  public void testNativeMethodNotJsMethodFails() {
+    newTesterWithWasmCustomDescriptorsJsInteropEnabled()
+        .addNativeJsForCompilationUnit("test.Buggy", "// empty")
+        .assertWithInlineMessages(
+            "test.Buggy",
+            """
+            import jsinterop.annotations.*;
+            public class Buggy {
+              public native void m();
+            > Error: [unusable-by-js] Native 'void Buggy.m()' is exposed to JavaScript without @JsMethod.
+            }
+            """);
+  }
+
   public void testJsAsyncFails() {
     assertWithInlineMessages(
         "test.Main",
