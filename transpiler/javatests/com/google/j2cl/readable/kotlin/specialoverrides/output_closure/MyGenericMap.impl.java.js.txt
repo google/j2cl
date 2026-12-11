@@ -26,8 +26,8 @@ class MyGenericMap extends j_l_Object {
   this.$ctor__java_lang_Object__void();
  }
  /** @override @return {V} */
- getOrDefault(/** K */ key, /** V */ defaultValue) {
-  return this.containsKey(key) ? this.m_lookup__java_lang_Object__java_lang_Object(key) : defaultValue;
+ getOrDefault(/** * */ key, /** V */ defaultValue) {
+  return this.containsKey(/**@type {K}*/ (key)) ? this.m_lookup__java_lang_Object__java_lang_Object(/**@type {K}*/ (key)) : defaultValue;
  }
  /** @abstract @nodts @return {V} */
  m_lookup__java_lang_Object__java_lang_Object(/** K */ key) {}

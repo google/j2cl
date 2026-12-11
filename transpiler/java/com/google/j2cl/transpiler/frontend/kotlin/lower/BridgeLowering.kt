@@ -8,6 +8,7 @@
 
 package com.google.j2cl.transpiler.frontend.kotlin.lower
 
+import com.google.j2cl.transpiler.frontend.kotlin.ir.isKotlinImplementationOfJreMethod
 import com.google.j2cl.transpiler.frontend.kotlin.ir.isPropertyAccessor
 import org.jetbrains.kotlin.backend.common.ClassLoweringPass
 import org.jetbrains.kotlin.backend.common.ir.syntheticBodyIsNotSupported
@@ -25,13 +26,18 @@ import org.jetbrains.kotlin.ir.builders.declarations.addFunction
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind.DispatchReceiver
 import org.jetbrains.kotlin.ir.expressions.*
+import org.jetbrains.kotlin.ir.expressions.impl.IrTypeOperatorCallImpl
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
 import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.types.isNullable
 import org.jetbrains.kotlin.ir.types.isPrimitiveType
+import org.jetbrains.kotlin.ir.types.makeNotNull
 import org.jetbrains.kotlin.ir.types.makeNullable
 import org.jetbrains.kotlin.ir.util.*
+import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
+import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.SmartList
@@ -331,6 +337,14 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
       }
 
       val specialBridgeTarget = getSpecialBridgeTargetAddingExtraBridges()
+
+      // MODIFIED BY GOOGLE
+      // A Kotlin declaration that directly implements the JRE method is modeled with the JRE
+      // parameter types, see isKotlinImplementationOfJreMethod. Use the same types in the IR.
+      if (irFunction.isKotlinImplementationOfJreMethod(context, specialBridge)) {
+        irFunction.retypeParametersToJreTypes(specialBridge)
+      }
+      // END OF MODIFICATIONS
 
       // Deal with existing function that override special bridge methods.
       if (!irFunction.isFakeOverride && specialBridge.methodInfo != null) {
@@ -680,6 +694,46 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
       }
     }
   }
+
+  // MODIFIED BY GOOGLE
+  // Gives the parameters the types of the JRE method, e.g. `Any?` for the key of `getOrDefault`,
+  // and casts their uses back to the Kotlin types so that the body is still well typed. Nullability
+  // is preserved so that rewriteSpecialMethodBody still inserts its checks for non-null parameters.
+  private fun IrSimpleFunction.retypeParametersToJreTypes(specialBridge: SpecialBridge) {
+    val substitutedParameterTypes = specialBridge.substitutedParameterTypes!!
+    val kotlinTypeByParameter =
+      nonDispatchParameters
+        .filter { substitutedParameterTypes[it.indexInParameters] != it.type }
+        .associateWith { it.type }
+    if (kotlinTypeByParameter.isEmpty()) return
+
+    kotlinTypeByParameter.forEach { (parameter, kotlinType) ->
+      val jreType = substitutedParameterTypes[parameter.indexInParameters]
+      parameter.type =
+        if (kotlinType.isNullable()) jreType.makeNullable() else jreType.makeNotNull()
+    }
+    body?.transformChildrenVoid(
+      object : IrElementTransformerVoid() {
+        override fun visitGetValue(expression: IrGetValue): IrExpression {
+          val parameter = expression.symbol.owner
+          val kotlinType = kotlinTypeByParameter[parameter] ?: return expression
+          // Give the reference the new type of the parameter, so that casts applied to it later,
+          // e.g. an explicit `key as K`, are not considered redundant and removed.
+          expression.type = parameter.type
+          return IrTypeOperatorCallImpl(
+            expression.startOffset,
+            expression.endOffset,
+            kotlinType,
+            IrTypeOperator.IMPLICIT_CAST,
+            kotlinType,
+            expression,
+          )
+        }
+      }
+    )
+  }
+
+  // END OF MODIFICATIONS
 
   private fun IrBuilderWithScope.parameterTypeCheck(
     parameter: IrValueParameter,

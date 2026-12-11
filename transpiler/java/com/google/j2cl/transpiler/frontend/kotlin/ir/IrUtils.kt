@@ -24,6 +24,7 @@ import com.google.j2cl.transpiler.ast.Visibility
 import org.jetbrains.kotlin.backend.jvm.InlineClassAbi
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.JvmLoweredDeclarationOrigin
+import org.jetbrains.kotlin.backend.jvm.SpecialBridge
 import org.jetbrains.kotlin.backend.jvm.getRequiresMangling
 import org.jetbrains.kotlin.backend.jvm.ir.getSingleAbstractMethod
 import org.jetbrains.kotlin.builtins.StandardNames.DATA_CLASS_COMPONENT_PREFIX
@@ -822,4 +823,33 @@ private fun computeSpecialBridgeSignatures(
       add(unsubstitutedSpecialBridge.signature)
     }
   }
+}
+
+/**
+ * Returns whether this function, a Kotlin declaration, directly implements the JRE method behind
+ * [specialBridge], in which case it is modeled with the JRE parameter types.
+ *
+ * For example, `getOrDefault(key: K, defaultValue: V)` in a class or interface generic on `K` has
+ * the same JVM signature as `Map.getOrDefault(Object, V)`, so no separate special bridge is
+ * generated for it. Modeled with its Kotlin parameter types, its key would become a `String` in a
+ * subtype that specializes `K` to `String`, and so would the key of the bridge for the JS method
+ * `getOrDefault`, which must accept any object.
+ */
+fun IrSimpleFunction.isKotlinImplementationOfJreMethod(
+  context: JvmBackendContext,
+  specialBridge: SpecialBridge,
+): Boolean {
+  // Only declarations, not fake overrides.
+  if (isFakeOverride) return false
+
+  // Only the special methods that check their arguments at runtime and whose JRE signature has
+  // type parameters, i.e. `Map.get`, `Map.getOrDefault` and `MutableMap.remove(key)`.
+  if (specialBridge.methodInfo == null || specialBridge.substitutedParameterTypes == null) {
+    return false
+  }
+
+  // When the JVM signatures differ, e.g. for `getOrDefault(key: String, defaultValue: V)`, a
+  // separate special bridge with the JRE parameter types is generated, and the declaration keeps
+  // its Kotlin parameter types.
+  return specialBridge.signature == context.bridgeLoweringCache.computeJvmMethod(this)
 }

@@ -10,13 +10,13 @@ const $Util = goog.require('nativebootstrap.Util$impl');
  */
 class MyGenericMapInterface {
  /** @abstract @override @return {V} */
- getOrDefault(/** K */ key, /** V */ defaultValue) {}
+ getOrDefault(/** * */ key, /** V */ defaultValue) {}
  /** @abstract @nodts @return {V} */
  m_lookup__java_lang_Object__java_lang_Object(/** K */ key) {}
  /** @nodts @template K, V @return {V} */
- static m_getOrDefault__$default__specialoverrides_MyGenericMapInterface__java_lang_Object__java_lang_Object__java_lang_Object(/** !MyGenericMapInterface<K, V> */ $thisArg, /** K */ key, /** V */ defaultValue) {
+ static m_getOrDefault__$default__specialoverrides_MyGenericMapInterface__java_lang_Object__java_lang_Object__java_lang_Object(/** !MyGenericMapInterface<K, V> */ $thisArg, /** * */ key, /** V */ defaultValue) {
   MyGenericMapInterface.$clinit();
-  return $thisArg.containsKey(key) ? $thisArg.m_lookup__java_lang_Object__java_lang_Object(key) : defaultValue;
+  return $thisArg.containsKey(/**@type {K}*/ (key)) ? $thisArg.m_lookup__java_lang_Object__java_lang_Object(/**@type {K}*/ (key)) : defaultValue;
  }
  /** @nodts */
  static $clinit() {

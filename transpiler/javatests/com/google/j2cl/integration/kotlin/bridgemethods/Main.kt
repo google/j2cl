@@ -31,6 +31,7 @@ fun main(vararg unused: String) {
   testBridgesMultipleOverloads()
   testParameterizedMethodBridge()
   testCovariantReturn()
+  testSpecialBridgesInSpecializedMap()
 }
 
 private fun testSimpleBridges() {
@@ -260,6 +261,69 @@ private fun testCovariantReturn() {
     }
   val i: Int = intSupplier.get()
   assertTrue(i + 1 == 43)
+}
+
+private open class GenericMap<K, V>(private val delegate: MutableMap<K, V>) :
+  java.util.AbstractMap<K, V>() {
+  override val entries: MutableSet<MutableMap.MutableEntry<K, V>>
+    get() = delegate.entries
+
+  override fun getOrDefault(key: K, defaultValue: V): V {
+    return delegate.getOrDefault(key, defaultValue)
+  }
+}
+
+private class StringMap : GenericMap<String, String>(hashMapOf("a" to "A")) {
+  override fun getOrDefault(key: String, defaultValue: String): String {
+    return super.getOrDefault(key, defaultValue)
+  }
+}
+
+private interface GenericMapInterface<K, V> : MutableMap<K, V> {
+  override fun getOrDefault(key: K, defaultValue: V): V {
+    return get(key) ?: defaultValue
+  }
+}
+
+private class StringMapViaInterface : GenericMapInterface<String, String> {
+  private val delegate = hashMapOf("a" to "A")
+
+  override val size: Int
+    get() = delegate.size
+
+  override val keys: MutableSet<String>
+    get() = delegate.keys
+
+  override val values: MutableCollection<String>
+    get() = delegate.values
+
+  override val entries: MutableSet<MutableMap.MutableEntry<String, String>>
+    get() = delegate.entries
+
+  override fun isEmpty(): Boolean = delegate.isEmpty()
+
+  override fun containsKey(key: String): Boolean = delegate.containsKey(key)
+
+  override fun containsValue(value: String): Boolean = delegate.containsValue(value)
+
+  override fun get(key: String): String? = delegate[key]
+
+  override fun put(key: String, value: String): String? = delegate.put(key, value)
+
+  override fun putAll(from: Map<out String, String>) = delegate.putAll(from)
+
+  override fun remove(key: String): String? = delegate.remove(key)
+
+  override fun clear() = delegate.clear()
+}
+
+@Suppress("UNCHECKED_CAST")
+private fun testSpecialBridgesInSpecializedMap() {
+  for (map in listOf(StringMap(), StringMapViaInterface()) as List<Map<Any?, String>>) {
+    assertEquals("A", map.getOrDefault("a", "default"))
+    // Keys of the wrong type must not reach the methods that take a String.
+    assertEquals("default", map.getOrDefault(1, "default"))
+  }
 }
 
 interface SomeInterface<T> {

@@ -57,6 +57,7 @@ import com.google.j2cl.transpiler.frontend.kotlin.ir.isFinal
 import com.google.j2cl.transpiler.frontend.kotlin.ir.isFunctionalInterface
 import com.google.j2cl.transpiler.frontend.kotlin.ir.isJvmField
 import com.google.j2cl.transpiler.frontend.kotlin.ir.isKotlinDataClass
+import com.google.j2cl.transpiler.frontend.kotlin.ir.isKotlinImplementationOfJreMethod
 import com.google.j2cl.transpiler.frontend.kotlin.ir.isPropertyAccessor
 import com.google.j2cl.transpiler.frontend.kotlin.ir.isSealed
 import com.google.j2cl.transpiler.frontend.kotlin.ir.isSynthetic
@@ -579,24 +580,27 @@ internal class KotlinEnvironment(
   }
 
   /**
-   * For functions coming from Java, computes the specialized bridge needed to satisfy JRE types.
+   * For functions coming from Java, and for Kotlin functions that directly implement a JRE method
+   * (see [IrSimpleFunction.isKotlinImplementationOfJreMethod]), computes the specialized bridge
+   * needed to satisfy JRE types.
    *
    * This is useful for reverse mapping APIs from Kotlin standard library types to the types that
    * actually exist in the JRE.
    */
   private fun computeSpecialBridgeIfNeeded(irFunction: IrFunction): SpecialBridge? {
-    if (irFunction !is IrSimpleFunction || !irFunction.isFromJava()) return null
+    if (irFunction !is IrSimpleFunction) return null
     val specialBridge =
       jvmBackendContext.bridgeLoweringCache.computeSpecialBridge(irFunction) ?: return null
 
-    // If our signature matches one of the overridden signatures, we don't need a bridge.
-    if (
-      specialBridge.signature in overriddenSpecialBridgeSignatures(jvmBackendContext, irFunction)
-    ) {
-      return null
+    if (!irFunction.isFromJava()) {
+      return specialBridge.takeIf {
+        irFunction.isKotlinImplementationOfJreMethod(jvmBackendContext, it)
+      }
     }
 
-    return specialBridge
+    // If our signature matches one of the overridden signatures, we don't need a bridge.
+    val overriddenSignatures = overriddenSpecialBridgeSignatures(jvmBackendContext, irFunction)
+    return specialBridge.takeUnless { it.signature in overriddenSignatures }
   }
 
   fun getDeclaredMethodDescriptor(irFunction: IrFunction): MethodDescriptor {
@@ -631,18 +635,24 @@ internal class KotlinEnvironment(
         )
       }
 
-      val parameters =
-        if (specialBridge == null) irFunction.nonDispatchParameters
-        else specialBridge.overridden.nonDispatchParameters
+      val parameters = irFunction.nonDispatchParameters
+      // With a special bridge, only the parameter types come from the JRE method.
+      val jreParameters = specialBridge?.overridden?.nonDispatchParameters ?: parameters
+      check(parameters.size == jreParameters.size) {
+        "Parameter count of ${irFunction.name} differs from the one of its special bridge"
+      }
 
-      parameters.withIndex().forEach { (index, param) ->
+      parameters.zip(jreParameters).withIndex().forEach { (index, params) ->
+        val (param, jreParam) = params
         var type = param.type
         if (specialBridge != null) {
           // If there's a known type to use that, but erase be mindful of captured type parameters.
           // Otherwise, erase all type parameters to match the original JRE types.
           val substitutedType =
-            specialBridge.substitutedParameterTypes?.get(param.indexInParameters)
-          type = substitutedType?.eraseToScope(visibleTypeParameters) ?: type.eraseTypeParameters()
+            specialBridge.substitutedParameterTypes?.get(jreParam.indexInParameters)
+          type =
+            substitutedType?.eraseToScope(visibleTypeParameters)
+              ?: jreParam.type.eraseTypeParameters()
         }
         parameterDescriptorsBuilder.add(
           MethodDescriptor.ParameterDescriptor.builder()

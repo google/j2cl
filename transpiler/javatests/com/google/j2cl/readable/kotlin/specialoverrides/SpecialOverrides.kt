@@ -195,10 +195,6 @@ abstract class MyGenericMap<K, V> : MutableMap<K, V> {
   abstract fun lookup(key: K): V
 }
 
-// TODO(b/502705596): In the specialized subtypes below, the `getOrDefault` bridge should take `key`
-// as `*` and delegate to the special bridge that checks the type of `key`. Instead it takes `key`
-// as `string`, which Closure reports as an invalid override of `Map.getOrDefault`, and casts `key`
-// to `String`.
 abstract class SpecializesMyGenericMap : MyGenericMap<String, String>() {
   override fun getOrDefault(key: String, defaultValue: String): String {
     return super.getOrDefault(key, defaultValue)
