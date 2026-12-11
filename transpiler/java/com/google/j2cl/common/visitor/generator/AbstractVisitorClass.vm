@@ -1,11 +1,18 @@
 package ${packageName};
 
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
+
 public abstract class AbstractVisitor extends ProcessorPrivate {
   private static final ClassValue<byte[]> TRAVERSAL_FLAGS =
       createFlags(AbstractVisitor.class, "enter", "exit");
 
   public AbstractVisitor() {
-    super(TRAVERSAL_FLAGS);
+    this(NestedTypeTraversal.UNSPECIFIED);
+  }
+
+  /** Creates a visitor that declares whether it visits nested types (see {@link NestedTypeTraversal}). */
+  public AbstractVisitor(NestedTypeTraversal nestedTypeTraversal) {
+    super(TRAVERSAL_FLAGS, nestedTypeTraversal);
   }
 #foreach($clazz in $classes)
 

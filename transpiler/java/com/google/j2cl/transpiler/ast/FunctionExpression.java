@@ -20,6 +20,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.j2cl.common.SourcePosition;
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.common.visitor.Processor;
 import com.google.j2cl.common.visitor.Visitable;
 import java.util.ArrayList;
@@ -80,7 +81,9 @@ public class FunctionExpression extends Expression implements MethodLike {
   public boolean isCapturingEnclosingInstance() {
     boolean[] hasEnclosingInstanceReferences = new boolean[1];
     accept(
-        new AbstractVisitor() {
+        // Visits nested types since their code can also reference the enclosing instance; the
+        // references to their own instances are excluded below.
+        new AbstractVisitor(NestedTypeTraversal.VISIT) {
           @Override
           public void exitThisOrSuperReference(ThisOrSuperReference receiverReference) {
             if (isDeclaredWithinFunctionExpression(

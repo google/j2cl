@@ -15,6 +15,7 @@
  */
 package com.google.j2cl.transpiler.passes;
 
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.AbstractVisitor;
 import com.google.j2cl.transpiler.ast.ArrayTypeDescriptor;
@@ -67,7 +68,9 @@ public class PreventSmartCasts extends NormalizationPass {
   private static void preventSmartCasts(Method method) {
     Set<Object> targetsTriggeringSmartCasts = new HashSet<>();
     method.accept(
-        new AbstractRewriter() {
+        // Visits nested types since Kotlin smart casts of stable values also apply in nested
+        // classes declared after the cast.
+        new AbstractRewriter(NestedTypeTraversal.VISIT) {
           @Override
           public Expression rewriteVariableReference(VariableReference variableReference) {
             return processExpression(variableReference, variableReference.getTarget());

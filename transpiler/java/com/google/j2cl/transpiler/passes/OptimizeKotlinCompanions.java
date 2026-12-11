@@ -19,6 +19,7 @@ import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.MoreCollectors.onlyElement;
 
 import com.google.common.collect.Iterables;
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.AbstractVisitor;
 import com.google.j2cl.transpiler.ast.AstUtils;
@@ -177,13 +178,7 @@ public class OptimizeKotlinCompanions extends NormalizationPass {
   private static void rewriteThisReferenceInCompanion(
       Type companion, Field companionInstanceField) {
     companion.accept(
-        new AbstractRewriter() {
-          @Override
-          public boolean shouldProcessType(Type type) {
-            // Do not recurse into nested types.
-            return type == companion;
-          }
-
+        new AbstractRewriter(NestedTypeTraversal.SKIP) {
           @Override
           public Node rewriteMethodCall(MethodCall methodCall) {
             if (methodCall.getQualifier() instanceof SuperReference) {
@@ -198,7 +193,7 @@ public class OptimizeKotlinCompanions extends NormalizationPass {
     companion.accept(
         // This intentionally traverses nested types to handle all companion 'this' references,
         // which can occur in nested classes.
-        new AbstractRewriter() {
+        new AbstractRewriter(NestedTypeTraversal.VISIT) {
           @Override
           public Node rewriteThisOrSuperReference(ThisOrSuperReference thisOrSuperReference) {
             if (!thisOrSuperReference
@@ -252,13 +247,7 @@ public class OptimizeKotlinCompanions extends NormalizationPass {
    */
   private static void moveCompanionMethodsToEnclosingType(Type enclosingType, Type companion) {
     companion.accept(
-        new AbstractRewriter() {
-          @Override
-          public boolean shouldProcessType(Type type) {
-            // Do not recurse into nested types.
-            return type == companion;
-          }
-
+        new AbstractRewriter(NestedTypeTraversal.SKIP) {
           @Override
           public Node rewriteMethod(Method method) {
             if (method.isConstructor()) {

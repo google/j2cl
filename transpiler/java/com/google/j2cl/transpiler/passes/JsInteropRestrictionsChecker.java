@@ -39,6 +39,7 @@ import com.google.errorprone.annotations.FormatString;
 import com.google.j2cl.common.HasSourcePosition;
 import com.google.j2cl.common.Problems;
 import com.google.j2cl.common.SourcePosition;
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractVisitor;
 import com.google.j2cl.transpiler.ast.Annotation;
 import com.google.j2cl.transpiler.ast.AnyPattern;
@@ -2469,7 +2470,9 @@ public class JsInteropRestrictionsChecker {
       DeclaredTypeDescriptor enclosingTypeDescriptor =
           method.getDescriptor().getEnclosingTypeDescriptor();
       method.accept(
-          new AbstractVisitor() {
+          // Visits nested types since they can refer to the supertypes of the enclosing type, e.g.
+          // `Outer.super.m()`.
+          new AbstractVisitor(NestedTypeTraversal.VISIT) {
             @Override
             public void exitSuperReference(SuperReference superReference) {
               // Only report super references that refer to the enclosing type, i.e. not the ones
@@ -2833,7 +2836,9 @@ public class JsInteropRestrictionsChecker {
     Stream.concat(Stream.ofNullable(ctorCall.getQualifier()), ctorCall.getArguments().stream())
         .forEach(expression ->
             expression.accept(
-                new AbstractVisitor() {
+                // Visits nested types since they can also reference the instance being
+                // constructed.
+                new AbstractVisitor(NestedTypeTraversal.VISIT) {
                   @Override
                   public void exitThisReference(ThisReference thisReference) {
                     if (thisReference

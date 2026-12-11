@@ -15,6 +15,7 @@
  */
 package com.google.j2cl.transpiler.ast;
 
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import java.util.List;
 
 /**
@@ -26,7 +27,7 @@ class ToStringRenderer {
   static String render(Node node) {
     final StringBuilder result = new StringBuilder();
 
-    new AbstractVisitor() {
+    new AbstractVisitor(NestedTypeTraversal.VISIT) {
       int currentIndent = 0;
 
       @Override
@@ -756,11 +757,10 @@ class ToStringRenderer {
           print("// load-time statements");
           newLine();
           type.getLoadTimeStatements()
-              .forEach(
-                  s -> {
-                    newLine();
-                    accept(s);
-                  });
+              .forEach(s -> {
+                newLine();
+                accept(s);
+              });
         }
       }
 

@@ -15,5 +15,17 @@
  */
 package com.google.j2cl.common.visitor;
 
-/** An opaque interface representing a visitor. */
-public interface Processor {}
+import java.util.stream.Stream;
+
+/** An interface representing a visitor. */
+public interface Processor {
+
+  /** Returns the parent of the node being processed, or null if it is the traversal root. */
+  Object getParent();
+
+  /** Returns the ancestors of the node being processed, starting with its parent. */
+  Stream<Object> getParents();
+
+  /** Returns whether the processor visits nested types (see {@link NestedTypeTraversal}). */
+  NestedTypeTraversal getNestedTypeTraversal();
+}

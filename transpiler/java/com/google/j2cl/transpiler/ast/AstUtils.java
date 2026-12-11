@@ -26,6 +26,7 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterables;
 import com.google.j2cl.common.SourcePosition;
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.FieldDescriptor.FieldOrigin;
 import com.google.j2cl.transpiler.ast.MethodDescriptor.MethodOrigin;
 import com.google.j2cl.transpiler.ast.MethodDescriptor.ParameterDescriptor;
@@ -590,7 +591,8 @@ public final class AstUtils {
 
     return (T)
         node.acceptInternal(
-            new AbstractRewriter() {
+            // The declarations can also be referenced from nested types, e.g. captured variables.
+            new AbstractRewriter(NestedTypeTraversal.VISIT) {
               @Override
               public NameDeclaration rewriteNameDeclaration(NameDeclaration nameDeclaration) {
                 NameDeclaration toNameDeclaration =
@@ -1549,7 +1551,8 @@ public final class AstUtils {
         method.getDescriptor().getEnclosingTypeDescriptor();
     boolean[] isCompactConstructor = {true};
     method.accept(
-        new AbstractVisitor() {
+        // Nested types can also assign the fields of the enclosing type.
+        new AbstractVisitor(NestedTypeTraversal.VISIT) {
           @Override
           public void exitBinaryExpression(BinaryExpression binaryExpression) {
             if (binaryExpression.isSimpleOrCompoundAssignment()

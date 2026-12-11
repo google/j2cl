@@ -28,6 +28,7 @@ import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.j2cl.common.HasSourcePosition;
 import com.google.j2cl.common.SourcePosition;
 import com.google.j2cl.common.visitor.Context;
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.common.visitor.Processor;
 import com.google.j2cl.common.visitor.Visitable;
 import java.util.ArrayList;
@@ -406,7 +407,28 @@ public class Type extends Node implements HasSourcePosition, HasJsNameInfo, HasR
 
   @Override
   Node acceptInternal(Processor processor) {
+    if (isSkippedNestedType(processor)) {
+      return this;
+    }
     return Visitor_Type.visit(processor, this);
+  }
+
+  /**
+   * Returns whether {@code processor} skips this type because it reaches it from the code that
+   * declares it, i.e. as a nested, local or anonymous type.
+   *
+   * <p>These types are part of the code that declares them until they are flattened (see {@code
+   * MoveNestedClassesToTop}), and throughout J2KT. Since passes usually process each type on its
+   * own, processors can skip them: {@link NestedTypeTraversal#SKIP} visits the traversal root and
+   * the top-level types of a compilation unit, but no types nested in them.
+   */
+  private static boolean isSkippedNestedType(Processor processor) {
+    Object parent = processor.getParent();
+    if (parent == null || parent instanceof CompilationUnit) {
+      // This type is the root of the traversal or a top-level type of the compilation unit.
+      return false;
+    }
+    return processor.getNestedTypeTraversal() == NestedTypeTraversal.SKIP;
   }
 
   /** Synthesizes a getter and a holder for a lazily initialized field. */

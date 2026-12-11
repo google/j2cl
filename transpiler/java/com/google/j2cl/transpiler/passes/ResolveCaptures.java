@@ -22,6 +22,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.SetMultimap;
 import com.google.j2cl.common.SourcePosition;
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.AbstractVisitor;
 import com.google.j2cl.transpiler.ast.AstUtils;
@@ -427,14 +428,9 @@ public class ResolveCaptures extends NormalizationPass {
     // replaced by references to the corresponding enclosingInstanceParameter and not their
     // backing field.
     constructor.accept(
-        new AbstractRewriter() {
-          @Override
-          public boolean shouldProcessType(Type type) {
-            // Do not recurse into types, if a local or anonymous class is defined in a
-            // constructor, the captures on that class need to be resolved in its own scope.
-            return false;
-          }
-
+        // Do not recurse into types, if a local or anonymous class is defined in a constructor, the
+        // captures on that class need to be resolved in its own scope.
+        new AbstractRewriter(NestedTypeTraversal.SKIP) {
           @Override
           public VariableReference rewriteVariableReference(VariableReference variableReference) {
             Variable replacement = parameterByCapturedVariable.get(variableReference.getTarget());

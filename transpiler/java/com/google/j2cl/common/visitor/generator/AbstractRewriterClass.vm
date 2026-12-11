@@ -1,11 +1,18 @@
 package ${packageName};
 
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
+
 public abstract class AbstractRewriter extends ProcessorPrivate {
   private static final ClassValue<byte[]> TRAVERSAL_FLAGS =
       createFlags(AbstractRewriter.class, "shouldProcess", "rewrite");
 
   public AbstractRewriter() {
-    super(TRAVERSAL_FLAGS);
+    this(NestedTypeTraversal.UNSPECIFIED);
+  }
+
+  /** Creates a rewriter that declares whether it visits nested types (see {@link NestedTypeTraversal}). */
+  public AbstractRewriter(NestedTypeTraversal nestedTypeTraversal) {
+    super(TRAVERSAL_FLAGS, nestedTypeTraversal);
   }
 #foreach($clazz in $classes)
 

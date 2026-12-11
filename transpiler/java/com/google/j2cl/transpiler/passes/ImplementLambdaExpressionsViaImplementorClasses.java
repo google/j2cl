@@ -15,6 +15,7 @@ package com.google.j2cl.transpiler.passes;
 
 import com.google.common.collect.Iterables;
 import com.google.j2cl.common.SourcePosition;
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.AstUtils;
 import com.google.j2cl.transpiler.ast.CastExpression;
@@ -138,7 +139,8 @@ public class ImplementLambdaExpressionsViaImplementorClasses extends Normalizati
   private void normalizeSuperMethodCalls(
       FunctionExpression functionExpression, DeclaredTypeDescriptor typeDescriptor) {
     functionExpression.accept(
-        new AbstractRewriter() {
+        // Super method calls in nested types target their own supertypes and are excluded below.
+        new AbstractRewriter(NestedTypeTraversal.VISIT) {
           @Override
           public Node rewriteMethodCall(MethodCall methodCall) {
             Expression qualifier = methodCall.getQualifier();

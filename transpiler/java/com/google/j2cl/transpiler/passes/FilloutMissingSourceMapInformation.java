@@ -18,6 +18,7 @@ package com.google.j2cl.transpiler.passes;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.google.j2cl.common.SourcePosition;
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractVisitor;
 import com.google.j2cl.transpiler.ast.CompilationUnit;
 import com.google.j2cl.transpiler.ast.FunctionExpression;
@@ -25,7 +26,6 @@ import com.google.j2cl.transpiler.ast.Member;
 import com.google.j2cl.transpiler.ast.MemberDescriptor;
 import com.google.j2cl.transpiler.ast.Node;
 import com.google.j2cl.transpiler.ast.Statement;
-import com.google.j2cl.transpiler.ast.Type;
 
 /**
  * Adds method qualified names to source positions for sourcemaps and fills out missing information
@@ -67,23 +67,12 @@ public class FilloutMissingSourceMapInformation extends NormalizationPass {
 
   private static void tagStatements(Node node, String methodName) {
     node.accept(
-        new AbstractVisitor() {
+        // Do not recurse into nested types (e.g. anonymous/local classes).
+        new AbstractVisitor(NestedTypeTraversal.SKIP) {
           @Override
           public boolean enterFunctionExpression(FunctionExpression functionExpression) {
             // Do not recurse into nested lambdas.
             return functionExpression == node;
-          }
-
-          @Override
-          public boolean enterMember(Member member) {
-            // Do not recurse into nested members (e.g. methods of anonymous/local classes).
-            return member == node;
-          }
-
-          @Override
-          public boolean enterType(Type type) {
-            // Do not recurse into nested types (e.g. anonymous/local classes).
-            return type == node;
           }
 
           @Override

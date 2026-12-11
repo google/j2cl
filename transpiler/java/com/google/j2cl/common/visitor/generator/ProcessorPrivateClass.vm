@@ -1,11 +1,13 @@
 package ${packageName};
 
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.common.visitor.Processor;
 import com.google.j2cl.common.visitor.TraversalFlags;
 import com.google.j2cl.common.SourcePosition;
 import com.google.j2cl.common.HasSourcePosition;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -47,8 +49,17 @@ abstract class ProcessorPrivate implements Processor {
    */
   final byte[] traversalFlags;
 
-  ProcessorPrivate(ClassValue<byte[]> traversalFlagsCache) {
+  /** Whether this processor visits nested types. */
+  private final NestedTypeTraversal nestedTypeTraversal;
+
+  ProcessorPrivate(ClassValue<byte[]> traversalFlagsCache, NestedTypeTraversal nestedTypeTraversal) {
     this.traversalFlags = traversalFlagsCache.get(getClass());
+    this.nestedTypeTraversal = Objects.requireNonNull(nestedTypeTraversal);
+  }
+
+  @Override
+  public final NestedTypeTraversal getNestedTypeTraversal() {
+    return nestedTypeTraversal;
   }
 
   private Deque<Object> stackOfContext = new ArrayDeque<Object>();
@@ -77,10 +88,12 @@ abstract class ProcessorPrivate implements Processor {
 
   private Deque<Object> stackOfParent = new ArrayDeque<Object>();
 
+  @Override
   public Stream<Object> getParents() {
     return stackOfParent.stream();
   }
 
+  @Override
   public Object getParent() {
     return stackOfParent.peek();
   }

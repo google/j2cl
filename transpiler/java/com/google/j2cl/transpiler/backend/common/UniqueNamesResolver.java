@@ -22,6 +22,7 @@ import com.google.common.base.Predicates;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.SetMultimap;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractVisitor;
 import com.google.j2cl.transpiler.ast.FunctionExpression;
 import com.google.j2cl.transpiler.ast.HasName;
@@ -68,7 +69,9 @@ public final class UniqueNamesResolver {
     // making sure that variables declared in the same member do not collide with reserved words,
     // aliases, type variables defined in the class or others in the same member.
     type.accept(
-        new AbstractVisitor() {
+        // Also visits nested types, which resolves their names in the scope of this type even
+        // though they are processed on their own. Skipping them would change the generated names.
+        new AbstractVisitor(NestedTypeTraversal.VISIT) {
           @Override
           public void exitMethod(Method method) {
             registerUniqueNames(method.getDescriptor());

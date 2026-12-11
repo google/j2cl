@@ -22,6 +22,7 @@ import static com.google.j2cl.transpiler.ast.NullabilityPropagationUtils.propaga
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Streams;
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.AstUtils;
 import com.google.j2cl.transpiler.ast.CompilationUnit;
@@ -126,7 +127,8 @@ public class FixAnonymousClassInstantiations extends NormalizationPass {
     var superConstructorParameterTypes = superConstructor.getParameterTypeDescriptors();
 
     newInstance.accept(
-        new AbstractRewriter() {
+        // The constructor is declared in the anonymous class.
+        new AbstractRewriter(NestedTypeTraversal.VISIT) {
           @Override
           public MethodDescriptor rewriteMethodDescriptor(MethodDescriptor methodDescriptor) {
             if (methodDescriptor.getDeclarationDescriptor() != constructor) {
@@ -147,32 +149,31 @@ public class FixAnonymousClassInstantiations extends NormalizationPass {
               MethodDescriptor methodDescriptor) {
             var parameterDescriptors = new ArrayList<>(methodDescriptor.getParameterDescriptors());
 
-            parameterMapping.forEach(
-                (superParameterIndex, constructorParameterIndex) -> {
-                  var declarationTypeDescriptor =
-                      superConstructorParameterTypes.get(superParameterIndex);
-                  var parameterDescriptor = parameterDescriptors.get(constructorParameterIndex);
-                  var parameterTypeDescriptor = parameterDescriptor.getTypeDescriptor();
+            parameterMapping.forEach((superParameterIndex, constructorParameterIndex) -> {
+              var declarationTypeDescriptor =
+                  superConstructorParameterTypes.get(superParameterIndex);
+              var parameterDescriptor = parameterDescriptors.get(constructorParameterIndex);
+              var parameterTypeDescriptor = parameterDescriptor.getTypeDescriptor();
 
-                  if (declarationTypeDescriptor == parameterTypeDescriptor) {
-                    // Same type, no need to propagate.
-                    return;
-                  }
+              if (declarationTypeDescriptor == parameterTypeDescriptor) {
+                // Same type, no need to propagate.
+                return;
+              }
 
-                  var updatedParameterType =
-                      propagateNullabilityTo(parameterTypeDescriptor, declarationTypeDescriptor)
-                          .toNullable(
-                              declarationTypeDescriptor.isNullable()
-                                  || parameterTypeDescriptor.isNullable());
+              var updatedParameterType =
+                  propagateNullabilityTo(parameterTypeDescriptor, declarationTypeDescriptor)
+                      .toNullable(
+                          declarationTypeDescriptor.isNullable()
+                              || parameterTypeDescriptor.isNullable());
 
-                  if (updatedParameterType != parameterTypeDescriptor) {
-                    parameterDescriptors.set(
-                        constructorParameterIndex,
-                        parameterDescriptor.toBuilder()
-                            .setTypeDescriptor(updatedParameterType)
-                            .build());
-                  }
-                });
+              if (updatedParameterType != parameterTypeDescriptor) {
+                parameterDescriptors.set(
+                    constructorParameterIndex,
+                    parameterDescriptor.toBuilder()
+                        .setTypeDescriptor(updatedParameterType)
+                        .build());
+              }
+            });
             return parameterDescriptors;
           }
         });

@@ -13,6 +13,7 @@
  */
 package com.google.j2cl.transpiler.passes;
 
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.AstUtils;
 import com.google.j2cl.transpiler.ast.CompilationUnit;
@@ -63,7 +64,7 @@ public class ResolveImplicitInstanceQualifiers extends NormalizationPass {
   private static void fixDelegatedConstructorCall(
       Method constructor, MethodCall delegatedConstructorCall) {
     constructor.accept(
-        new AbstractRewriter() {
+        new AbstractRewriter(NestedTypeTraversal.SKIP) {
           @Override
           public Node rewriteNewInstance(NewInstance newInstance) {
             if (newInstance.getQualifier() != null) {
@@ -84,12 +85,6 @@ public class ResolveImplicitInstanceQualifiers extends NormalizationPass {
                   .build();
             }
             return newInstance;
-          }
-
-          @Override
-          public boolean shouldProcessType(Type type) {
-            // Do not recurse into nested types.
-            return false;
           }
 
           private boolean foundDelegatedConstructorCall = false;

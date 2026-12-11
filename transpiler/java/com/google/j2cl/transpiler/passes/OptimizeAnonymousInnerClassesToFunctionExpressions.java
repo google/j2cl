@@ -17,6 +17,7 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.collect.Iterables;
 import com.google.j2cl.common.SourcePosition;
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.AbstractVisitor;
 import com.google.j2cl.transpiler.ast.ArrayTypeDescriptor;
@@ -318,7 +319,8 @@ public class OptimizeAnonymousInnerClassesToFunctionExpressions extends Normaliz
 
     getSingleDeclaredMethod(type)
         .accept(
-            new AbstractVisitor() {
+            // Visits nested types since they can also reference the instance of the type.
+            new AbstractVisitor(NestedTypeTraversal.VISIT) {
               @Override
               public boolean enterThisOrSuperReference(ThisOrSuperReference expression) {
                 if (expression
