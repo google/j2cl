@@ -690,6 +690,16 @@ public class Main {
     String apply(NativeRegExp first, NativeRegExp... items);
   }
 
+  @JsFunction
+  interface JsFunctionStringVarargs {
+    String join(String... items);
+  }
+
+  @JsFunction
+  interface JsFunctionObjectVarargs {
+    String describe(Object... items);
+  }
+
   private static void testJsFunctionWithVarArgs() {
     assertEquals(3, ((JsFunctionWithVarargs) new JsFunctionWithVarargsOptimizable()).f(1, 1, 3));
     assertEquals(3, ((JsFunctionWithVarargs) new JsFunctionWithVarargsNonOptimizable()).f(1, 1, 3));
@@ -712,6 +722,19 @@ public class Main {
     assertEquals("a:", jsVarargsWithPrefix.apply(a));
     assertEquals("a:b,c", jsVarargsWithPrefix.apply(a, b, c));
     assertEquals("a:b,c", jsVarargsWithPrefix.apply(a, new NativeRegExp[] {b, c}));
+
+    JsFunctionWithVarargs jsIntVarargs = createIntVarargsFunction();
+    assertEquals(10, jsIntVarargs.f(10));
+    assertEquals(16, jsIntVarargs.f(10, 1, 2, 3));
+    assertEquals(19, jsIntVarargs.f(10, new int[] {4, 5}));
+
+    JsFunctionStringVarargs jsStringVarargs = createStringVarargsFunction();
+    assertEquals("", jsStringVarargs.join());
+    assertEquals("x,null,y", jsStringVarargs.join("x", null, "y"));
+
+    JsFunctionObjectVarargs jsObjectVarargs = createObjectVarargsFunction();
+    assertEquals("0", jsObjectVarargs.describe());
+    assertEquals("3:hi,2,null", jsObjectVarargs.describe("hi", 2.0, null));
   }
 
   private static void testJsFunctionCalls_autoboxing() {
@@ -1051,6 +1074,15 @@ public class Main {
 
   @JsMethod(namespace = "jsfunction.helper")
   public static native JsFunctionNativeVarargsWithPrefix createPrefixVarargsFunction();
+
+  @JsMethod(namespace = "jsfunction.helper")
+  public static native JsFunctionWithVarargs createIntVarargsFunction();
+
+  @JsMethod(namespace = "jsfunction.helper")
+  public static native JsFunctionStringVarargs createStringVarargsFunction();
+
+  @JsMethod(namespace = "jsfunction.helper")
+  public static native JsFunctionObjectVarargs createObjectVarargsFunction();
 
   @JsMethod(namespace = "jsfunction.helper")
   public static native Object createObject();

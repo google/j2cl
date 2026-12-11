@@ -2273,10 +2273,17 @@ public class JsInteropRestrictionsChecker {
   }
 
   private void checkMethodSignature(MethodLike methodLike, Predicate<TypeDescriptor> checkType) {
+    Variable jsVarargsParameter = methodLike.getJsVarargsParameter();
     for (Variable parameter : methodLike.getParameters()) {
       TypeDescriptor parameterTypeDescriptor = parameter.getTypeDescriptor();
+      // JS varargs are passed as individual arguments, so it is the component type of the array
+      // that needs to be checked.
+      TypeDescriptor checkedTypeDescriptor =
+          parameter == jsVarargsParameter
+              ? ((ArrayTypeDescriptor) parameterTypeDescriptor).getComponentTypeDescriptor()
+              : parameterTypeDescriptor;
       SourcePosition sourcePosition = parameter.getSourcePosition();
-      if (!checkType.test(parameterTypeDescriptor)) {
+      if (!checkType.test(checkedTypeDescriptor)) {
         problems.error(
             sourcePosition == SourcePosition.NONE ? methodLike.getSourcePosition() : sourcePosition,
             "Parameter '%s' in '%s' cannot be of type '%s'.",

@@ -161,6 +161,24 @@
       copy(elements, offset, ((WasmArray.%ARRAY_TYPE_NAME%) values).elements, valueOffset, len);
     }
 
+    /**
+     * Converts a Wasm array to a JS array, e.g. to pass it as varargs to a native JS method.
+     *
+     * <p>Static, so that calls are dispatched directly and unused conversions are removed.
+     */
+    static WasmExtern toJs(%ARRAY_TYPE_NAME% array) {
+      if (array == null) {
+        return null;
+      }
+      %TYPE_NAME%[] elements = array.elements;
+      int length = elements.length;
+      WasmExtern jsArray = WasmExtern.createArray(length);
+      for (int i = 0; i < length; i++) {
+        setJsArrayAt(jsArray, i, elements[i]);
+      }
+      return jsArray;
+    }
+
     @JsMethod // Keep JsInteropRestrictionsChecker happy.
     @Wasm("array.copy $%TYPE_NAME%.array $%TYPE_NAME%.array ")
     private static native void copy(Object dest, int destOfs, Object src, int srcOfs, int len);

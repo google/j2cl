@@ -639,6 +639,16 @@ private fun interface JsFunctionNativeVarargsWithPrefix {
   fun apply(first: NativeRegExp, vararg items: NativeRegExp): String
 }
 
+@JsFunction
+private fun interface JsFunctionStringVarargs {
+  fun join(vararg items: String?): String
+}
+
+@JsFunction
+private fun interface JsFunctionObjectVarargs {
+  fun describe(vararg items: Any?): String
+}
+
 private fun testJsFunctionWithVarArgs() {
   assertEquals(3, (JsFunctionWithVarargsOptimizable() as JsFunctionWithVarargs).f(1, 1, 3))
   assertEquals(3, (JsFunctionWithVarargsNonOptimizable() as JsFunctionWithVarargs).f(1, 1, 3))
@@ -662,6 +672,19 @@ private fun testJsFunctionWithVarArgs() {
   assertEquals("a:", jsVarargsWithPrefix.apply(a))
   assertEquals("a:b,c", jsVarargsWithPrefix.apply(a, b, c))
   assertEquals("a:b,c", jsVarargsWithPrefix.apply(a, *arrayOf(b, c)))
+
+  val jsIntVarargs = createIntVarargsFunction()
+  assertEquals(10, jsIntVarargs.f(10))
+  assertEquals(16, jsIntVarargs.f(10, 1, 2, 3))
+  assertEquals(19, jsIntVarargs.f(10, *intArrayOf(4, 5)))
+
+  val jsStringVarargs = createStringVarargsFunction()
+  assertEquals("", jsStringVarargs.join())
+  assertEquals("x,null,y", jsStringVarargs.join("x", null, "y"))
+
+  val jsObjectVarargs = createObjectVarargsFunction()
+  assertEquals("0", jsObjectVarargs.describe())
+  assertEquals("3:hi,2,null", jsObjectVarargs.describe("hi", 2.0, null))
 }
 
 private fun staticFooImpl(a: Int): Int = a + 11
@@ -959,6 +982,15 @@ private external fun createVarargsFunction(): JsFunctionNativeVarargs
 
 @JsMethod(namespace = "jsfunction.helper")
 private external fun createPrefixVarargsFunction(): JsFunctionNativeVarargsWithPrefix
+
+@JsMethod(namespace = "jsfunction.helper")
+private external fun createIntVarargsFunction(): JsFunctionWithVarargs
+
+@JsMethod(namespace = "jsfunction.helper")
+private external fun createStringVarargsFunction(): JsFunctionStringVarargs
+
+@JsMethod(namespace = "jsfunction.helper")
+private external fun createObjectVarargsFunction(): JsFunctionObjectVarargs
 
 @JsMethod(namespace = "jsfunction.helper") private external fun createObject(): Any
 

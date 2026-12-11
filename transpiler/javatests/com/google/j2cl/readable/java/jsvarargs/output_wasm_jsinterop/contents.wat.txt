@@ -343,7 +343,7 @@
    (then
     (return (call_ref $function.int__arrayOf_java_lang_Object__java_lang_Object (ref.as_non_null (local.get $$instance)) (local.get $i) (local.get $args) (ref.cast (ref $function.int__arrayOf_java_lang_Object__java_lang_Object) (struct.get $javaemul.internal.JsFunctionAdaptor $wasmFuncref@javaemul.internal.JsFunctionAdaptor (local.get $$instance)))))
    )(else
-    (return (call $m_fromJs__javaemul_internal_WasmExtern__java_lang_Object@java.lang.Object (call $$invokeJsFunction__javaemul_internal_WasmExtern__int__arrayOf_java_lang_Object__java_lang_Object@jsvarargs.Main.Function (struct.get $javaemul.internal.JsFunctionAdaptor $jsFuncref@javaemul.internal.JsFunctionAdaptor (local.get $$instance))(local.get $i)(extern.convert_any (local.get $args)))))
+    (return (call $m_fromJs__javaemul_internal_WasmExtern__java_lang_Object@java.lang.Object (call $$invokeJsFunction__javaemul_internal_WasmExtern__int__arrayOf_java_lang_Object__java_lang_Object@jsvarargs.Main.Function (struct.get $javaemul.internal.JsFunctionAdaptor $jsFuncref@javaemul.internal.JsFunctionAdaptor (local.get $$instance))(local.get $i)(call $m_toJs__javaemul_internal_WasmArray_OfObject__javaemul_internal_WasmExtern@javaemul.internal.WasmArray.OfObject (local.get $args)))))
    )
   )
  )
@@ -451,7 +451,7 @@
    (then
     (return (call_ref $function.java_lang_Object__arrayOf_java_lang_Object__java_lang_Object (ref.as_non_null (local.get $$instance)) (local.get $i) (local.get $args) (ref.cast (ref $function.java_lang_Object__arrayOf_java_lang_Object__java_lang_Object) (struct.get $javaemul.internal.JsFunctionAdaptor $wasmFuncref@javaemul.internal.JsFunctionAdaptor (local.get $$instance)))))
    )(else
-    (return (call $m_fromJs__javaemul_internal_WasmExtern__java_lang_Object@java.lang.Object (call $$invokeJsFunction__javaemul_internal_WasmExtern__java_lang_Object__arrayOf_java_lang_Object__java_lang_Object@jsvarargs.Main.GenericFunction (struct.get $javaemul.internal.JsFunctionAdaptor $jsFuncref@javaemul.internal.JsFunctionAdaptor (local.get $$instance))(call $m_toJs__java_lang_Object__javaemul_internal_WasmExtern@java.lang.Object (local.get $i))(extern.convert_any (local.get $args)))))
+    (return (call $m_fromJs__javaemul_internal_WasmExtern__java_lang_Object@java.lang.Object (call $$invokeJsFunction__javaemul_internal_WasmExtern__java_lang_Object__arrayOf_java_lang_Object__java_lang_Object@jsvarargs.Main.GenericFunction (struct.get $javaemul.internal.JsFunctionAdaptor $jsFuncref@javaemul.internal.JsFunctionAdaptor (local.get $$instance))(call $m_toJs__java_lang_Object__javaemul_internal_WasmExtern@java.lang.Object (local.get $i))(call $m_toJs__javaemul_internal_WasmArray_OfObject__javaemul_internal_WasmExtern@javaemul.internal.WasmArray.OfObject (local.get $args)))))
    )
   )
  )

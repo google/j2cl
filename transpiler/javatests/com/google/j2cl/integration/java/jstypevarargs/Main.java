@@ -41,6 +41,8 @@ public class Main {
     testUnboxedType();
     testVarargsBridges();
     testOverloadedNativeVarargs();
+    testNativeArrayVarargs();
+    testNativeVarargsComponentTypes();
     QualifiedSuperMethodCall.test();
   }
 
@@ -417,5 +419,100 @@ public class Main {
     assertEquals(1, countArgs(o));
     assertEquals(3, countArgs(o, o, o));
     assertEquals(3, countArgs(42, o, o));
+  }
+
+  @JsMethod(namespace = "jstypevarargs.helper", name = "describeArgs")
+  private static native String describeNativeArrayArgs(NativeObj[]... arrays);
+
+  @JsMethod(namespace = "jstypevarargs.helper", name = "describeArgs")
+  private static native String describeObjectArgs(Object... values);
+
+  @JsMethod(namespace = "jstypevarargs.helper", name = "describeArgs")
+  private static native <T> String describeGenericArgs(T... values);
+
+  @SuppressWarnings("unchecked")
+  private static void testNativeArrayVarargs() {
+    NativeObj o = new NativeObj();
+    NativeObj[] one = {o};
+    NativeObj[] two = {o, o};
+    // Native arrays passed to a varargs of native arrays are elements.
+    assertEquals("array:1,array:2", describeNativeArrayArgs(one, two));
+    assertEquals("array:2", describeNativeArrayArgs(two));
+    // An array of native arrays is the varargs array.
+    assertEquals("array:1,array:2", describeNativeArrayArgs(new NativeObj[][] {one, two}));
+    // A native array passed to a varargs of objects is the varargs array, unless it is not the
+    // only argument or is not statically an array.
+    assertEquals("value,value", describeObjectArgs(two));
+    assertEquals("value,value", describeObjectArgs(new NativeObj[2]));
+    assertEquals("", describeObjectArgs(new NativeObj[] {}));
+    assertEquals("array:1", describeObjectArgs(new NativeObj[1][1]));
+    assertEquals("array:2,value", describeObjectArgs(two, o));
+    assertEquals("array:2", describeObjectArgs((Object) two));
+    // The same applies when the component type is a type variable.
+    assertEquals("array:1,array:2", Main.<NativeObj[]>describeGenericArgs(one, two));
+    assertEquals("array:2", Main.<NativeObj[]>describeGenericArgs(two));
+    assertEquals("value,value", Main.<NativeObj>describeGenericArgs(two));
+    assertEquals("", Main.<NativeObj>describeGenericArgs());
+  }
+
+  @JsMethod(namespace = "jstypevarargs.helper")
+  private static native int sumNativeInts(int... values);
+
+  @JsMethod(namespace = "jstypevarargs.helper")
+  private static native double sumNativeDoubles(double... values);
+
+  @JsMethod(namespace = "jstypevarargs.helper")
+  private static native long sumNativeLongs(long... values);
+
+  @JsMethod(namespace = "jstypevarargs.helper")
+  private static native int countNativeTrues(boolean... values);
+
+  @JsMethod(namespace = "jstypevarargs.helper")
+  private static native String joinNativeStrings(String... values);
+
+  @JsMethod(namespace = "jstypevarargs.helper")
+  private static native int countNativeObjects(Object... values);
+
+  @JsMethod(namespace = "jstypevarargs.helper", name = "sumNativeInts")
+  private static native int sumNativeBytes(byte... values);
+
+  @JsMethod(namespace = "jstypevarargs.helper", name = "sumNativeInts")
+  private static native int sumNativeShorts(short... values);
+
+  @JsMethod(namespace = "jstypevarargs.helper", name = "sumNativeInts")
+  private static native int sumNativeChars(char... values);
+
+  @JsMethod(namespace = "jstypevarargs.helper", name = "sumNativeDoubles")
+  private static native double sumNativeFloats(float... values);
+
+  @JsFunction
+  interface IntSupplier {
+    int get();
+  }
+
+  @JsMethod(namespace = "jstypevarargs.helper")
+  private static native int sumNativeFunctions(IntSupplier... functions);
+
+  private static void testNativeVarargsComponentTypes() {
+    assertEquals(0, sumNativeInts());
+    assertEquals(6, sumNativeInts(1, 2, 3));
+    assertEquals(9, sumNativeInts(new int[] {4, 5}));
+    assertEquals(4.5, sumNativeDoubles(1.5, 3.0));
+    assertEquals(3000000000000L, sumNativeLongs(1000000000000L, 2000000000000L));
+    assertEquals(2, countNativeTrues(true, false, true));
+    assertEquals("a,null,b", joinNativeStrings("a", null, "b"));
+    assertEquals(4, countNativeObjects("x", 1.0, new Varargs(5), null));
+    // A native array passed as the varargs array is passed as is.
+    assertEquals(2, countNativeObjects(new NativeObj[] {new NativeObj(), new NativeObj()}));
+    // Narrow primitives are widened, preserving the sign of bytes and shorts but not of chars.
+    assertEquals(-1, sumNativeBytes((byte) 1, (byte) -2));
+    assertEquals(-1, sumNativeShorts((short) 1000, (short) -1001));
+    assertEquals(65632, sumNativeChars('\uffff', 'a'));
+    assertEquals(3.75, sumNativeFloats(1.5f, 2.25f));
+    assertEquals(7, sumNativeFunctions(() -> 3, () -> 4));
+    int[] nullInts = null;
+    assertThrowsNullPointerException(() -> sumNativeInts(nullInts));
+    assertThrowsNullPointerException(() -> sumNativeInts(null));
+    assertThrowsNullPointerException(() -> sumNativeInts((int[]) null));
   }
 }

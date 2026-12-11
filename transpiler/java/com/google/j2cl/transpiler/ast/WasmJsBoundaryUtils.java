@@ -21,6 +21,7 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.collect.Streams;
 import com.google.j2cl.common.SourcePosition;
+import com.google.j2cl.transpiler.ast.MethodDescriptor.ParameterDescriptor;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -351,6 +352,31 @@ public class WasmJsBoundaryUtils {
           .toNullable(typeDescriptor.isNullable());
     }
     return typeDescriptor;
+  }
+
+  /** Converts the given argument for the given parameter to a JS type which can be passed to JS. */
+  public static Expression convertToExternal(
+      Expression expression, ParameterDescriptor parameterDescriptor, boolean isExport) {
+    // A varargs array crosses the boundary as a JS array that the JS import spreads
+    // (`...$varargs`):
+    //   - arrays of native types (e.g. `NativeType...`) already are JS arrays and are passed as is
+    //     by the regular conversion below;
+    //   - arrays of all other types that can cross the boundary (e.g. `int...`, `String...`,
+    //     `Object...`) are Wasm arrays that need to be copied into a JS array.
+    //
+    // The type of the parameter determines whether a conversion might be needed, and the type of
+    // the argument whether it is actually performed.
+    if (parameterDescriptor.isVarargs()
+        && parameterDescriptor.getTypeDescriptor().toRawTypeDescriptor()
+            instanceof ArrayTypeDescriptor arrayTypeDescriptor
+        && !arrayTypeDescriptor.isNativeJsArray()) {
+      // Avoid conversion if the argument is already a JS array (including WasmExtern from
+      // NormalizeArrayCreationsWasm) or null.
+      return expression instanceof NullLiteral || expression.getRuntimeTypeDescriptor().isNative()
+          ? expression
+          : RuntimeMethods.createWasmArrayToJsMethodCall(expression);
+    }
+    return convertToExternal(expression, parameterDescriptor.getTypeDescriptor(), isExport);
   }
 
   /** Converts the given expression to a JS type which can be passed to JS. */

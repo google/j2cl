@@ -196,3 +196,30 @@ exports.createPrefixVarargsFunction = function() {
       ':' +
       args.map((r) => (/** @type {!RegExp} */ (r)).source).join(',');
 };
+
+/**
+ * @return {!Function}
+ * @public
+ */
+exports.createIntVarargsFunction = function() {
+  return (n, ...nums) => nums.reduce((acc, v) => acc + v, n);
+};
+
+/**
+ * @return {!Function}
+ * @public
+ */
+exports.createStringVarargsFunction = function() {
+  return (...items) => items.map((s) => s == null ? 'null' : s).join(',');
+};
+
+/**
+ * @return {!Function}
+ * @public
+ */
+exports.createObjectVarargsFunction = function() {
+  return (...items) => items.length +
+      (items.length === 0 ?
+           '' :
+           ':' + items.map((v) => v == null ? 'null' : String(v)).join(','));
+};

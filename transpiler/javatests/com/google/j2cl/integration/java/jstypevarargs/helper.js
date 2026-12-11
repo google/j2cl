@@ -14,6 +14,7 @@
 
 goog.module('jstypevarargs.helper');
 
+const Long = goog.require('goog.math.Long');
 const Varargs = goog.require('jstypevarargs.Main.Varargs');
 
 /**
@@ -72,4 +73,72 @@ exports.callJsFunction = function(a) {
  */
 exports.countArgs = function(...values) {
   return values.length;
+};
+
+/**
+ * @param {...number} values
+ * @return {number}
+ */
+exports.sumNativeInts = function(...values) {
+  return values.reduce((acc, v) => acc + v, 0);
+};
+
+/**
+ * @param {...number} values
+ * @return {number}
+ */
+exports.sumNativeDoubles = function(...values) {
+  return values.reduce((acc, v) => acc + v, 0);
+};
+
+/**
+ * @param {...!Long} values
+ * @return {!Long}
+ */
+exports.sumNativeLongs = function(...values) {
+  return values.reduce((acc, v) => acc.add(v), Long.fromNumber(0));
+};
+
+/**
+ * @param {...boolean} values
+ * @return {number}
+ */
+exports.countNativeTrues = function(...values) {
+  // TODO(b/584395594): We can't really count the number of trues because
+  // primitive booleans cross the boundary as 0 or 1.
+  return values.filter((v) => !!v).length;
+};
+
+/**
+ * @param {...?string} values
+ * @return {string}
+ */
+exports.joinNativeStrings = function(...values) {
+  return values.map((v) => v == null ? 'null' : v).join(',');
+};
+
+/**
+ * @param {...*} values
+ * @return {number}
+ */
+exports.countNativeObjects = function(...values) {
+  return values.length;
+};
+
+/**
+ * @param {...function():number} functions
+ * @return {number}
+ */
+exports.sumNativeFunctions = function(...functions) {
+  return functions.reduce((acc, f) => acc + f(), 0);
+};
+
+/**
+ * Describes each argument as either an array with its length or a plain value.
+ * @param {...*} values
+ * @return {string}
+ */
+exports.describeArgs = function(...values) {
+  return values.map((v) => Array.isArray(v) ? 'array:' + v.length : 'value')
+      .join(',');
 };

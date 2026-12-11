@@ -76,6 +76,16 @@ public final class J2wasmJsInteropRestrictionsCheckerTest extends TestCase {
           static native MyNative test(MyNative c);
           @JsMethod
           static native MyJsFunction testJsFunction(MyJsFunction f);
+          @JsMethod
+          static native void testPrimitiveVarargs(int... a);
+          @JsMethod
+          static native void testStringVarargs(String... a);
+          @JsMethod
+          static native void testBoxedVarargs(Double... a);
+          @JsMethod
+          static native void testObjectVarargs(Object... a);
+          @JsMethod
+          static native void testJsFunctionVarargs(MyJsFunction... a);
         }
         class MyNonNative2<T extends MyNative> {
           T field;

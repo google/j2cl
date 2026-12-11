@@ -41,6 +41,23 @@ abstract class WasmArray implements Serializable, Cloneable {
    */
   abstract void sort(int fromIndex, int toIndex);
 
+  // Overloads that store an element in a JS array; overload resolution selects the one for the
+  // element type, and references and longs are converted to JS as they cross the boundary.
+  @JsMethod(namespace = "j2wasm.ArrayUtils", name = "setArrayAt")
+  static native void setJsArrayAt(WasmExtern jsArray, int index, Object value);
+
+  @JsMethod(namespace = "j2wasm.ArrayUtils", name = "setArrayAt")
+  static native void setJsArrayAt(WasmExtern jsArray, int index, int value);
+
+  @JsMethod(namespace = "j2wasm.ArrayUtils", name = "setArrayAt")
+  static native void setJsArrayAt(WasmExtern jsArray, int index, long value);
+
+  @JsMethod(namespace = "j2wasm.ArrayUtils", name = "setArrayAt")
+  static native void setJsArrayAt(WasmExtern jsArray, int index, double value);
+
+  @JsMethod(namespace = "j2wasm.ArrayUtils", name = "setArrayAt")
+  static native void setJsArrayAt(WasmExtern jsArray, int index, boolean value);
+
   public static Object[] createMultiDimensional(int[] dimensionLengths, int leafType) {
     return (Object[]) createRecursively(dimensionLengths, 0, leafType);
   }

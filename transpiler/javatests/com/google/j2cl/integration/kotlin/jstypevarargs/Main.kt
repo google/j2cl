@@ -36,6 +36,8 @@ fun main(vararg args: String) {
   // testCallVarargsWithNull()
   testUnboxedType()
   testOverloadedNativeVarargs()
+  testNativeArrayVarargs()
+  testNativeVarargsComponentTypes()
   QualifiedSuperMethodCall.test()
 }
 
@@ -364,4 +366,91 @@ private fun testOverloadedNativeVarargs() {
   assertEquals(1, countArgs(o))
   assertEquals(3, countArgs(o, o, o))
   assertEquals(3, countArgs(42, o, o))
+}
+
+@JsMethod(namespace = "jstypevarargs.helper", name = "describeArgs")
+private external fun describeNativeArrayArgs(vararg arrays: Array<NativeObj>): String
+
+@JsMethod(namespace = "jstypevarargs.helper", name = "describeArgs")
+private external fun describeObjectArgs(vararg values: Any?): String
+
+@JsMethod(namespace = "jstypevarargs.helper", name = "describeArgs")
+private external fun <T> describeGenericArgs(vararg values: T): String
+
+private fun testNativeArrayVarargs() {
+  val o = NativeObj()
+  val one = arrayOf(o)
+  val two = arrayOf(o, o)
+  // Native arrays passed to a varargs of native arrays are elements.
+  assertEquals("array:1,array:2", describeNativeArrayArgs(one, two))
+  assertEquals("array:2", describeNativeArrayArgs(two))
+  // A spread array of native arrays is the varargs array.
+  assertEquals("array:1,array:2", describeNativeArrayArgs(*arrayOf(one, two)))
+  // A native array is the varargs array only when spread.
+  assertEquals("value,value", describeObjectArgs(*two))
+  assertEquals("value,value", describeObjectArgs(*arrayOfNulls<NativeObj>(2)))
+  assertEquals("", describeObjectArgs(*emptyArray<NativeObj>()))
+  assertEquals("array:2,value", describeObjectArgs(two, o))
+  assertEquals("array:2", describeObjectArgs(two))
+  // The same applies when the component type is a type variable.
+  assertEquals("array:1,array:2", describeGenericArgs(one, two))
+  assertEquals("array:2", describeGenericArgs(two))
+  assertEquals("value,value", describeGenericArgs(*two))
+  assertEquals("", describeGenericArgs<NativeObj>())
+}
+
+@JsMethod(namespace = "jstypevarargs.helper")
+private external fun sumNativeInts(vararg values: Int): Int
+
+@JsMethod(namespace = "jstypevarargs.helper")
+private external fun sumNativeDoubles(vararg values: Double): Double
+
+@JsMethod(namespace = "jstypevarargs.helper")
+private external fun sumNativeLongs(vararg values: Long): Long
+
+@JsMethod(namespace = "jstypevarargs.helper")
+private external fun countNativeTrues(vararg values: Boolean): Int
+
+@JsMethod(namespace = "jstypevarargs.helper")
+private external fun joinNativeStrings(vararg values: String?): String
+
+@JsMethod(namespace = "jstypevarargs.helper")
+private external fun countNativeObjects(vararg values: Any?): Int
+
+@JsMethod(namespace = "jstypevarargs.helper", name = "sumNativeInts")
+private external fun sumNativeBytes(vararg values: Byte): Int
+
+@JsMethod(namespace = "jstypevarargs.helper", name = "sumNativeInts")
+private external fun sumNativeShorts(vararg values: Short): Int
+
+@JsMethod(namespace = "jstypevarargs.helper", name = "sumNativeInts")
+private external fun sumNativeChars(vararg values: Char): Int
+
+@JsMethod(namespace = "jstypevarargs.helper", name = "sumNativeDoubles")
+private external fun sumNativeFloats(vararg values: Float): Double
+
+@JsFunction
+fun interface IntSupplier {
+  fun get(): Int
+}
+
+@JsMethod(namespace = "jstypevarargs.helper")
+private external fun sumNativeFunctions(vararg functions: IntSupplier): Int
+
+private fun testNativeVarargsComponentTypes() {
+  assertEquals(0, sumNativeInts())
+  assertEquals(6, sumNativeInts(1, 2, 3))
+  assertEquals(9, sumNativeInts(*intArrayOf(4, 5)))
+  assertEquals(4.5, sumNativeDoubles(1.5, 3.0))
+  assertEquals(3000000000000L, sumNativeLongs(1000000000000L, 2000000000000L))
+  assertEquals(2, countNativeTrues(true, false, true))
+  assertEquals("a,null,b", joinNativeStrings("a", null, "b"))
+  assertEquals(4, countNativeObjects("x", 1.0, Varargs(5), null))
+  // Narrow primitives are widened, preserving the sign of bytes and shorts but not of chars.
+  assertEquals(-1, sumNativeBytes(1, -2))
+  assertEquals(-1, sumNativeShorts(1000, -1001))
+  assertEquals(65632, sumNativeChars('\uffff', 'a'))
+  assertEquals(3.75, sumNativeFloats(1.5f, 2.25f))
+  assertEquals(7, sumNativeFunctions(IntSupplier { 3 }, IntSupplier { 4 }))
+  // A null varargs array cannot be tested in Kotlin since a nullable array cannot be spread.
 }

@@ -118,8 +118,8 @@ public class InsertWasmJsBoundaryConversions extends NormalizationPass {
                     .setArguments(
                         Streams.zip(
                                 invocation.getArguments().stream(),
-                                methodDescriptor.getParameterTypeDescriptors().stream(),
-                                InsertWasmJsBoundaryConversions::convertToExternal)
+                                methodDescriptor.getParameterDescriptors().stream(),
+                                InsertWasmJsBoundaryConversions::convertParameterToExternal)
                             .collect(toImmutableList()))
                     .setTarget(createNativeImportMethodDescriptor(methodDescriptor))
                     .build();
@@ -223,9 +223,10 @@ public class InsertWasmJsBoundaryConversions extends NormalizationPass {
     return WasmJsBoundaryUtils.getExternalType(typeDescriptor, /* isExport= */ false);
   }
 
-  private static Expression convertToExternal(
-      Expression expression, TypeDescriptor typeDescriptor) {
-    return WasmJsBoundaryUtils.convertToExternal(expression, typeDescriptor, /* isExport= */ false);
+  private static Expression convertParameterToExternal(
+      Expression expression, MethodDescriptor.ParameterDescriptor parameterDescriptor) {
+    return WasmJsBoundaryUtils.convertToExternal(
+        expression, parameterDescriptor, /* isExport= */ false);
   }
 
   private static Expression convertToInternal(
