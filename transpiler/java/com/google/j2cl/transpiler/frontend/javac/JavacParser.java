@@ -34,6 +34,7 @@ import com.sun.source.util.TaskEvent;
 import com.sun.source.util.TaskListener;
 import com.sun.tools.javac.api.JavacTaskImpl;
 import com.sun.tools.javac.api.JavacTool;
+import com.sun.tools.javac.code.ClassFinder;
 import com.sun.tools.javac.file.CacheFSInfo;
 import com.sun.tools.javac.file.FSInfo;
 import com.sun.tools.javac.file.JavacFileManager;
@@ -47,6 +48,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -221,6 +223,10 @@ public class JavacParser {
     // Register the cancellation-aware compiler components to ensure that cancellation is checked
     // during parsing and type checking.
     CancellationChecker.register(context, problems);
+    // Restrict ClassFinder package lookups to .class files so javac does not implicitly parse and
+    // transpile .java files found on CLASS_PATH. (Setting an empty SOURCE_PATH instead would break
+    // single-module compilations with module-info.java via Modules.checkSourceLocation.)
+    ClassOnlyClassFinder.register(context);
     context.put(DiagnosticListener.class, new DiagnosticCollector<JavaFileObject>());
     // Disable JAR manifest Class-Path expansion. Setting expandJarClassPaths=false is honored by
     // JDKs that support it (skipping both manifest reads and path canonicalization in Locations),
@@ -370,6 +376,21 @@ public class JavacParser {
             FatalError.INCOMPATIBLE_ANNOTATION_FOUND_IN_COMPILE,
             forbiddenAnnotation);
       }
+    }
+  }
+
+  private static final class ClassOnlyClassFinder extends ClassFinder {
+    static void register(Context context) {
+      context.put(classFinderKey, (Context.Factory<ClassFinder>) ClassOnlyClassFinder::new);
+    }
+
+    private ClassOnlyClassFinder(Context context) {
+      super(context);
+    }
+
+    @Override
+    protected EnumSet<JavaFileObject.Kind> getPackageFileKinds() {
+      return EnumSet.of(JavaFileObject.Kind.CLASS);
     }
   }
 }

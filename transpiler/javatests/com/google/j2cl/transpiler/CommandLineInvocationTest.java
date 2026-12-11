@@ -17,12 +17,15 @@ package com.google.j2cl.transpiler;
 
 import static com.google.j2cl.transpiler.TranspilerTester.newTester;
 import static com.google.j2cl.transpiler.TranspilerTester.newTesterWithDefaults;
+import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+import java.util.zip.ZipOutputStream;
 import junit.framework.TestCase;
 
 /** End to end test for command line invocations. */
@@ -450,5 +453,45 @@ public class CommandLineInvocationTest extends TestCase {
               @MyIncompatible public void incompatibleMethod() {}
             }
             """);
+  }
+
+  public void testClasspathJavaSourcesAreNotCompiled() throws IOException {
+    Path cpJar = Files.createTempFile("classpath_sources", ".jar");
+    try (ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(cpJar))) {
+      zos.putNextEntry(new ZipEntry("dep/FromClasspath.java"));
+      zos.write("package dep; public class FromClasspath {}".getBytes(UTF_8));
+      zos.closeEntry();
+    }
+
+    newTesterWithDefaults()
+        .addArgs("-cp", cpJar.toString())
+        .addCompilationUnit("test.Foo", "public class Foo { dep.FromClasspath ref; }")
+        .assertTranspileFails()
+        .assertErrorsContainsSnippets("package dep does not exist");
+  }
+
+  public void testModuleInfoCompilationSucceeds() {
+    newTesterWithDefaults()
+        .addFile("module-info.java", "module test.mod {}")
+        .addCompilationUnit("test.Foo", "public class Foo {}")
+        .assertTranspileSucceeds();
+  }
+
+  public void testPatchModuleJavaSourcesAreNotCompiled() throws IOException {
+    // Only test/Foo.java is passed as a source; dep/FromPatch.java is merely present in the
+    // patch-module directory and must not be implicitly parsed and transpiled.
+    Path patchDir = Files.createTempDirectory("patch_module_sources");
+    Path foo = patchDir.resolve("test/Foo.java");
+    Files.createDirectories(foo.getParent());
+    Files.writeString(foo, "package test; public class Foo { dep.FromPatch ref; }");
+    Path fromPatch = patchDir.resolve("dep/FromPatch.java");
+    Files.createDirectories(fromPatch.getParent());
+    Files.writeString(fromPatch, "package dep; public class FromPatch {}");
+
+    newTesterWithDefaults()
+        .addJavacOptions("--patch-module", "java.base=" + patchDir)
+        .addArgs(foo.toString())
+        .assertTranspileFails()
+        .assertErrorsContainsSnippets("package dep does not exist");
   }
 }
