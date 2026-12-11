@@ -1,0 +1,66 @@
+goog.module('autobuilder.AutoBuilderWithGenerics$impl');
+
+const Record = goog.require('java.lang.Record$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let Builder = goog.forwardDeclare('autobuilder.AutoBuilderWithGenerics.Builder$impl');
+let AutoBuilder__AutoBuilderWithGenerics__Builder = goog.forwardDeclare('autobuilder.AutoBuilder_AutoBuilderWithGenerics_Builder$impl');
+
+/**
+ * @final
+ * @template T
+ */
+class AutoBuilderWithGenerics extends Record {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {T} @nodts*/
+  this.f_value__autobuilder_AutoBuilderWithGenerics_;
+ }
+ /** @nodts @template T_1 @return {Builder<T_1>} */
+ static m_builder__autobuilder_AutoBuilderWithGenerics_Builder() {
+  AutoBuilderWithGenerics.$clinit();
+  return /**@type {!AutoBuilder__AutoBuilderWithGenerics__Builder<T_1>}*/ (AutoBuilder__AutoBuilderWithGenerics__Builder.$create__());
+ }
+ /** @nodts @return {Builder<T>} */
+ m_toBuilder__autobuilder_AutoBuilderWithGenerics_Builder() {
+  return /**@type {!AutoBuilder__AutoBuilderWithGenerics__Builder<T>}*/ (AutoBuilder__AutoBuilderWithGenerics__Builder.$create__autobuilder_AutoBuilderWithGenerics(this));
+ }
+ /** @nodts @template T @return {!AutoBuilderWithGenerics<T>} */
+ static $create__java_lang_Object(/** T */ value) {
+  AutoBuilderWithGenerics.$clinit();
+  let $instance = new AutoBuilderWithGenerics();
+  $instance.$ctor__autobuilder_AutoBuilderWithGenerics__java_lang_Object__void(value);
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderWithGenerics__java_lang_Object__void(/** T */ value) {
+  this.$ctor__java_lang_Record__void();
+  this.f_value__autobuilder_AutoBuilderWithGenerics_ = value;
+  $J2CL_PRESERVE$(this.f_value__autobuilder_AutoBuilderWithGenerics_);
+ }
+ /** @nodts @return {T} */
+ m_value__java_lang_Object() {
+  return this.f_value__autobuilder_AutoBuilderWithGenerics_;
+ }
+ /** @nodts */
+ static $clinit() {
+  AutoBuilderWithGenerics.$clinit = () =>{};
+  AutoBuilderWithGenerics.$loadModules();
+  Record.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof AutoBuilderWithGenerics;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  AutoBuilder__AutoBuilderWithGenerics__Builder = goog.module.get('autobuilder.AutoBuilder_AutoBuilderWithGenerics_Builder$impl');
+ }
+}
+$Util.$setClassMetadata(AutoBuilderWithGenerics, 'autobuilder.AutoBuilderWithGenerics');
+
+exports = AutoBuilderWithGenerics;
+
+//# sourceMappingURL=AutoBuilderWithGenerics.js.map

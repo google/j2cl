@@ -1,0 +1,37 @@
+goog.module('autobuilder.ImplementingAutoBuilder.BuilderInterface$impl');
+
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let ImplementingAutoBuilder = goog.forwardDeclare('autobuilder.ImplementingAutoBuilder$impl');
+
+/**
+ * @interface
+ */
+class BuilderInterface {
+ /** @abstract @nodts @return {BuilderInterface} */
+ m_setValue__int__autobuilder_ImplementingAutoBuilder_BuilderInterface(/** number */ x) {}
+ /** @abstract @nodts @return {ImplementingAutoBuilder} */
+ m_build__autobuilder_ImplementingAutoBuilder() {}
+ /** @nodts */
+ static $clinit() {
+  BuilderInterface.$clinit = () =>{};
+  BuilderInterface.$loadModules();
+ }
+ 
+ static $markImplementor(/** Function */ ctor) {
+  ctor.prototype.$implements__autobuilder_ImplementingAutoBuilder_BuilderInterface = true;
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance != null && !!instance.$implements__autobuilder_ImplementingAutoBuilder_BuilderInterface;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+BuilderInterface.$markImplementor(/**@type {Function}*/ (BuilderInterface));
+$Util.$setClassMetadataForInterface(/**@type {Function}*/ (BuilderInterface), 'autobuilder.ImplementingAutoBuilder$BuilderInterface');
+
+exports = BuilderInterface;
+
+//# sourceMappingURL=ImplementingAutoBuilder$BuilderInterface.js.map

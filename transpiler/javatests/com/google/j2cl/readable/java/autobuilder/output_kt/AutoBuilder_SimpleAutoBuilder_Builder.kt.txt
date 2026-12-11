@@ -1,0 +1,126 @@
+// Generated from "autobuilder/AutoBuilder_SimpleAutoBuilder_Builder.java"
+@file:Suppress(
+ "ALWAYS_NULL",
+ "PARAMETER_NAME_CHANGED_ON_OVERRIDE",
+ "SENSELESS_COMPARISON",
+ "UNCHECKED_CAST",
+ "UNNECESSARY_LATEINIT",
+ "UNNECESSARY_NOT_NULL_ASSERTION",
+ "UNREACHABLE_CODE",
+ "UNUSED_ANONYMOUS_PARAMETER",
+ "UNUSED_PARAMETER",
+ "UNUSED_VARIABLE",
+ "USELESS_CAST",
+ "VARIABLE_IN_SINGLETON_WITHOUT_THREAD_LOCAL",
+ "VARIABLE_WITH_REDUNDANT_INITIALIZER",
+ "REDUNDANT_ELSE_IN_WHEN",
+ "ACCIDENTAL_OVERRIDE")
+
+package autobuilder
+
+import javaemul.lang.*
+import autobuilder.SimpleAutoBuilder
+import autobuilder.SimpleAutoBuilder.Builder
+import java.lang.IllegalStateException
+import java.lang.NullPointerException
+import java.util.Optional
+import kotlin.Boolean
+import kotlin.Byte
+import kotlin.Double
+import kotlin.Int
+import kotlin.String
+import kotlin.Suppress
+import kotlin.text.StringBuilder
+
+internal open class AutoBuilder_SimpleAutoBuilder_Builder: Builder {
+ private var intField: Int = 0
+ 
+ private var booleanField: Boolean = false
+ 
+ private var stringField: String? = null
+ 
+ private var nullableField: Double? = null
+ 
+ private var optionalField: Optional<String>? = Optional.empty<String>()
+ 
+ private var otherOptionalField: Optional<String>? = Optional.empty<String>()
+ 
+ private var set___0: Byte = 0.toByte()
+ 
+ internal constructor()
+ 
+ internal constructor(source: SimpleAutoBuilder?) {
+  this.intField = source!!.intField
+  this.booleanField = source.booleanField
+  this.stringField = source.stringField
+  this.nullableField = source.nullableField
+  this.optionalField = source.optionalField
+  this.otherOptionalField = source.otherOptionalField
+  this.set___0 = 3.toByte()
+ }
+ 
+ override fun setIntField(intField: Int): Builder? {
+  this.intField = intField
+  this.set___0 = this.set___0.toInt().or(1).toByte()
+  return this
+ }
+ 
+ override fun setBooleanField(booleanField: Boolean): Builder? {
+  this.booleanField = booleanField
+  this.set___0 = this.set___0.toInt().or(2).toByte()
+  return this
+ }
+ 
+ override fun setStringField(stringField: String?): Builder? {
+  if (stringField == null) {
+   throw NullPointerException("Null stringField")
+  }
+  this.stringField = stringField
+  return this
+ }
+ 
+ override fun setNullableField(nullableField: Double?): Builder? {
+  this.nullableField = nullableField
+  return this
+ }
+ 
+ override fun setOptionalField(optionalField: String?): Builder? {
+  this.optionalField = Optional.of<String>(
+   optionalField!!,
+  )
+  return this
+ }
+ 
+ override fun setOtherOptionalField(otherOptionalField: String?): Builder? {
+  this.otherOptionalField = Optional.of<String>(
+   otherOptionalField!!,
+  )
+  return this
+ }
+ 
+ override fun autoBuild(): SimpleAutoBuilder? {
+  if (this.set___0.toInt() != 3 || this.stringField == null) {
+   val missing: StringBuilder = StringBuilder()
+   if (this.set___0.toInt().and(1) == 0) {
+    missing.append(" intField")
+   }
+   if (this.set___0.toInt().and(2) == 0) {
+    missing.append(" booleanField")
+   }
+   if (this.stringField == null) {
+    missing.append(" stringField")
+   }
+   throw IllegalStateException(
+    "Missing required properties:" + missing,
+   )
+  }
+  return SimpleAutoBuilder(
+   this@AutoBuilder_SimpleAutoBuilder_Builder.intField,
+   this@AutoBuilder_SimpleAutoBuilder_Builder.booleanField,
+   this@AutoBuilder_SimpleAutoBuilder_Builder.stringField,
+   this@AutoBuilder_SimpleAutoBuilder_Builder.nullableField,
+   this@AutoBuilder_SimpleAutoBuilder_Builder.optionalField,
+   this@AutoBuilder_SimpleAutoBuilder_Builder.otherOptionalField,
+  )
+ }
+}

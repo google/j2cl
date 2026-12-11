@@ -1,0 +1,74 @@
+goog.module('autobuilder.AutoBuilderJsType$impl');
+
+const Record = goog.require('java.lang.Record$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let Builder = goog.forwardDeclare('autobuilder.AutoBuilderJsType.Builder$impl');
+let AutoBuilder__AutoBuilderJsType__Builder = goog.forwardDeclare('autobuilder.AutoBuilder_AutoBuilderJsType_Builder$impl');
+
+/**
+ * @final
+ */
+class AutoBuilderJsType extends Record {
+ 
+ constructor(/** number */ field, /** number */ withJsMethod, /** number */ ignored) {
+  AutoBuilderJsType.$clinit();
+  super();
+  /**@type {number} @nodts*/
+  this.f_field__autobuilder_AutoBuilderJsType_ = 0;
+  /**@type {number} @nodts*/
+  this.f_withJsMethod__autobuilder_AutoBuilderJsType_ = 0;
+  /**@type {number} @nodts*/
+  this.f_ignored__autobuilder_AutoBuilderJsType_ = 0;
+  this.$ctor__autobuilder_AutoBuilderJsType__int__int__int__void(field, withJsMethod, ignored);
+ }
+ /** @return {Builder} */
+ static builder() {
+  AutoBuilderJsType.$clinit();
+  return AutoBuilder__AutoBuilderJsType__Builder.$create__();
+ }
+ /** @return {Builder} */
+ toBuilder() {
+  return AutoBuilder__AutoBuilderJsType__Builder.$create__autobuilder_AutoBuilderJsType(this);
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderJsType__int__int__int__void(/** number */ field, /** number */ withJsMethod, /** number */ ignored) {
+  this.$ctor__java_lang_Record__void();
+  this.f_field__autobuilder_AutoBuilderJsType_ = field;
+  this.f_withJsMethod__autobuilder_AutoBuilderJsType_ = withJsMethod;
+  this.f_ignored__autobuilder_AutoBuilderJsType_ = ignored;
+  $J2CL_PRESERVE$(this.f_field__autobuilder_AutoBuilderJsType_, this.f_withJsMethod__autobuilder_AutoBuilderJsType_, this.f_ignored__autobuilder_AutoBuilderJsType_);
+ }
+ /** @return {number} */
+ get field() {
+  return this.f_field__autobuilder_AutoBuilderJsType_;
+ }
+ /** @return {number} */
+ get withJsMethod() {
+  return this.f_withJsMethod__autobuilder_AutoBuilderJsType_;
+ }
+ /** @return {number} */
+ get ignored() {
+  return this.f_ignored__autobuilder_AutoBuilderJsType_;
+ }
+ /** @nodts */
+ static $clinit() {
+  AutoBuilderJsType.$clinit = () =>{};
+  AutoBuilderJsType.$loadModules();
+  Record.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof AutoBuilderJsType;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  AutoBuilder__AutoBuilderJsType__Builder = goog.module.get('autobuilder.AutoBuilder_AutoBuilderJsType_Builder$impl');
+ }
+}
+$Util.$setClassMetadata(AutoBuilderJsType, 'autobuilder.AutoBuilderJsType');
+
+exports = AutoBuilderJsType;
+
+//# sourceMappingURL=AutoBuilderJsType.js.map

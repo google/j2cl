@@ -1,0 +1,89 @@
+goog.module('autobuilder.AutoBuilder_AutoBuilderInterface_Builder$impl');
+
+const Builder = goog.require('autobuilder.AutoBuilderInterface.Builder$impl');
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let AutoBuilderInterface = goog.forwardDeclare('autobuilder.AutoBuilderInterface$impl');
+let IllegalStateException = goog.forwardDeclare('java.lang.IllegalStateException$impl');
+let Exceptions = goog.forwardDeclare('javaemul.internal.Exceptions$impl');
+let Primitives = goog.forwardDeclare('javaemul.internal.Primitives$impl');
+
+/**
+ * @implements {Builder}
+ */
+class AutoBuilder__AutoBuilderInterface__Builder extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {number} @nodts*/
+  this.f_value__autobuilder_AutoBuilder_AutoBuilderInterface_Builder_ = 0;
+  /**@type {number} @nodts*/
+  this.f_set$0__autobuilder_AutoBuilder_AutoBuilderInterface_Builder_ = 0;
+ }
+ //Factory method corresponding to constructor 'AutoBuilder_AutoBuilderInterface_Builder()'.
+ /** @nodts @return {!AutoBuilder__AutoBuilderInterface__Builder} */
+ static $create__() {
+  AutoBuilder__AutoBuilderInterface__Builder.$clinit();
+  let $instance = new AutoBuilder__AutoBuilderInterface__Builder();
+  $instance.$ctor__autobuilder_AutoBuilder_AutoBuilderInterface_Builder__void();
+  return $instance;
+ }
+ //Initialization from constructor 'AutoBuilder_AutoBuilderInterface_Builder()'.
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilder_AutoBuilderInterface_Builder__void() {
+  this.$ctor__java_lang_Object__void();
+ }
+ //Factory method corresponding to constructor 'AutoBuilder_AutoBuilderInterface_Builder(AutoBuilderInterface)'.
+ /** @nodts @return {!AutoBuilder__AutoBuilderInterface__Builder} */
+ static $create__autobuilder_AutoBuilderInterface(/** AutoBuilderInterface */ source) {
+  AutoBuilder__AutoBuilderInterface__Builder.$clinit();
+  let $instance = new AutoBuilder__AutoBuilderInterface__Builder();
+  $instance.$ctor__autobuilder_AutoBuilder_AutoBuilderInterface_Builder__autobuilder_AutoBuilderInterface__void(source);
+  return $instance;
+ }
+ //Initialization from constructor 'AutoBuilder_AutoBuilderInterface_Builder(AutoBuilderInterface)'.
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilder_AutoBuilderInterface_Builder__autobuilder_AutoBuilderInterface__void(/** AutoBuilderInterface */ source) {
+  this.$ctor__java_lang_Object__void();
+  this.f_value__autobuilder_AutoBuilder_AutoBuilderInterface_Builder_ = source.m_value__int();
+  this.f_set$0__autobuilder_AutoBuilder_AutoBuilderInterface_Builder_ = 1;
+ }
+ /** @override @nodts @return {Builder} */
+ m_setValue__int__autobuilder_AutoBuilderInterface_Builder(/** number */ value) {
+  this.f_value__autobuilder_AutoBuilder_AutoBuilderInterface_Builder_ = value;
+  this.f_set$0__autobuilder_AutoBuilder_AutoBuilderInterface_Builder_ = Primitives.m_narrowIntToByte__int__int(this.f_set$0__autobuilder_AutoBuilder_AutoBuilderInterface_Builder_ | 1);
+  return this;
+ }
+ /** @override @nodts @return {AutoBuilderInterface} */
+ m_build__autobuilder_AutoBuilderInterface() {
+  if (this.f_set$0__autobuilder_AutoBuilder_AutoBuilderInterface_Builder_ != 1) {
+   throw Exceptions.m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject(IllegalStateException.$create__());
+  }
+  return AutoBuilderInterface.$create__int(this.f_value__autobuilder_AutoBuilder_AutoBuilderInterface_Builder_);
+ }
+ /** @nodts */
+ static $clinit() {
+  AutoBuilder__AutoBuilderInterface__Builder.$clinit = () =>{};
+  AutoBuilder__AutoBuilderInterface__Builder.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof AutoBuilder__AutoBuilderInterface__Builder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  AutoBuilderInterface = goog.module.get('autobuilder.AutoBuilderInterface$impl');
+  IllegalStateException = goog.module.get('java.lang.IllegalStateException$impl');
+  Exceptions = goog.module.get('javaemul.internal.Exceptions$impl');
+  Primitives = goog.module.get('javaemul.internal.Primitives$impl');
+ }
+}
+Builder.$markImplementor(AutoBuilder__AutoBuilderInterface__Builder);
+$Util.$setClassMetadata(AutoBuilder__AutoBuilderInterface__Builder, 'autobuilder.AutoBuilder_AutoBuilderInterface_Builder');
+
+exports = AutoBuilder__AutoBuilderInterface__Builder;
+
+//# sourceMappingURL=AutoBuilder_AutoBuilderInterface_Builder.js.map

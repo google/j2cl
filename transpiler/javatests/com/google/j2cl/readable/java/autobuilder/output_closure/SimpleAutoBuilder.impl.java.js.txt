@@ -1,0 +1,101 @@
+goog.module('autobuilder.SimpleAutoBuilder$impl');
+
+const Record = goog.require('java.lang.Record$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let AutoBuilder__SimpleAutoBuilder__Builder = goog.forwardDeclare('autobuilder.AutoBuilder_SimpleAutoBuilder_Builder$impl');
+let Builder = goog.forwardDeclare('autobuilder.SimpleAutoBuilder.Builder$impl');
+let Optional = goog.forwardDeclare('java.util.Optional$impl');
+
+/**
+ * @final
+ */
+class SimpleAutoBuilder extends Record {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {number} @nodts*/
+  this.f_intField__autobuilder_SimpleAutoBuilder_ = 0;
+  /**@type {boolean} @nodts*/
+  this.f_booleanField__autobuilder_SimpleAutoBuilder_ = false;
+  /**@type {?string} @nodts*/
+  this.f_stringField__autobuilder_SimpleAutoBuilder_;
+  /**@type {?number} @nodts*/
+  this.f_nullableField__autobuilder_SimpleAutoBuilder_;
+  /**@type {Optional<?string>} @nodts*/
+  this.f_optionalField__autobuilder_SimpleAutoBuilder_;
+  /**@type {Optional<?string>} @nodts*/
+  this.f_otherOptionalField__autobuilder_SimpleAutoBuilder_;
+ }
+ /** @nodts @return {Builder} */
+ static m_builder__autobuilder_SimpleAutoBuilder_Builder() {
+  SimpleAutoBuilder.$clinit();
+  return AutoBuilder__SimpleAutoBuilder__Builder.$create__();
+ }
+ /** @nodts @return {Builder} */
+ m_toBuilder__autobuilder_SimpleAutoBuilder_Builder() {
+  return AutoBuilder__SimpleAutoBuilder__Builder.$create__autobuilder_SimpleAutoBuilder(this);
+ }
+ /** @nodts @return {!SimpleAutoBuilder} */
+ static $create__int__boolean__java_lang_String__java_lang_Double__java_util_Optional__java_util_Optional(/** number */ intField, /** boolean */ booleanField, /** ?string */ stringField, /** ?number */ nullableField, /** Optional<?string> */ optionalField, /** Optional<?string> */ otherOptionalField) {
+  SimpleAutoBuilder.$clinit();
+  let $instance = new SimpleAutoBuilder();
+  $instance.$ctor__autobuilder_SimpleAutoBuilder__int__boolean__java_lang_String__java_lang_Double__java_util_Optional__java_util_Optional__void(intField, booleanField, stringField, nullableField, optionalField, otherOptionalField);
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__autobuilder_SimpleAutoBuilder__int__boolean__java_lang_String__java_lang_Double__java_util_Optional__java_util_Optional__void(/** number */ intField, /** boolean */ booleanField, /** ?string */ stringField, /** ?number */ nullableField, /** Optional<?string> */ optionalField, /** Optional<?string> */ otherOptionalField) {
+  this.$ctor__java_lang_Record__void();
+  this.f_intField__autobuilder_SimpleAutoBuilder_ = intField;
+  this.f_booleanField__autobuilder_SimpleAutoBuilder_ = booleanField;
+  this.f_stringField__autobuilder_SimpleAutoBuilder_ = stringField;
+  this.f_nullableField__autobuilder_SimpleAutoBuilder_ = nullableField;
+  this.f_optionalField__autobuilder_SimpleAutoBuilder_ = optionalField;
+  this.f_otherOptionalField__autobuilder_SimpleAutoBuilder_ = otherOptionalField;
+  $J2CL_PRESERVE$(this.f_intField__autobuilder_SimpleAutoBuilder_, this.f_booleanField__autobuilder_SimpleAutoBuilder_, this.f_stringField__autobuilder_SimpleAutoBuilder_, this.f_nullableField__autobuilder_SimpleAutoBuilder_, this.f_optionalField__autobuilder_SimpleAutoBuilder_, this.f_otherOptionalField__autobuilder_SimpleAutoBuilder_);
+ }
+ /** @nodts @return {number} */
+ m_intField__int() {
+  return this.f_intField__autobuilder_SimpleAutoBuilder_;
+ }
+ /** @nodts @return {boolean} */
+ m_booleanField__boolean() {
+  return this.f_booleanField__autobuilder_SimpleAutoBuilder_;
+ }
+ /** @nodts @return {?string} */
+ m_stringField__java_lang_String() {
+  return this.f_stringField__autobuilder_SimpleAutoBuilder_;
+ }
+ /** @nodts @return {?number} */
+ m_nullableField__java_lang_Double() {
+  return this.f_nullableField__autobuilder_SimpleAutoBuilder_;
+ }
+ /** @nodts @return {Optional<?string>} */
+ m_optionalField__java_util_Optional() {
+  return this.f_optionalField__autobuilder_SimpleAutoBuilder_;
+ }
+ /** @nodts @return {Optional<?string>} */
+ m_otherOptionalField__java_util_Optional() {
+  return this.f_otherOptionalField__autobuilder_SimpleAutoBuilder_;
+ }
+ /** @nodts */
+ static $clinit() {
+  SimpleAutoBuilder.$clinit = () =>{};
+  SimpleAutoBuilder.$loadModules();
+  Record.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof SimpleAutoBuilder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  AutoBuilder__SimpleAutoBuilder__Builder = goog.module.get('autobuilder.AutoBuilder_SimpleAutoBuilder_Builder$impl');
+ }
+}
+$Util.$setClassMetadata(SimpleAutoBuilder, 'autobuilder.SimpleAutoBuilder');
+
+exports = SimpleAutoBuilder;
+
+//# sourceMappingURL=SimpleAutoBuilder.js.map

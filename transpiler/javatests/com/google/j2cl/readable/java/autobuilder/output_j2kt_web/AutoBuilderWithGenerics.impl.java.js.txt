@@ -1,0 +1,79 @@
+goog.module('autobuilder.AutoBuilderWithGenerics$impl');
+
+const Record = goog.require('java.lang.Record$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let Builder = goog.forwardDeclare('autobuilder.AutoBuilderWithGenerics.Builder$impl');
+let AutoBuilder__AutoBuilderWithGenerics__Builder = goog.forwardDeclare('autobuilder.AutoBuilder_AutoBuilderWithGenerics_Builder$impl');
+
+/**
+ * @final
+ * @template T
+ */
+class AutoBuilderWithGenerics extends Record {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {T} @nodts*/
+  this.f_value__autobuilder_AutoBuilderWithGenerics_;
+ }
+ /** @nodts @template T @return {!AutoBuilderWithGenerics<T>} */
+ static $create__java_lang_Object(/** T */ value) {
+  AutoBuilderWithGenerics.$clinit();
+  let $instance = new AutoBuilderWithGenerics();
+  $instance.$ctor__autobuilder_AutoBuilderWithGenerics__java_lang_Object__void(value);
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderWithGenerics__java_lang_Object__void(/** T */ value) {
+  this.$ctor__java_lang_Record__void();
+  this.f_value__autobuilder_AutoBuilderWithGenerics_ = value;
+  $J2CL_PRESERVE$(this.f_value__autobuilder_AutoBuilderWithGenerics_);
+ }
+ /** @final @nodts @return {T} */
+ m_value__java_lang_Object() {
+  return this.f_value__autobuilder_AutoBuilderWithGenerics_;
+ }
+ /** @final @nodts @return {Builder<T>} */
+ m_toBuilder__autobuilder_AutoBuilderWithGenerics_Builder() {
+  return /**@type {!AutoBuilder__AutoBuilderWithGenerics__Builder<T>}*/ (AutoBuilder__AutoBuilderWithGenerics__Builder.$create__autobuilder_AutoBuilderWithGenerics(this));
+ }
+ /** @final @nodts @return {T} */
+ m_component1__java_lang_Object() {
+  return this.f_value__autobuilder_AutoBuilderWithGenerics_;
+ }
+ /** @final @nodts @return {!AutoBuilderWithGenerics<T>} */
+ m_copy__java_lang_Object__autobuilder_AutoBuilderWithGenerics(/** T */ value) {
+  return /**@type {!AutoBuilderWithGenerics<T>}*/ (AutoBuilderWithGenerics.$create__java_lang_Object(value));
+ }
+ /** @nodts @template T_1 @return {!AutoBuilderWithGenerics<T_1>} */
+ static m_copy$default__autobuilder_AutoBuilderWithGenerics__java_lang_Object__autobuilder_AutoBuilderWithGenerics(/** !AutoBuilderWithGenerics<T_1> */ $this, /** T_1= */ value) {
+  let value$defaulted = $Util.$isUndefined(value) ? $this.f_value__autobuilder_AutoBuilderWithGenerics_ : value;
+  return $this.m_copy__java_lang_Object__autobuilder_AutoBuilderWithGenerics(value$defaulted);
+ }
+ /** @nodts @template T_1 @return {Builder<T_1>} */
+ static m_builder__autobuilder_AutoBuilderWithGenerics_Builder() {
+  AutoBuilderWithGenerics.$clinit();
+  return /**@type {!AutoBuilder__AutoBuilderWithGenerics__Builder<?>}*/ (AutoBuilder__AutoBuilderWithGenerics__Builder.$create__());
+ }
+ /** @nodts */
+ static $clinit() {
+  AutoBuilderWithGenerics.$clinit = () =>{};
+  AutoBuilderWithGenerics.$loadModules();
+  Record.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof AutoBuilderWithGenerics;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  AutoBuilder__AutoBuilderWithGenerics__Builder = goog.module.get('autobuilder.AutoBuilder_AutoBuilderWithGenerics_Builder$impl');
+ }
+}
+$Util.$setClassMetadata(AutoBuilderWithGenerics, 'autobuilder.AutoBuilderWithGenerics');
+
+exports = AutoBuilderWithGenerics;
+
+//# sourceMappingURL=AutoBuilderWithGenerics.js.map

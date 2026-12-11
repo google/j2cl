@@ -1,0 +1,40 @@
+goog.module('autobuilder.EmptyAutoBuilder.Builder$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let EmptyAutoBuilder = goog.forwardDeclare('autobuilder.EmptyAutoBuilder$impl');
+
+/**
+ * @abstract
+ */
+class Builder extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts */
+ $ctor__autobuilder_EmptyAutoBuilder_Builder__void() {
+  this.$ctor__java_lang_Object__void();
+ }
+ /** @abstract @nodts @return {EmptyAutoBuilder} */
+ m_build__autobuilder_EmptyAutoBuilder() {}
+ /** @nodts */
+ static $clinit() {
+  Builder.$clinit = () =>{};
+  Builder.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof Builder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(Builder, 'autobuilder.EmptyAutoBuilder$Builder');
+
+exports = Builder;
+
+//# sourceMappingURL=EmptyAutoBuilder$Builder.js.map

@@ -1,0 +1,50 @@
+goog.module('autobuilder.AutoBuilderWithConstructors.NonTrivialSuperBuilder$impl');
+
+const SuperWithArg = goog.require('autobuilder.AutoBuilderWithConstructors.SuperWithArg$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let Value = goog.forwardDeclare('autobuilder.AutoBuilderWithConstructors.Value$impl');
+let AutoBuilder__AutoBuilderWithConstructors__NonTrivialSuperBuilder = goog.forwardDeclare('autobuilder.AutoBuilder_AutoBuilderWithConstructors_NonTrivialSuperBuilder$impl');
+
+/**
+ * @abstract
+ */
+class NonTrivialSuperBuilder extends SuperWithArg {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderWithConstructors_NonTrivialSuperBuilder__void() {
+  this.$ctor__autobuilder_AutoBuilderWithConstructors_SuperWithArg__int__void(1);
+ }
+ /** @abstract @nodts @return {NonTrivialSuperBuilder} */
+ m_setX__int__autobuilder_AutoBuilderWithConstructors_NonTrivialSuperBuilder(/** number */ x) {}
+ /** @abstract @nodts @return {Value} */
+ m_build__autobuilder_AutoBuilderWithConstructors_Value() {}
+ /** @nodts @return {NonTrivialSuperBuilder} */
+ static m_builder__autobuilder_AutoBuilderWithConstructors_NonTrivialSuperBuilder() {
+  NonTrivialSuperBuilder.$clinit();
+  return AutoBuilder__AutoBuilderWithConstructors__NonTrivialSuperBuilder.$create__();
+ }
+ /** @nodts */
+ static $clinit() {
+  NonTrivialSuperBuilder.$clinit = () =>{};
+  NonTrivialSuperBuilder.$loadModules();
+  SuperWithArg.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof NonTrivialSuperBuilder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  AutoBuilder__AutoBuilderWithConstructors__NonTrivialSuperBuilder = goog.module.get('autobuilder.AutoBuilder_AutoBuilderWithConstructors_NonTrivialSuperBuilder$impl');
+ }
+}
+$Util.$setClassMetadata(NonTrivialSuperBuilder, 'autobuilder.AutoBuilderWithConstructors$NonTrivialSuperBuilder');
+
+exports = NonTrivialSuperBuilder;
+
+//# sourceMappingURL=AutoBuilderWithConstructors$NonTrivialSuperBuilder.js.map

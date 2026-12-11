@@ -1,0 +1,48 @@
+goog.module('autobuilder.AutoBuilder_EmptyAutoBuilder_Builder$impl');
+
+const Builder = goog.require('autobuilder.EmptyAutoBuilder.Builder$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let EmptyAutoBuilder = goog.forwardDeclare('autobuilder.EmptyAutoBuilder$impl');
+
+class AutoBuilder__EmptyAutoBuilder__Builder extends Builder {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts @return {!AutoBuilder__EmptyAutoBuilder__Builder} */
+ static $create__() {
+  AutoBuilder__EmptyAutoBuilder__Builder.$clinit();
+  let $instance = new AutoBuilder__EmptyAutoBuilder__Builder();
+  $instance.$ctor__autobuilder_AutoBuilder_EmptyAutoBuilder_Builder__void();
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilder_EmptyAutoBuilder_Builder__void() {
+  this.$ctor__autobuilder_EmptyAutoBuilder_Builder__void();
+ }
+ /** @override @nodts @return {EmptyAutoBuilder} */
+ m_build__autobuilder_EmptyAutoBuilder() {
+  return EmptyAutoBuilder.$create__();
+ }
+ /** @nodts */
+ static $clinit() {
+  AutoBuilder__EmptyAutoBuilder__Builder.$clinit = () =>{};
+  AutoBuilder__EmptyAutoBuilder__Builder.$loadModules();
+  Builder.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof AutoBuilder__EmptyAutoBuilder__Builder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  EmptyAutoBuilder = goog.module.get('autobuilder.EmptyAutoBuilder$impl');
+ }
+}
+$Util.$setClassMetadata(AutoBuilder__EmptyAutoBuilder__Builder, 'autobuilder.AutoBuilder_EmptyAutoBuilder_Builder');
+
+exports = AutoBuilder__EmptyAutoBuilder__Builder;
+
+//# sourceMappingURL=AutoBuilder_EmptyAutoBuilder_Builder.js.map

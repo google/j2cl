@@ -1,0 +1,50 @@
+goog.module('autobuilder.ExtendingAutoBuilder.Builder$impl');
+
+const BaseBuilder = goog.require('autobuilder.BaseBuilder$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let ExtendingAutoBuilder = goog.forwardDeclare('autobuilder.ExtendingAutoBuilder$impl');
+
+/**
+ * @abstract
+ * @extends {BaseBuilder<ExtendingAutoBuilder>}
+ */
+class Builder extends BaseBuilder {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts */
+ $ctor__autobuilder_ExtendingAutoBuilder_Builder__void() {
+  this.$ctor__autobuilder_BaseBuilder__void();
+ }
+ /** @abstract @nodts @return {Builder} */
+ m_setBooleanField__boolean__autobuilder_ExtendingAutoBuilder_Builder(/** boolean */ x) {}
+ /** @abstract @nodts @return {Builder} */
+ m_setStringField__java_lang_String__autobuilder_ExtendingAutoBuilder_Builder(/** ?string */ x) {}
+ /** @abstract @nodts @return {ExtendingAutoBuilder} */
+ m_build__autobuilder_ExtendingAutoBuilder() {}
+ //Bridge method.
+ /** @final @override @nodts @return {ExtendingAutoBuilder} */
+ m_build__java_lang_Object() {
+  return this.m_build__autobuilder_ExtendingAutoBuilder();
+ }
+ /** @nodts */
+ static $clinit() {
+  Builder.$clinit = () =>{};
+  Builder.$loadModules();
+  BaseBuilder.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof Builder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(Builder, 'autobuilder.ExtendingAutoBuilder$Builder');
+
+exports = Builder;
+
+//# sourceMappingURL=ExtendingAutoBuilder$Builder.js.map

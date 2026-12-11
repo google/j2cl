@@ -1,0 +1,43 @@
+goog.module('autobuilder.AutoBuilderWithConstructors$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+/**
+ * @final
+ */
+class AutoBuilderWithConstructors extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts @return {!AutoBuilderWithConstructors} */
+ static $create__() {
+  AutoBuilderWithConstructors.$clinit();
+  let $instance = new AutoBuilderWithConstructors();
+  $instance.$ctor__autobuilder_AutoBuilderWithConstructors__void();
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderWithConstructors__void() {
+  this.$ctor__java_lang_Object__void();
+ }
+ /** @nodts */
+ static $clinit() {
+  AutoBuilderWithConstructors.$clinit = () =>{};
+  AutoBuilderWithConstructors.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof AutoBuilderWithConstructors;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(AutoBuilderWithConstructors, 'autobuilder.AutoBuilderWithConstructors');
+
+exports = AutoBuilderWithConstructors;
+
+//# sourceMappingURL=AutoBuilderWithConstructors.js.map

@@ -1,0 +1,53 @@
+goog.module('autobuilder.AutoBuilderWithConstructors.NonEmptyConstructorBuilder$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let Value = goog.forwardDeclare('autobuilder.AutoBuilderWithConstructors.Value$impl');
+let AutoBuilder__AutoBuilderWithConstructors__NonEmptyConstructorBuilder = goog.forwardDeclare('autobuilder.AutoBuilder_AutoBuilderWithConstructors_NonEmptyConstructorBuilder$impl');
+
+/**
+ * @abstract
+ */
+class NonEmptyConstructorBuilder extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {number} @nodts*/
+  this.f_initializedField__autobuilder_AutoBuilderWithConstructors_NonEmptyConstructorBuilder = 0;
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderWithConstructors_NonEmptyConstructorBuilder__void() {
+  this.$ctor__java_lang_Object__void();
+  this.f_initializedField__autobuilder_AutoBuilderWithConstructors_NonEmptyConstructorBuilder = 42;
+ }
+ /** @abstract @nodts @return {NonEmptyConstructorBuilder} */
+ m_setX__int__autobuilder_AutoBuilderWithConstructors_NonEmptyConstructorBuilder(/** number */ x) {}
+ /** @abstract @nodts @return {Value} */
+ m_build__autobuilder_AutoBuilderWithConstructors_Value() {}
+ /** @nodts @return {NonEmptyConstructorBuilder} */
+ static m_builder__autobuilder_AutoBuilderWithConstructors_NonEmptyConstructorBuilder() {
+  NonEmptyConstructorBuilder.$clinit();
+  return AutoBuilder__AutoBuilderWithConstructors__NonEmptyConstructorBuilder.$create__();
+ }
+ /** @nodts */
+ static $clinit() {
+  NonEmptyConstructorBuilder.$clinit = () =>{};
+  NonEmptyConstructorBuilder.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof NonEmptyConstructorBuilder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  AutoBuilder__AutoBuilderWithConstructors__NonEmptyConstructorBuilder = goog.module.get('autobuilder.AutoBuilder_AutoBuilderWithConstructors_NonEmptyConstructorBuilder$impl');
+ }
+}
+$Util.$setClassMetadata(NonEmptyConstructorBuilder, 'autobuilder.AutoBuilderWithConstructors$NonEmptyConstructorBuilder');
+
+exports = NonEmptyConstructorBuilder;
+
+//# sourceMappingURL=AutoBuilderWithConstructors$NonEmptyConstructorBuilder.js.map

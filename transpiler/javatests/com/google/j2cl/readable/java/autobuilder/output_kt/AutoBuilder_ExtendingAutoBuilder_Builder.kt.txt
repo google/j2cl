@@ -1,0 +1,79 @@
+// Generated from "autobuilder/AutoBuilder_ExtendingAutoBuilder_Builder.java"
+@file:Suppress(
+ "ALWAYS_NULL",
+ "PARAMETER_NAME_CHANGED_ON_OVERRIDE",
+ "SENSELESS_COMPARISON",
+ "UNCHECKED_CAST",
+ "UNNECESSARY_LATEINIT",
+ "UNNECESSARY_NOT_NULL_ASSERTION",
+ "UNREACHABLE_CODE",
+ "UNUSED_ANONYMOUS_PARAMETER",
+ "UNUSED_PARAMETER",
+ "UNUSED_VARIABLE",
+ "USELESS_CAST",
+ "VARIABLE_IN_SINGLETON_WITHOUT_THREAD_LOCAL",
+ "VARIABLE_WITH_REDUNDANT_INITIALIZER",
+ "REDUNDANT_ELSE_IN_WHEN",
+ "ACCIDENTAL_OVERRIDE")
+
+package autobuilder
+
+import javaemul.lang.*
+import autobuilder.ExtendingAutoBuilder
+import autobuilder.ExtendingAutoBuilder.Builder
+import java.lang.IllegalStateException
+import java.lang.NullPointerException
+import kotlin.Boolean
+import kotlin.Byte
+import kotlin.String
+import kotlin.Suppress
+import kotlin.text.StringBuilder
+
+internal open class AutoBuilder_ExtendingAutoBuilder_Builder: Builder {
+ private var booleanField: Boolean = false
+ 
+ private var stringField: String? = null
+ 
+ private var set___0: Byte = 0.toByte()
+ 
+ internal constructor()
+ 
+ internal constructor(source: ExtendingAutoBuilder?) {
+  this.booleanField = source!!.booleanField
+  this.stringField = source.stringField
+  this.set___0 = 1.toByte()
+ }
+ 
+ override fun setBooleanField(booleanField: Boolean): Builder? {
+  this.booleanField = booleanField
+  this.set___0 = this.set___0.toInt().or(1).toByte()
+  return this
+ }
+ 
+ override fun setStringField(stringField: String?): Builder? {
+  if (stringField == null) {
+   throw NullPointerException("Null stringField")
+  }
+  this.stringField = stringField
+  return this
+ }
+ 
+ override fun build(): ExtendingAutoBuilder? {
+  if (this.set___0.toInt() != 1 || this.stringField == null) {
+   val missing: StringBuilder = StringBuilder()
+   if (this.set___0.toInt().and(1) == 0) {
+    missing.append(" booleanField")
+   }
+   if (this.stringField == null) {
+    missing.append(" stringField")
+   }
+   throw IllegalStateException(
+    "Missing required properties:" + missing,
+   )
+  }
+  return ExtendingAutoBuilder(
+   this@AutoBuilder_ExtendingAutoBuilder_Builder.booleanField,
+   this@AutoBuilder_ExtendingAutoBuilder_Builder.stringField,
+  )
+ }
+}

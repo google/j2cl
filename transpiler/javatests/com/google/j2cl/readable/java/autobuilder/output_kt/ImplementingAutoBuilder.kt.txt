@@ -1,0 +1,48 @@
+// Generated from "autobuilder/ImplementingAutoBuilder.java"
+@file:Suppress(
+ "ALWAYS_NULL",
+ "PARAMETER_NAME_CHANGED_ON_OVERRIDE",
+ "SENSELESS_COMPARISON",
+ "UNCHECKED_CAST",
+ "UNNECESSARY_LATEINIT",
+ "UNNECESSARY_NOT_NULL_ASSERTION",
+ "UNREACHABLE_CODE",
+ "UNUSED_ANONYMOUS_PARAMETER",
+ "UNUSED_PARAMETER",
+ "UNUSED_VARIABLE",
+ "USELESS_CAST",
+ "VARIABLE_IN_SINGLETON_WITHOUT_THREAD_LOCAL",
+ "VARIABLE_WITH_REDUNDANT_INITIALIZER",
+ "REDUNDANT_ELSE_IN_WHEN",
+ "ACCIDENTAL_OVERRIDE")
+
+package autobuilder
+
+import javaemul.lang.*
+import autobuilder.AutoBuilder_ImplementingAutoBuilder_Builder
+import kotlin.Int
+import kotlin.Suppress
+import kotlin.jvm.JvmRecord
+import kotlin.jvm.JvmStatic
+
+@JvmRecord
+data class ImplementingAutoBuilder(
+ val value: Int,
+) {
+ companion object {
+  @JvmStatic
+  fun builder(): Builder? = AutoBuilder_ImplementingAutoBuilder_Builder()
+ }
+ 
+ interface BuilderInterface {
+  fun setValue(x: Int): BuilderInterface?
+  
+  fun build(): ImplementingAutoBuilder?
+ }
+ 
+ abstract class Builder: BuilderInterface {
+  abstract override fun setValue(x: Int): Builder?
+  
+  abstract override fun build(): ImplementingAutoBuilder?
+ }
+}

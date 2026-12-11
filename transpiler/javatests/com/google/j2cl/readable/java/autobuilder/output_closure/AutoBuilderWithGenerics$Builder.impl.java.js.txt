@@ -1,0 +1,43 @@
+goog.module('autobuilder.AutoBuilderWithGenerics.Builder$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let AutoBuilderWithGenerics = goog.forwardDeclare('autobuilder.AutoBuilderWithGenerics$impl');
+
+/**
+ * @abstract
+ * @template T
+ */
+class Builder extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderWithGenerics_Builder__void() {
+  this.$ctor__java_lang_Object__void();
+ }
+ /** @abstract @nodts @return {Builder<T>} */
+ m_setValue__java_lang_Object__autobuilder_AutoBuilderWithGenerics_Builder(/** T */ value) {}
+ /** @abstract @nodts @return {AutoBuilderWithGenerics<T>} */
+ m_build__autobuilder_AutoBuilderWithGenerics() {}
+ /** @nodts */
+ static $clinit() {
+  Builder.$clinit = () =>{};
+  Builder.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof Builder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(Builder, 'autobuilder.AutoBuilderWithGenerics$Builder');
+
+exports = Builder;
+
+//# sourceMappingURL=AutoBuilderWithGenerics$Builder.js.map

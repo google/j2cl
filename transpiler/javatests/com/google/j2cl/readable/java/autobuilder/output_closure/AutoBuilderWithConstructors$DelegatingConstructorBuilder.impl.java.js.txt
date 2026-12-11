@@ -1,0 +1,59 @@
+goog.module('autobuilder.AutoBuilderWithConstructors.DelegatingConstructorBuilder$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let Value = goog.forwardDeclare('autobuilder.AutoBuilderWithConstructors.Value$impl');
+let AutoBuilder__AutoBuilderWithConstructors__DelegatingConstructorBuilder = goog.forwardDeclare('autobuilder.AutoBuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder$impl');
+
+/**
+ * @abstract
+ */
+class DelegatingConstructorBuilder extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {number} @nodts*/
+  this.f_initializedField__autobuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder = 0;
+ }
+ //Initialization from constructor 'DelegatingConstructorBuilder()'.
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder__void() {
+  this.$ctor__autobuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder__int__void(7);
+ }
+ //Initialization from constructor 'DelegatingConstructorBuilder(int)'.
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder__int__void(/** number */ v) {
+  this.$ctor__java_lang_Object__void();
+  this.f_initializedField__autobuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder = v;
+ }
+ /** @abstract @nodts @return {DelegatingConstructorBuilder} */
+ m_setX__int__autobuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder(/** number */ x) {}
+ /** @abstract @nodts @return {Value} */
+ m_build__autobuilder_AutoBuilderWithConstructors_Value() {}
+ /** @nodts @return {DelegatingConstructorBuilder} */
+ static m_builder__autobuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder() {
+  DelegatingConstructorBuilder.$clinit();
+  return AutoBuilder__AutoBuilderWithConstructors__DelegatingConstructorBuilder.$create__();
+ }
+ /** @nodts */
+ static $clinit() {
+  DelegatingConstructorBuilder.$clinit = () =>{};
+  DelegatingConstructorBuilder.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof DelegatingConstructorBuilder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  AutoBuilder__AutoBuilderWithConstructors__DelegatingConstructorBuilder = goog.module.get('autobuilder.AutoBuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder$impl');
+ }
+}
+$Util.$setClassMetadata(DelegatingConstructorBuilder, 'autobuilder.AutoBuilderWithConstructors$DelegatingConstructorBuilder');
+
+exports = DelegatingConstructorBuilder;
+
+//# sourceMappingURL=AutoBuilderWithConstructors$DelegatingConstructorBuilder.js.map

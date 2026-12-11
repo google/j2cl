@@ -1,0 +1,67 @@
+goog.module('autobuilder.AutoBuilderWithConstructors.EmptyConstructorBuilder$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let Value = goog.forwardDeclare('autobuilder.AutoBuilderWithConstructors.Value$impl');
+let AutoBuilder__AutoBuilderWithConstructors__EmptyConstructorBuilder = goog.forwardDeclare('autobuilder.AutoBuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder$impl');
+
+/**
+ * @abstract
+ */
+class EmptyConstructorBuilder extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ //Initialization from constructor 'EmptyConstructorBuilder()'.
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder__void() {
+  this.$ctor__java_lang_Object__void();
+ }
+ //Initialization from constructor 'EmptyConstructorBuilder(Value)'.
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder__autobuilder_AutoBuilderWithConstructors_Value__void(/** Value */ unused) {
+  this.$ctor__java_lang_Object__void();
+ }
+ //Initialization from constructor 'EmptyConstructorBuilder(String...)'.
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder__arrayOf_java_lang_String__void(/** !Array<?string> */ unused) {
+  this.$ctor__java_lang_Object__void();
+  let unused_1 = unused;
+ }
+ /** @abstract @nodts @return {EmptyConstructorBuilder} */
+ m_setX__int__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder(/** number */ x) {}
+ /** @abstract @nodts @return {Value} */
+ m_build__autobuilder_AutoBuilderWithConstructors_Value() {}
+ /** @nodts @return {EmptyConstructorBuilder} */
+ static m_builder__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder() {
+  EmptyConstructorBuilder.$clinit();
+  return AutoBuilder__AutoBuilderWithConstructors__EmptyConstructorBuilder.$create__();
+ }
+ /** @nodts @return {EmptyConstructorBuilder} */
+ static m_builder__autobuilder_AutoBuilderWithConstructors_Value__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder(/** Value */ value) {
+  EmptyConstructorBuilder.$clinit();
+  return AutoBuilder__AutoBuilderWithConstructors__EmptyConstructorBuilder.$create__autobuilder_AutoBuilderWithConstructors_Value(value);
+ }
+ /** @nodts */
+ static $clinit() {
+  EmptyConstructorBuilder.$clinit = () =>{};
+  EmptyConstructorBuilder.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof EmptyConstructorBuilder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  AutoBuilder__AutoBuilderWithConstructors__EmptyConstructorBuilder = goog.module.get('autobuilder.AutoBuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder$impl');
+ }
+}
+$Util.$setClassMetadata(EmptyConstructorBuilder, 'autobuilder.AutoBuilderWithConstructors$EmptyConstructorBuilder');
+
+exports = EmptyConstructorBuilder;
+
+//# sourceMappingURL=AutoBuilderWithConstructors$EmptyConstructorBuilder.js.map

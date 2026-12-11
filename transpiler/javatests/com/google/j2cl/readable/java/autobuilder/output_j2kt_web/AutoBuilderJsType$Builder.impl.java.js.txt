@@ -1,0 +1,46 @@
+goog.module('autobuilder.AutoBuilderJsType.Builder$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let AutoBuilderJsType = goog.forwardDeclare('autobuilder.AutoBuilderJsType$impl');
+
+/**
+ * @abstract
+ */
+class Builder extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderJsType_Builder__void() {
+  this.$ctor__java_lang_Object__void();
+ }
+ /** @abstract @return {Builder} */
+ setField(/** number */ x) {}
+ /** @abstract @return {Builder} */
+ setField2(/** number */ x) {}
+ /** @abstract @nodts @return {Builder} */
+ m_setIgnored__int__autobuilder_AutoBuilderJsType_Builder(/** number */ x) {}
+ /** @abstract @return {AutoBuilderJsType} */
+ build() {}
+ /** @nodts */
+ static $clinit() {
+  Builder.$clinit = () =>{};
+  Builder.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof Builder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(Builder, 'autobuilder.AutoBuilderJsType$Builder');
+
+exports = Builder;
+
+//# sourceMappingURL=AutoBuilderJsType$Builder.js.map

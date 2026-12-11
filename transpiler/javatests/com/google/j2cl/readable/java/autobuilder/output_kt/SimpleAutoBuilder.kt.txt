@@ -1,0 +1,70 @@
+// Generated from "autobuilder/SimpleAutoBuilder.java"
+@file:Suppress(
+ "ALWAYS_NULL",
+ "PARAMETER_NAME_CHANGED_ON_OVERRIDE",
+ "SENSELESS_COMPARISON",
+ "UNCHECKED_CAST",
+ "UNNECESSARY_LATEINIT",
+ "UNNECESSARY_NOT_NULL_ASSERTION",
+ "UNREACHABLE_CODE",
+ "UNUSED_ANONYMOUS_PARAMETER",
+ "UNUSED_PARAMETER",
+ "UNUSED_VARIABLE",
+ "USELESS_CAST",
+ "VARIABLE_IN_SINGLETON_WITHOUT_THREAD_LOCAL",
+ "VARIABLE_WITH_REDUNDANT_INITIALIZER",
+ "REDUNDANT_ELSE_IN_WHEN",
+ "ACCIDENTAL_OVERRIDE")
+
+package autobuilder
+
+import javaemul.lang.*
+import autobuilder.AutoBuilder_EmptyAutoBuilder_Builder
+import autobuilder.AutoBuilder_SimpleAutoBuilder_Builder
+import java.util.Optional
+import kotlin.Boolean
+import kotlin.Double
+import kotlin.Int
+import kotlin.String
+import kotlin.Suppress
+import kotlin.jvm.JvmRecord
+import kotlin.jvm.JvmStatic
+
+@JvmRecord
+data class SimpleAutoBuilder(
+ val intField: Int,
+ val booleanField: Boolean,
+ val stringField: String?,
+ val nullableField: Double?,
+ val optionalField: Optional<String>?,
+ val otherOptionalField: Optional<String>?,
+) {
+ fun toBuilder(): Builder? = AutoBuilder_SimpleAutoBuilder_Builder(this@SimpleAutoBuilder)
+ 
+ companion object {
+  @JvmStatic
+  fun builder(): Builder? = AutoBuilder_SimpleAutoBuilder_Builder()
+ }
+ 
+ abstract class Builder {
+  private var intField: Int = 0
+  
+  private var emptyBuilder: autobuilder.EmptyAutoBuilder.Builder = AutoBuilder_EmptyAutoBuilder_Builder()
+  
+  abstract fun setIntField(x: Int): Builder?
+  
+  abstract fun setBooleanField(x: Boolean): Builder?
+  
+  abstract fun setStringField(x: String?): Builder?
+  
+  abstract fun setNullableField(x: Double?): Builder?
+  
+  abstract fun setOptionalField(x: String?): Builder?
+  
+  abstract fun setOtherOptionalField(x: String?): Builder?
+  
+  internal abstract fun autoBuild(): SimpleAutoBuilder?
+  
+  open fun build(): SimpleAutoBuilder? = this.autoBuild()
+ }
+}

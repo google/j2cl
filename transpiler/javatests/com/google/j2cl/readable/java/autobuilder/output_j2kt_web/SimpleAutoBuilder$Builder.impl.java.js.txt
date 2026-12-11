@@ -1,0 +1,65 @@
+goog.module('autobuilder.SimpleAutoBuilder.Builder$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let AutoBuilder__EmptyAutoBuilder__Builder = goog.forwardDeclare('autobuilder.AutoBuilder_EmptyAutoBuilder_Builder$impl');
+let Builder = goog.forwardDeclare('autobuilder.EmptyAutoBuilder.Builder$impl');
+let SimpleAutoBuilder = goog.forwardDeclare('autobuilder.SimpleAutoBuilder$impl');
+
+/**
+ * @abstract
+ */
+class SimpleAutoBuilder_Builder extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {number} @nodts*/
+  this.f_intField__autobuilder_SimpleAutoBuilder_Builder_ = 0;
+  /**@type {!Builder} @nodts*/
+  this.f_emptyBuilder__autobuilder_SimpleAutoBuilder_Builder_;
+ }
+ /** @nodts */
+ $ctor__autobuilder_SimpleAutoBuilder_Builder__void() {
+  this.$ctor__java_lang_Object__void();
+  this.f_emptyBuilder__autobuilder_SimpleAutoBuilder_Builder_ = AutoBuilder__EmptyAutoBuilder__Builder.$create__();
+ }
+ /** @abstract @nodts @return {SimpleAutoBuilder_Builder} */
+ m_setIntField__int__autobuilder_SimpleAutoBuilder_Builder(/** number */ x) {}
+ /** @abstract @nodts @return {SimpleAutoBuilder_Builder} */
+ m_setBooleanField__boolean__autobuilder_SimpleAutoBuilder_Builder(/** boolean */ x) {}
+ /** @abstract @nodts @return {SimpleAutoBuilder_Builder} */
+ m_setStringField__java_lang_String__autobuilder_SimpleAutoBuilder_Builder(/** ?string */ x) {}
+ /** @abstract @nodts @return {SimpleAutoBuilder_Builder} */
+ m_setNullableField__java_lang_Double__autobuilder_SimpleAutoBuilder_Builder(/** ?number */ x) {}
+ /** @abstract @nodts @return {SimpleAutoBuilder_Builder} */
+ m_setOptionalField__java_lang_String__autobuilder_SimpleAutoBuilder_Builder(/** ?string */ x) {}
+ /** @abstract @nodts @return {SimpleAutoBuilder_Builder} */
+ m_setOtherOptionalField__java_lang_String__autobuilder_SimpleAutoBuilder_Builder(/** ?string */ x) {}
+ /** @abstract @nodts @return {SimpleAutoBuilder} */
+ m_autoBuild__autobuilder_SimpleAutoBuilder() {}
+ /** @nodts @return {SimpleAutoBuilder} */
+ m_build__autobuilder_SimpleAutoBuilder() {
+  return this.m_autoBuild__autobuilder_SimpleAutoBuilder();
+ }
+ /** @nodts */
+ static $clinit() {
+  SimpleAutoBuilder_Builder.$clinit = () =>{};
+  SimpleAutoBuilder_Builder.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof SimpleAutoBuilder_Builder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  AutoBuilder__EmptyAutoBuilder__Builder = goog.module.get('autobuilder.AutoBuilder_EmptyAutoBuilder_Builder$impl');
+ }
+}
+$Util.$setClassMetadata(SimpleAutoBuilder_Builder, 'autobuilder.SimpleAutoBuilder$Builder');
+
+exports = SimpleAutoBuilder_Builder;
+
+//# sourceMappingURL=SimpleAutoBuilder$Builder.js.map

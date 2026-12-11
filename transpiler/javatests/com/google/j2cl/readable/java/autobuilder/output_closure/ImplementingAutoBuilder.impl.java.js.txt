@@ -1,0 +1,61 @@
+goog.module('autobuilder.ImplementingAutoBuilder$impl');
+
+const Record = goog.require('java.lang.Record$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let AutoBuilder__ImplementingAutoBuilder__Builder = goog.forwardDeclare('autobuilder.AutoBuilder_ImplementingAutoBuilder_Builder$impl');
+let Builder = goog.forwardDeclare('autobuilder.ImplementingAutoBuilder.Builder$impl');
+
+/**
+ * @final
+ */
+class ImplementingAutoBuilder extends Record {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {number} @nodts*/
+  this.f_value__autobuilder_ImplementingAutoBuilder_ = 0;
+ }
+ /** @nodts @return {Builder} */
+ static m_builder__autobuilder_ImplementingAutoBuilder_Builder() {
+  ImplementingAutoBuilder.$clinit();
+  return AutoBuilder__ImplementingAutoBuilder__Builder.$create__();
+ }
+ /** @nodts @return {!ImplementingAutoBuilder} */
+ static $create__int(/** number */ value) {
+  ImplementingAutoBuilder.$clinit();
+  let $instance = new ImplementingAutoBuilder();
+  $instance.$ctor__autobuilder_ImplementingAutoBuilder__int__void(value);
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__autobuilder_ImplementingAutoBuilder__int__void(/** number */ value) {
+  this.$ctor__java_lang_Record__void();
+  this.f_value__autobuilder_ImplementingAutoBuilder_ = value;
+  $J2CL_PRESERVE$(this.f_value__autobuilder_ImplementingAutoBuilder_);
+ }
+ /** @nodts @return {number} */
+ m_value__int() {
+  return this.f_value__autobuilder_ImplementingAutoBuilder_;
+ }
+ /** @nodts */
+ static $clinit() {
+  ImplementingAutoBuilder.$clinit = () =>{};
+  ImplementingAutoBuilder.$loadModules();
+  Record.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof ImplementingAutoBuilder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  AutoBuilder__ImplementingAutoBuilder__Builder = goog.module.get('autobuilder.AutoBuilder_ImplementingAutoBuilder_Builder$impl');
+ }
+}
+$Util.$setClassMetadata(ImplementingAutoBuilder, 'autobuilder.ImplementingAutoBuilder');
+
+exports = ImplementingAutoBuilder;
+
+//# sourceMappingURL=ImplementingAutoBuilder.js.map

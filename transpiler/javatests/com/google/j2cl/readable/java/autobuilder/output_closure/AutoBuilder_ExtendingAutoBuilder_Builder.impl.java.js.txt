@@ -1,0 +1,97 @@
+goog.module('autobuilder.AutoBuilder_ExtendingAutoBuilder_Builder$impl');
+
+const Builder = goog.require('autobuilder.ExtendingAutoBuilder.Builder$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let ExtendingAutoBuilder = goog.forwardDeclare('autobuilder.ExtendingAutoBuilder$impl');
+let IllegalStateException = goog.forwardDeclare('java.lang.IllegalStateException$impl');
+let Objects = goog.forwardDeclare('java.util.Objects$impl');
+let Exceptions = goog.forwardDeclare('javaemul.internal.Exceptions$impl');
+let Primitives = goog.forwardDeclare('javaemul.internal.Primitives$impl');
+let $Equality = goog.forwardDeclare('nativebootstrap.Equality$impl');
+
+class AutoBuilder__ExtendingAutoBuilder__Builder extends Builder {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {boolean} @nodts*/
+  this.f_booleanField__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder_ = false;
+  /**@type {?string} @nodts*/
+  this.f_stringField__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder_;
+  /**@type {number} @nodts*/
+  this.f_set$0__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder_ = 0;
+ }
+ //Factory method corresponding to constructor 'AutoBuilder_ExtendingAutoBuilder_Builder()'.
+ /** @nodts @return {!AutoBuilder__ExtendingAutoBuilder__Builder} */
+ static $create__() {
+  AutoBuilder__ExtendingAutoBuilder__Builder.$clinit();
+  let $instance = new AutoBuilder__ExtendingAutoBuilder__Builder();
+  $instance.$ctor__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder__void();
+  return $instance;
+ }
+ //Initialization from constructor 'AutoBuilder_ExtendingAutoBuilder_Builder()'.
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder__void() {
+  this.$ctor__autobuilder_ExtendingAutoBuilder_Builder__void();
+ }
+ //Factory method corresponding to constructor 'AutoBuilder_ExtendingAutoBuilder_Builder(ExtendingAutoBuilder)'.
+ /** @nodts @return {!AutoBuilder__ExtendingAutoBuilder__Builder} */
+ static $create__autobuilder_ExtendingAutoBuilder(/** ExtendingAutoBuilder */ source) {
+  AutoBuilder__ExtendingAutoBuilder__Builder.$clinit();
+  let $instance = new AutoBuilder__ExtendingAutoBuilder__Builder();
+  $instance.$ctor__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder__autobuilder_ExtendingAutoBuilder__void(source);
+  return $instance;
+ }
+ //Initialization from constructor 'AutoBuilder_ExtendingAutoBuilder_Builder(ExtendingAutoBuilder)'.
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder__autobuilder_ExtendingAutoBuilder__void(/** ExtendingAutoBuilder */ source) {
+  this.$ctor__autobuilder_ExtendingAutoBuilder_Builder__void();
+  this.f_booleanField__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder_ = source.m_booleanField__boolean();
+  this.f_stringField__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder_ = source.m_stringField__java_lang_String();
+  this.f_set$0__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder_ = 1;
+ }
+ /** @override @nodts @return {Builder} */
+ m_setBooleanField__boolean__autobuilder_ExtendingAutoBuilder_Builder(/** boolean */ booleanField) {
+  this.f_booleanField__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder_ = booleanField;
+  this.f_set$0__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder_ = Primitives.m_narrowIntToByte__int__int(this.f_set$0__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder_ | 1);
+  return this;
+ }
+ /** @override @nodts @return {Builder} */
+ m_setStringField__java_lang_String__autobuilder_ExtendingAutoBuilder_Builder(/** ?string */ stringField) {
+  Objects.m_requireNonNull__java_lang_Object__java_lang_Object(stringField);
+  this.f_stringField__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder_ = stringField;
+  return this;
+ }
+ /** @override @nodts @return {ExtendingAutoBuilder} */
+ m_build__autobuilder_ExtendingAutoBuilder() {
+  if (this.f_set$0__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder_ != 1 || $Equality.$same(this.f_stringField__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder_, null)) {
+   throw Exceptions.m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject(IllegalStateException.$create__());
+  }
+  return ExtendingAutoBuilder.$create__boolean__java_lang_String(this.f_booleanField__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder_, this.f_stringField__autobuilder_AutoBuilder_ExtendingAutoBuilder_Builder_);
+ }
+ /** @nodts */
+ static $clinit() {
+  AutoBuilder__ExtendingAutoBuilder__Builder.$clinit = () =>{};
+  AutoBuilder__ExtendingAutoBuilder__Builder.$loadModules();
+  Builder.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof AutoBuilder__ExtendingAutoBuilder__Builder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  ExtendingAutoBuilder = goog.module.get('autobuilder.ExtendingAutoBuilder$impl');
+  IllegalStateException = goog.module.get('java.lang.IllegalStateException$impl');
+  Objects = goog.module.get('java.util.Objects$impl');
+  Exceptions = goog.module.get('javaemul.internal.Exceptions$impl');
+  Primitives = goog.module.get('javaemul.internal.Primitives$impl');
+  $Equality = goog.module.get('nativebootstrap.Equality$impl');
+ }
+}
+$Util.$setClassMetadata(AutoBuilder__ExtendingAutoBuilder__Builder, 'autobuilder.AutoBuilder_ExtendingAutoBuilder_Builder');
+
+exports = AutoBuilder__ExtendingAutoBuilder__Builder;
+
+//# sourceMappingURL=AutoBuilder_ExtendingAutoBuilder_Builder.js.map

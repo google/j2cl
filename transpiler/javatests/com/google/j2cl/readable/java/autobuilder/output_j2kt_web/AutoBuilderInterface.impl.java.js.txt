@@ -1,0 +1,74 @@
+goog.module('autobuilder.AutoBuilderInterface$impl');
+
+const Record = goog.require('java.lang.Record$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let Builder = goog.forwardDeclare('autobuilder.AutoBuilderInterface.Builder$impl');
+let AutoBuilder__AutoBuilderInterface__Builder = goog.forwardDeclare('autobuilder.AutoBuilder_AutoBuilderInterface_Builder$impl');
+
+/**
+ * @final
+ */
+class AutoBuilderInterface extends Record {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {number} @nodts*/
+  this.f_value__autobuilder_AutoBuilderInterface_ = 0;
+ }
+ /** @nodts @return {!AutoBuilderInterface} */
+ static $create__int(/** number */ value) {
+  AutoBuilderInterface.$clinit();
+  let $instance = new AutoBuilderInterface();
+  $instance.$ctor__autobuilder_AutoBuilderInterface__int__void(value);
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderInterface__int__void(/** number */ value) {
+  this.$ctor__java_lang_Record__void();
+  this.f_value__autobuilder_AutoBuilderInterface_ = value;
+  $J2CL_PRESERVE$(this.f_value__autobuilder_AutoBuilderInterface_);
+ }
+ /** @final @nodts @return {number} */
+ m_value__int() {
+  return this.f_value__autobuilder_AutoBuilderInterface_;
+ }
+ /** @final @nodts @return {number} */
+ m_component1__int() {
+  return this.f_value__autobuilder_AutoBuilderInterface_;
+ }
+ /** @final @nodts @return {!AutoBuilderInterface} */
+ m_copy__int__autobuilder_AutoBuilderInterface(/** number */ value) {
+  return AutoBuilderInterface.$create__int(value);
+ }
+ /** @nodts @return {!AutoBuilderInterface} */
+ static m_copy$default__autobuilder_AutoBuilderInterface__int__autobuilder_AutoBuilderInterface(/** !AutoBuilderInterface */ $this, /** number= */ value) {
+  let value$defaulted = $Util.$isUndefined(value) ? $this.f_value__autobuilder_AutoBuilderInterface_ : value;
+  return $this.m_copy__int__autobuilder_AutoBuilderInterface(value$defaulted);
+ }
+ /** @nodts @return {Builder} */
+ static m_builder__autobuilder_AutoBuilderInterface_Builder() {
+  AutoBuilderInterface.$clinit();
+  return AutoBuilder__AutoBuilderInterface__Builder.$create__();
+ }
+ /** @nodts */
+ static $clinit() {
+  AutoBuilderInterface.$clinit = () =>{};
+  AutoBuilderInterface.$loadModules();
+  Record.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof AutoBuilderInterface;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  AutoBuilder__AutoBuilderInterface__Builder = goog.module.get('autobuilder.AutoBuilder_AutoBuilderInterface_Builder$impl');
+ }
+}
+$Util.$setClassMetadata(AutoBuilderInterface, 'autobuilder.AutoBuilderInterface');
+
+exports = AutoBuilderInterface;
+
+//# sourceMappingURL=AutoBuilderInterface.js.map

@@ -1,0 +1,51 @@
+goog.module('autobuilder.AutoBuilderWithConstructors.Value$impl');
+
+const Record = goog.require('java.lang.Record$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+/**
+ * @final
+ */
+class Value extends Record {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {number} @nodts*/
+  this.f_x__autobuilder_AutoBuilderWithConstructors_Value_ = 0;
+ }
+ /** @nodts @return {!Value} */
+ static $create__int(/** number */ x) {
+  Value.$clinit();
+  let $instance = new Value();
+  $instance.$ctor__autobuilder_AutoBuilderWithConstructors_Value__int__void(x);
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderWithConstructors_Value__int__void(/** number */ x) {
+  this.$ctor__java_lang_Record__void();
+  this.f_x__autobuilder_AutoBuilderWithConstructors_Value_ = x;
+  $J2CL_PRESERVE$(this.f_x__autobuilder_AutoBuilderWithConstructors_Value_);
+ }
+ /** @nodts @return {number} */
+ m_x__int() {
+  return this.f_x__autobuilder_AutoBuilderWithConstructors_Value_;
+ }
+ /** @nodts */
+ static $clinit() {
+  Value.$clinit = () =>{};
+  Value.$loadModules();
+  Record.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof Value;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(Value, 'autobuilder.AutoBuilderWithConstructors$Value');
+
+exports = Value;
+
+//# sourceMappingURL=AutoBuilderWithConstructors$Value.js.map

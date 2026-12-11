@@ -1,0 +1,86 @@
+goog.module('autobuilder.ExtendingAutoBuilder$impl');
+
+const Record = goog.require('java.lang.Record$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let AutoBuilder__ExtendingAutoBuilder__Builder = goog.forwardDeclare('autobuilder.AutoBuilder_ExtendingAutoBuilder_Builder$impl');
+let Builder = goog.forwardDeclare('autobuilder.ExtendingAutoBuilder.Builder$impl');
+
+/**
+ * @final
+ */
+class ExtendingAutoBuilder extends Record {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {boolean} @nodts*/
+  this.f_booleanField__autobuilder_ExtendingAutoBuilder_ = false;
+  /**@type {?string} @nodts*/
+  this.f_stringField__autobuilder_ExtendingAutoBuilder_;
+ }
+ /** @nodts @return {!ExtendingAutoBuilder} */
+ static $create__boolean__java_lang_String(/** boolean */ booleanField, /** ?string */ stringField) {
+  ExtendingAutoBuilder.$clinit();
+  let $instance = new ExtendingAutoBuilder();
+  $instance.$ctor__autobuilder_ExtendingAutoBuilder__boolean__java_lang_String__void(booleanField, stringField);
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__autobuilder_ExtendingAutoBuilder__boolean__java_lang_String__void(/** boolean */ booleanField, /** ?string */ stringField) {
+  this.$ctor__java_lang_Record__void();
+  this.f_booleanField__autobuilder_ExtendingAutoBuilder_ = booleanField;
+  this.f_stringField__autobuilder_ExtendingAutoBuilder_ = stringField;
+  $J2CL_PRESERVE$(this.f_booleanField__autobuilder_ExtendingAutoBuilder_, this.f_stringField__autobuilder_ExtendingAutoBuilder_);
+ }
+ /** @final @nodts @return {boolean} */
+ m_booleanField__boolean() {
+  return this.f_booleanField__autobuilder_ExtendingAutoBuilder_;
+ }
+ /** @final @nodts @return {?string} */
+ m_stringField__java_lang_String() {
+  return this.f_stringField__autobuilder_ExtendingAutoBuilder_;
+ }
+ /** @final @nodts @return {boolean} */
+ m_component1__boolean() {
+  return this.f_booleanField__autobuilder_ExtendingAutoBuilder_;
+ }
+ /** @final @nodts @return {?string} */
+ m_component2__java_lang_String() {
+  return this.f_stringField__autobuilder_ExtendingAutoBuilder_;
+ }
+ /** @final @nodts @return {!ExtendingAutoBuilder} */
+ m_copy__boolean__java_lang_String__autobuilder_ExtendingAutoBuilder(/** boolean */ booleanField, /** ?string */ stringField) {
+  return ExtendingAutoBuilder.$create__boolean__java_lang_String(booleanField, stringField);
+ }
+ /** @nodts @return {!ExtendingAutoBuilder} */
+ static m_copy$default__autobuilder_ExtendingAutoBuilder__boolean__java_lang_String__autobuilder_ExtendingAutoBuilder(/** !ExtendingAutoBuilder */ $this, /** boolean= */ booleanField, /** ?string= */ stringField) {
+  let booleanField$defaulted = $Util.$isUndefined(booleanField) ? $this.f_booleanField__autobuilder_ExtendingAutoBuilder_ : booleanField;
+  let stringField$defaulted = $Util.$isUndefined(stringField) ? $this.f_stringField__autobuilder_ExtendingAutoBuilder_ : stringField;
+  return $this.m_copy__boolean__java_lang_String__autobuilder_ExtendingAutoBuilder(booleanField$defaulted, stringField$defaulted);
+ }
+ /** @nodts @return {Builder} */
+ static m_builder__autobuilder_ExtendingAutoBuilder_Builder() {
+  ExtendingAutoBuilder.$clinit();
+  return AutoBuilder__ExtendingAutoBuilder__Builder.$create__();
+ }
+ /** @nodts */
+ static $clinit() {
+  ExtendingAutoBuilder.$clinit = () =>{};
+  ExtendingAutoBuilder.$loadModules();
+  Record.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof ExtendingAutoBuilder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  AutoBuilder__ExtendingAutoBuilder__Builder = goog.module.get('autobuilder.AutoBuilder_ExtendingAutoBuilder_Builder$impl');
+ }
+}
+$Util.$setClassMetadata(ExtendingAutoBuilder, 'autobuilder.ExtendingAutoBuilder');
+
+exports = ExtendingAutoBuilder;
+
+//# sourceMappingURL=ExtendingAutoBuilder.js.map

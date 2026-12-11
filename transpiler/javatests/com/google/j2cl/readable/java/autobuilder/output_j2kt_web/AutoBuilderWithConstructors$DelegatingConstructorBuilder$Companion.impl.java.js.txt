@@ -1,0 +1,57 @@
+goog.module('autobuilder.AutoBuilderWithConstructors.DelegatingConstructorBuilder.Companion$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let DelegatingConstructorBuilder = goog.forwardDeclare('autobuilder.AutoBuilderWithConstructors.DelegatingConstructorBuilder$impl');
+
+/**
+ * @final
+ */
+class Companion extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts @return {!Companion} */
+ static $create__() {
+  let $instance = new Companion();
+  $instance.$ctor__autobuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder_Companion__void();
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder_Companion__void() {
+  this.$ctor__java_lang_Object__void();
+ }
+ /** @final @nodts @return {DelegatingConstructorBuilder} */
+ m_builder__autobuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder() {
+  return DelegatingConstructorBuilder.m_builder__autobuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder();
+ }
+ /** @nodts @return {!Companion} */
+ static get f_Companion__autobuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder_Companion() {
+  return (Companion.$clinit(), Companion.$static_Companion__autobuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder_Companion);
+ }
+ /** @nodts */
+ static $clinit() {
+  Companion.$clinit = () =>{};
+  Companion.$loadModules();
+  j_l_Object.$clinit();
+  Companion.$static_Companion__autobuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder_Companion = Companion.$create__();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof Companion;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  DelegatingConstructorBuilder = goog.module.get('autobuilder.AutoBuilderWithConstructors.DelegatingConstructorBuilder$impl');
+ }
+}
+/**@private {!Companion} @nodts*/
+Companion.$static_Companion__autobuilder_AutoBuilderWithConstructors_DelegatingConstructorBuilder_Companion;
+$Util.$setClassMetadata(Companion, 'autobuilder.AutoBuilderWithConstructors$DelegatingConstructorBuilder$Companion');
+
+exports = Companion;
+
+//# sourceMappingURL=AutoBuilderWithConstructors$DelegatingConstructorBuilder$Companion.js.map

@@ -1,0 +1,41 @@
+// Generated from "autobuilder/BaseBuilder.java"
+@file:Suppress(
+ "ALWAYS_NULL",
+ "PARAMETER_NAME_CHANGED_ON_OVERRIDE",
+ "SENSELESS_COMPARISON",
+ "UNCHECKED_CAST",
+ "UNNECESSARY_LATEINIT",
+ "UNNECESSARY_NOT_NULL_ASSERTION",
+ "UNREACHABLE_CODE",
+ "UNUSED_ANONYMOUS_PARAMETER",
+ "UNUSED_PARAMETER",
+ "UNUSED_VARIABLE",
+ "USELESS_CAST",
+ "VARIABLE_IN_SINGLETON_WITHOUT_THREAD_LOCAL",
+ "VARIABLE_WITH_REDUNDANT_INITIALIZER",
+ "REDUNDANT_ELSE_IN_WHEN",
+ "ACCIDENTAL_OVERRIDE")
+
+package autobuilder
+
+import javaemul.lang.*
+import kotlin.Array
+import kotlin.Int
+import kotlin.String
+import kotlin.Suppress
+import kotlin.jvm.JvmField
+
+abstract class BaseBuilder<T> {
+ @JvmField
+ internal var baseField: Int = 0
+ 
+ protected constructor() {
+  this.baseField = 10
+ }
+ 
+ internal constructor(vararg unused: String?) {
+  val unused_1: Array<String?>? = unused as Array<String?>?
+ }
+ 
+ abstract fun build(): T
+}

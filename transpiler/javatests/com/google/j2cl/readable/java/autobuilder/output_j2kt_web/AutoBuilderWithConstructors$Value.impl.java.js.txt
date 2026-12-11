@@ -1,0 +1,64 @@
+goog.module('autobuilder.AutoBuilderWithConstructors.Value$impl');
+
+const Record = goog.require('java.lang.Record$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+/**
+ * @final
+ */
+class Value extends Record {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {number} @nodts*/
+  this.f_x__autobuilder_AutoBuilderWithConstructors_Value_ = 0;
+ }
+ /** @nodts @return {!Value} */
+ static $create__int(/** number */ x) {
+  Value.$clinit();
+  let $instance = new Value();
+  $instance.$ctor__autobuilder_AutoBuilderWithConstructors_Value__int__void(x);
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderWithConstructors_Value__int__void(/** number */ x) {
+  this.$ctor__java_lang_Record__void();
+  this.f_x__autobuilder_AutoBuilderWithConstructors_Value_ = x;
+  $J2CL_PRESERVE$(this.f_x__autobuilder_AutoBuilderWithConstructors_Value_);
+ }
+ /** @final @nodts @return {number} */
+ m_x__int() {
+  return this.f_x__autobuilder_AutoBuilderWithConstructors_Value_;
+ }
+ /** @final @nodts @return {number} */
+ m_component1__int() {
+  return this.f_x__autobuilder_AutoBuilderWithConstructors_Value_;
+ }
+ /** @final @nodts @return {!Value} */
+ m_copy__int__autobuilder_AutoBuilderWithConstructors_Value(/** number */ x) {
+  return Value.$create__int(x);
+ }
+ /** @nodts @return {!Value} */
+ static m_copy$default__autobuilder_AutoBuilderWithConstructors_Value__int__autobuilder_AutoBuilderWithConstructors_Value(/** !Value */ $this, /** number= */ x) {
+  let x$defaulted = $Util.$isUndefined(x) ? $this.f_x__autobuilder_AutoBuilderWithConstructors_Value_ : x;
+  return $this.m_copy__int__autobuilder_AutoBuilderWithConstructors_Value(x$defaulted);
+ }
+ /** @nodts */
+ static $clinit() {
+  Value.$clinit = () =>{};
+  Value.$loadModules();
+  Record.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof Value;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(Value, 'autobuilder.AutoBuilderWithConstructors$Value');
+
+exports = Value;
+
+//# sourceMappingURL=AutoBuilderWithConstructors$Value.js.map

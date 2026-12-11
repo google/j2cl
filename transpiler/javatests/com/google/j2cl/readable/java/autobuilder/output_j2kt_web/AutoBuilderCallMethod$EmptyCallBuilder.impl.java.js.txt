@@ -1,0 +1,47 @@
+goog.module('autobuilder.AutoBuilderCallMethod.EmptyCallBuilder$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let AutoBuilder__AutoBuilderCallMethod__EmptyCallBuilder = goog.forwardDeclare('autobuilder.AutoBuilder_AutoBuilderCallMethod_EmptyCallBuilder$impl');
+
+/**
+ * @abstract
+ */
+class EmptyCallBuilder extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderCallMethod_EmptyCallBuilder__void() {
+  this.$ctor__java_lang_Object__void();
+ }
+ /** @abstract @nodts */
+ m_call__void() {}
+ /** @nodts @return {EmptyCallBuilder} */
+ static m_caller__autobuilder_AutoBuilderCallMethod_EmptyCallBuilder() {
+  EmptyCallBuilder.$clinit();
+  return AutoBuilder__AutoBuilderCallMethod__EmptyCallBuilder.$create__();
+ }
+ /** @nodts */
+ static $clinit() {
+  EmptyCallBuilder.$clinit = () =>{};
+  EmptyCallBuilder.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof EmptyCallBuilder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  AutoBuilder__AutoBuilderCallMethod__EmptyCallBuilder = goog.module.get('autobuilder.AutoBuilder_AutoBuilderCallMethod_EmptyCallBuilder$impl');
+ }
+}
+$Util.$setClassMetadata(EmptyCallBuilder, 'autobuilder.AutoBuilderCallMethod$EmptyCallBuilder');
+
+exports = EmptyCallBuilder;
+
+//# sourceMappingURL=AutoBuilderCallMethod$EmptyCallBuilder.js.map

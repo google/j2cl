@@ -1,0 +1,51 @@
+goog.module('autobuilder.AutoBuilderCallMethod.CallMethodBuilder$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let AutoBuilder__AutoBuilderCallMethod__CallMethodBuilder = goog.forwardDeclare('autobuilder.AutoBuilder_AutoBuilderCallMethod_CallMethodBuilder$impl');
+
+/**
+ * @abstract
+ */
+class CallMethodBuilder extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderCallMethod_CallMethodBuilder__void() {
+  this.$ctor__java_lang_Object__void();
+ }
+ /** @abstract @nodts @return {CallMethodBuilder} */
+ m_setA__java_lang_String__autobuilder_AutoBuilderCallMethod_CallMethodBuilder(/** ?string */ a) {}
+ /** @abstract @nodts @return {CallMethodBuilder} */
+ m_setB__int__autobuilder_AutoBuilderCallMethod_CallMethodBuilder(/** number */ b) {}
+ /** @abstract @nodts @return {?string} */
+ m_call__java_lang_String() {}
+ /** @nodts @return {CallMethodBuilder} */
+ static m_caller__autobuilder_AutoBuilderCallMethod_CallMethodBuilder() {
+  CallMethodBuilder.$clinit();
+  return AutoBuilder__AutoBuilderCallMethod__CallMethodBuilder.$create__();
+ }
+ /** @nodts */
+ static $clinit() {
+  CallMethodBuilder.$clinit = () =>{};
+  CallMethodBuilder.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof CallMethodBuilder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  AutoBuilder__AutoBuilderCallMethod__CallMethodBuilder = goog.module.get('autobuilder.AutoBuilder_AutoBuilderCallMethod_CallMethodBuilder$impl');
+ }
+}
+$Util.$setClassMetadata(CallMethodBuilder, 'autobuilder.AutoBuilderCallMethod$CallMethodBuilder');
+
+exports = CallMethodBuilder;
+
+//# sourceMappingURL=AutoBuilderCallMethod$CallMethodBuilder.js.map

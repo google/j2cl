@@ -1,0 +1,97 @@
+goog.module('autobuilder.AutoBuilderJsType$impl');
+
+const Record = goog.require('java.lang.Record$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let Builder = goog.forwardDeclare('autobuilder.AutoBuilderJsType.Builder$impl');
+let AutoBuilder__AutoBuilderJsType__Builder = goog.forwardDeclare('autobuilder.AutoBuilder_AutoBuilderJsType_Builder$impl');
+
+/**
+ * @final
+ */
+class AutoBuilderJsType extends Record {
+ 
+ constructor(/** number */ field, /** number */ withJsMethod, /** number */ ignored) {
+  AutoBuilderJsType.$clinit();
+  super();
+  /**@type {number} @nodts*/
+  this.f_field__autobuilder_AutoBuilderJsType_ = 0;
+  /**@type {number} @nodts*/
+  this.f_withJsMethod__autobuilder_AutoBuilderJsType_ = 0;
+  /**@type {number} @nodts*/
+  this.f_ignored__autobuilder_AutoBuilderJsType_ = 0;
+  this.$ctor__autobuilder_AutoBuilderJsType__int__int__int__void(field, withJsMethod, ignored);
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderJsType__int__int__int__void(/** number */ field, /** number */ withJsMethod, /** number */ ignored) {
+  this.$ctor__java_lang_Record__void();
+  this.f_field__autobuilder_AutoBuilderJsType_ = field;
+  this.f_withJsMethod__autobuilder_AutoBuilderJsType_ = withJsMethod;
+  this.f_ignored__autobuilder_AutoBuilderJsType_ = ignored;
+  $J2CL_PRESERVE$(this.f_field__autobuilder_AutoBuilderJsType_, this.f_withJsMethod__autobuilder_AutoBuilderJsType_, this.f_ignored__autobuilder_AutoBuilderJsType_);
+ }
+ /** @return {number} */
+ get field() {
+  return this.f_field__autobuilder_AutoBuilderJsType_;
+ }
+ /** @return {number} */
+ get withJsMethod() {
+  return this.f_withJsMethod__autobuilder_AutoBuilderJsType_;
+ }
+ /** @return {number} */
+ get ignored() {
+  return this.f_ignored__autobuilder_AutoBuilderJsType_;
+ }
+ /** @final @return {Builder} */
+ toBuilder() {
+  return AutoBuilder__AutoBuilderJsType__Builder.$create__autobuilder_AutoBuilderJsType(this);
+ }
+ /** @final @nodts @return {number} */
+ m_component1__int() {
+  return this.f_field__autobuilder_AutoBuilderJsType_;
+ }
+ /** @final @nodts @return {number} */
+ m_component2__int() {
+  return this.f_withJsMethod__autobuilder_AutoBuilderJsType_;
+ }
+ /** @final @nodts @return {number} */
+ m_component3__int() {
+  return this.f_ignored__autobuilder_AutoBuilderJsType_;
+ }
+ /** @final @nodts @return {!AutoBuilderJsType} */
+ m_copy__int__int__int__autobuilder_AutoBuilderJsType(/** number */ field, /** number */ withJsMethod, /** number */ ignored) {
+  return new AutoBuilderJsType(field, withJsMethod, ignored);
+ }
+ /** @nodts @return {!AutoBuilderJsType} */
+ static m_copy$default__autobuilder_AutoBuilderJsType__int__int__int__autobuilder_AutoBuilderJsType(/** !AutoBuilderJsType */ $this, /** number= */ field, /** number= */ withJsMethod, /** number= */ ignored) {
+  let field$defaulted = $Util.$isUndefined(field) ? $this.f_field__autobuilder_AutoBuilderJsType_ : field;
+  let withJsMethod$defaulted = $Util.$isUndefined(withJsMethod) ? $this.f_withJsMethod__autobuilder_AutoBuilderJsType_ : withJsMethod;
+  let ignored$defaulted = $Util.$isUndefined(ignored) ? $this.f_ignored__autobuilder_AutoBuilderJsType_ : ignored;
+  return $this.m_copy__int__int__int__autobuilder_AutoBuilderJsType(field$defaulted, withJsMethod$defaulted, ignored$defaulted);
+ }
+ /** @return {Builder} */
+ static builder() {
+  AutoBuilderJsType.$clinit();
+  return AutoBuilder__AutoBuilderJsType__Builder.$create__();
+ }
+ /** @nodts */
+ static $clinit() {
+  AutoBuilderJsType.$clinit = () =>{};
+  AutoBuilderJsType.$loadModules();
+  Record.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof AutoBuilderJsType;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  AutoBuilder__AutoBuilderJsType__Builder = goog.module.get('autobuilder.AutoBuilder_AutoBuilderJsType_Builder$impl');
+ }
+}
+$Util.$setClassMetadata(AutoBuilderJsType, 'autobuilder.AutoBuilderJsType');
+
+exports = AutoBuilderJsType;
+
+//# sourceMappingURL=AutoBuilderJsType.js.map

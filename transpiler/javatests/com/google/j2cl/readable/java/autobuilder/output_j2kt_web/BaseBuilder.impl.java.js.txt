@@ -1,0 +1,49 @@
+goog.module('autobuilder.BaseBuilder$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+/**
+ * @abstract
+ * @template T
+ */
+class BaseBuilder extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {number} @nodts*/
+  this.f_baseField__autobuilder_BaseBuilder = 0;
+ }
+ //Initialization from constructor 'BaseBuilder()'.
+ /** @nodts */
+ $ctor__autobuilder_BaseBuilder__void() {
+  this.$ctor__java_lang_Object__void();
+  this.f_baseField__autobuilder_BaseBuilder = 10;
+ }
+ //Initialization from constructor 'BaseBuilder(String...)'.
+ /** @nodts */
+ $ctor__autobuilder_BaseBuilder__arrayOf_java_lang_String__void(/** !Array<?string> */ unused) {
+  this.$ctor__java_lang_Object__void();
+  let unused_1 = unused;
+ }
+ /** @abstract @nodts @return {T} */
+ m_build__java_lang_Object() {}
+ /** @nodts */
+ static $clinit() {
+  BaseBuilder.$clinit = () =>{};
+  BaseBuilder.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof BaseBuilder;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(BaseBuilder, 'autobuilder.BaseBuilder');
+
+exports = BaseBuilder;
+
+//# sourceMappingURL=BaseBuilder.js.map

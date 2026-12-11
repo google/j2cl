@@ -1,0 +1,88 @@
+// Generated from "autobuilder/AutoBuilder_AutoBuilderJsType_Builder.java"
+@file:Suppress(
+ "ALWAYS_NULL",
+ "PARAMETER_NAME_CHANGED_ON_OVERRIDE",
+ "SENSELESS_COMPARISON",
+ "UNCHECKED_CAST",
+ "UNNECESSARY_LATEINIT",
+ "UNNECESSARY_NOT_NULL_ASSERTION",
+ "UNREACHABLE_CODE",
+ "UNUSED_ANONYMOUS_PARAMETER",
+ "UNUSED_PARAMETER",
+ "UNUSED_VARIABLE",
+ "USELESS_CAST",
+ "VARIABLE_IN_SINGLETON_WITHOUT_THREAD_LOCAL",
+ "VARIABLE_WITH_REDUNDANT_INITIALIZER",
+ "REDUNDANT_ELSE_IN_WHEN",
+ "ACCIDENTAL_OVERRIDE")
+
+package autobuilder
+
+import javaemul.lang.*
+import autobuilder.AutoBuilderJsType
+import autobuilder.AutoBuilderJsType.Builder
+import java.lang.IllegalStateException
+import kotlin.Byte
+import kotlin.Int
+import kotlin.Suppress
+import kotlin.text.StringBuilder
+
+internal open class AutoBuilder_AutoBuilderJsType_Builder: Builder {
+ private var field: Int = 0
+ 
+ private var withJsMethod: Int = 0
+ 
+ private var ignored: Int = 0
+ 
+ private var set___0: Byte = 0.toByte()
+ 
+ internal constructor()
+ 
+ internal constructor(source: AutoBuilderJsType?) {
+  this.field = source!!.field
+  this.withJsMethod = source.withJsMethod
+  this.ignored = source.ignored
+  this.set___0 = 7.toByte()
+ }
+ 
+ override fun setField(field: Int): Builder? {
+  this.field = field
+  this.set___0 = this.set___0.toInt().or(1).toByte()
+  return this
+ }
+ 
+ override fun setWithJsMethod(withJsMethod: Int): Builder? {
+  this.withJsMethod = withJsMethod
+  this.set___0 = this.set___0.toInt().or(2).toByte()
+  return this
+ }
+ 
+ override fun setIgnored(ignored: Int): Builder? {
+  this.ignored = ignored
+  this.set___0 = this.set___0.toInt().or(4).toByte()
+  return this
+ }
+ 
+ override fun build(): AutoBuilderJsType? {
+  if (this.set___0.toInt() != 7) {
+   val missing: StringBuilder = StringBuilder()
+   if (this.set___0.toInt().and(1) == 0) {
+    missing.append(" field")
+   }
+   if (this.set___0.toInt().and(2) == 0) {
+    missing.append(" withJsMethod")
+   }
+   if (this.set___0.toInt().and(4) == 0) {
+    missing.append(" ignored")
+   }
+   throw IllegalStateException(
+    "Missing required properties:" + missing,
+   )
+  }
+  return AutoBuilderJsType(
+   this@AutoBuilder_AutoBuilderJsType_Builder.field,
+   this@AutoBuilder_AutoBuilderJsType_Builder.withJsMethod,
+   this@AutoBuilder_AutoBuilderJsType_Builder.ignored,
+  )
+ }
+}

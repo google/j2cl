@@ -1,0 +1,57 @@
+goog.module('autobuilder.AutoBuilderCallMethod.CallMethodBuilder.Companion$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let CallMethodBuilder = goog.forwardDeclare('autobuilder.AutoBuilderCallMethod.CallMethodBuilder$impl');
+
+/**
+ * @final
+ */
+class Companion extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts @return {!Companion} */
+ static $create__() {
+  let $instance = new Companion();
+  $instance.$ctor__autobuilder_AutoBuilderCallMethod_CallMethodBuilder_Companion__void();
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderCallMethod_CallMethodBuilder_Companion__void() {
+  this.$ctor__java_lang_Object__void();
+ }
+ /** @final @nodts @return {CallMethodBuilder} */
+ m_caller__autobuilder_AutoBuilderCallMethod_CallMethodBuilder() {
+  return CallMethodBuilder.m_caller__autobuilder_AutoBuilderCallMethod_CallMethodBuilder();
+ }
+ /** @nodts @return {!Companion} */
+ static get f_Companion__autobuilder_AutoBuilderCallMethod_CallMethodBuilder_Companion() {
+  return (Companion.$clinit(), Companion.$static_Companion__autobuilder_AutoBuilderCallMethod_CallMethodBuilder_Companion);
+ }
+ /** @nodts */
+ static $clinit() {
+  Companion.$clinit = () =>{};
+  Companion.$loadModules();
+  j_l_Object.$clinit();
+  Companion.$static_Companion__autobuilder_AutoBuilderCallMethod_CallMethodBuilder_Companion = Companion.$create__();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof Companion;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  CallMethodBuilder = goog.module.get('autobuilder.AutoBuilderCallMethod.CallMethodBuilder$impl');
+ }
+}
+/**@private {!Companion} @nodts*/
+Companion.$static_Companion__autobuilder_AutoBuilderCallMethod_CallMethodBuilder_Companion;
+$Util.$setClassMetadata(Companion, 'autobuilder.AutoBuilderCallMethod$CallMethodBuilder$Companion');
+
+exports = Companion;
+
+//# sourceMappingURL=AutoBuilderCallMethod$CallMethodBuilder$Companion.js.map

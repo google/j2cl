@@ -1,0 +1,56 @@
+goog.module('autobuilder.AutoBuilderCallMethod$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let j_l_String = goog.forwardDeclare('java.lang.String$impl');
+
+/**
+ * @final
+ */
+class AutoBuilderCallMethod extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts @return {!AutoBuilderCallMethod} */
+ static $create__() {
+  AutoBuilderCallMethod.$clinit();
+  let $instance = new AutoBuilderCallMethod();
+  $instance.$ctor__autobuilder_AutoBuilderCallMethod__void();
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderCallMethod__void() {
+  this.$ctor__java_lang_Object__void();
+ }
+ /** @nodts @return {?string} */
+ static m_concat__java_lang_String__int__java_lang_String(/** ?string */ a, /** number */ b) {
+  AutoBuilderCallMethod.$clinit();
+  return '' + j_l_String.m_valueOf__java_lang_Object__java_lang_String(a) + b;
+ }
+ /** @nodts */
+ static m_emptyAction__void() {
+  AutoBuilderCallMethod.$clinit();
+ }
+ /** @nodts */
+ static $clinit() {
+  AutoBuilderCallMethod.$clinit = () =>{};
+  AutoBuilderCallMethod.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof AutoBuilderCallMethod;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  j_l_String = goog.module.get('java.lang.String$impl');
+ }
+}
+$Util.$setClassMetadata(AutoBuilderCallMethod, 'autobuilder.AutoBuilderCallMethod');
+
+exports = AutoBuilderCallMethod;
+
+//# sourceMappingURL=AutoBuilderCallMethod.js.map
