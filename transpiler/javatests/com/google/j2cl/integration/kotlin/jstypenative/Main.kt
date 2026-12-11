@@ -35,6 +35,9 @@ fun main(vararg args: String) {
   testClassLiterals()
   testGetClass()
   testToString()
+  testHashCode()
+  testEquals()
+  testObjectMethodDispatch()
   testEqualityOptimization()
   testNativeJsTypeWithStaticInitializer()
   testNativeInnerClass()
@@ -126,6 +129,15 @@ fun testEqualityOptimization() {
   assertTrue(same(anotherFinalNativeObject, finalNativeObject))
 }
 
+@JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "?")
+internal interface GenericObjectInterfaceWithObjectMethods {
+  override fun equals(other: Any?): Boolean
+
+  override fun hashCode(): Int
+
+  override fun toString(): String
+}
+
 fun testToString() {
   val nativeObjectWithToString: Any? = createNativeObjectWithToString()
   // TODO(b/540445903): Consider forwarding native object methods.
@@ -144,6 +156,132 @@ fun testToString() {
   if (!isWasm()) {
     assertEquals("", nativeArray.toString())
   }
+
+  val o = NativeObject() as GenericObjectInterfaceWithObjectMethods
+  assertNotNull(o.toString())
+}
+
+@JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Object")
+private interface NativeObjectInterface
+
+fun testHashCode() {
+  // TODO(b/540445903): Consider forwarding native object methods.
+  if (!isWasm()) {
+    assertEquals(3, createNativeObjectWithEqualsAndHashCode(1, 3).hashCode())
+  }
+  val o1: NativeObjectInterface = createNativeObjectWithoutEqualsAndHashCode(1, 3)
+  val o2: NativeObjectInterface = createNativeObjectWithoutEqualsAndHashCode(1, 3)
+  assertTrue(o1.hashCode() != o2.hashCode())
+  assertTrue((o1 as Any).hashCode() != (o2 as Any).hashCode())
+
+  // Tests that hashcode is actually working through the object trampoline and
+  // assumes that consecutive hashchodes are different.
+  // TODO(b/540445903): uncomment when bug is fixed
+  // assertFalse(createMyNativeError(3).hashCode() == MyNativeError().hashCode());
+
+  // val o = NativeObject() as GenericObjectInterfaceWithObjectMethods
+  // TODO(b/540445903): uncomment when bug is fixed
+  // assertNotNull(o.hashCode().toDouble())
+}
+
+fun testEquals() {
+  // TODO(b/540445903): Consider forwarding native object methods.
+  if (!isWasm()) {
+    assertEquals(
+      createNativeObjectWithEqualsAndHashCode(1, 3),
+      createNativeObjectWithEqualsAndHashCode(1, 4),
+    )
+    assertTrue(
+      createNativeObjectWithEqualsAndHashCode(1, 3) ==
+        createNativeObjectWithoutEqualsAndHashCode(1, 4)
+    )
+    assertTrue(
+      (createNativeObjectWithEqualsAndHashCode(1, 3) as Any) ==
+        createNativeObjectWithoutEqualsAndHashCode(1, 4)
+    )
+    assertTrue(NativeClassWithoutDeclarations(3.0).equals(NativeClassWithoutDeclarations(3.0)))
+    assertFalse(NativeClassWithoutDeclarations(3.0).equals(NativeClassWithoutDeclarations(4.0)))
+  }
+  val o1: NativeObjectInterface = createNativeObjectWithoutEqualsAndHashCode(1, 3)
+  val o2: NativeObjectInterface = createNativeObjectWithoutEqualsAndHashCode(1, 3)
+  assertFalse(
+    createNativeObjectWithoutEqualsAndHashCode(1, 4) ==
+      createNativeObjectWithEqualsAndHashCode(1, 3)
+  )
+  assertFalse(
+    (createNativeObjectWithoutEqualsAndHashCode(1, 4) as Any) ==
+      createNativeObjectWithEqualsAndHashCode(1, 3)
+  )
+  assertFalse(o1 == o2)
+  assertFalse((o1 as Any) == o2)
+
+  // val o = NativeObject() as GenericObjectInterfaceWithObjectMethods
+  // TODO(b/540445903): uncomment when bug is fixed
+  // Do not change to assertEquals because we are testing the dispatch to equals().
+  // assertTrue(o.equals(o))
+}
+
+@JsType(isNative = true, namespace = "jstypenative", name = "NativeJsTypeImplementsObjectMethods")
+internal class NativeClassWithDeclarations internal constructor(number: Double) {
+
+  override external fun equals(other: Any?): Boolean
+
+  override external fun hashCode(): Int
+
+  override external fun toString(): String
+}
+
+@JsType(isNative = true, namespace = "jstypenative", name = "NativeJsTypeImplementsObjectMethods")
+internal class NativeClassWithoutDeclarations internal constructor(number: Double)
+
+@JsType(isNative = true, namespace = "jstypenative", name = "NativeJsTypeImplementsObjectMethods")
+internal interface NativeInterfaceWithDeclarations {
+  override fun equals(other: Any?): Boolean
+
+  override fun hashCode(): Int
+
+  override fun toString(): String
+}
+
+@JsType(isNative = true, namespace = "jstypenative", name = "NativeJsTypeImplementsObjectMethods")
+internal interface NativeInterfaceWithoutDeclarations {}
+
+fun testObjectMethodDispatch() {
+  val nativeClassWithDeclarations = NativeClassWithDeclarations(5.0)
+  val nativeClassWithoutDeclarations = NativeClassWithoutDeclarations(5.0)
+
+  assertTrue(nativeClassWithDeclarations.toString().contains("Native Object with value"))
+  // TODO(b/540445903): Consider forwarding native object methods.
+  if (!isWasm()) {
+    // Do not change to assertEquals because we are testing the dispatch to equals().
+    assertTrue(nativeClassWithDeclarations.equals(nativeClassWithoutDeclarations))
+    assertTrue(nativeClassWithoutDeclarations.equals(nativeClassWithDeclarations))
+
+    assertEquals(nativeClassWithDeclarations.toString(), nativeClassWithoutDeclarations.toString())
+    assertEquals(nativeClassWithDeclarations.hashCode(), nativeClassWithoutDeclarations.hashCode())
+  }
+
+  val nativeInterfaceWithDeclarations =
+    nativeClassWithDeclarations as NativeInterfaceWithDeclarations
+  val nativeInterfaceWithoutDeclarations =
+    nativeClassWithoutDeclarations as NativeInterfaceWithoutDeclarations
+
+  assertTrue(nativeInterfaceWithDeclarations.toString().contains("Native Object with value"))
+  // TODO(b/540445903): Consider forwarding native object methods.
+  if (!isWasm()) {
+    // Do not change to assertEquals because we are testing the dispatch to equals().
+    assertTrue(nativeInterfaceWithDeclarations.equals(nativeInterfaceWithoutDeclarations))
+    assertTrue(nativeInterfaceWithoutDeclarations.equals(nativeInterfaceWithDeclarations))
+
+    assertEquals(
+      nativeInterfaceWithDeclarations.toString(),
+      nativeInterfaceWithoutDeclarations.toString(),
+    )
+    assertEquals(
+      nativeInterfaceWithDeclarations.hashCode(),
+      nativeInterfaceWithoutDeclarations.hashCode(),
+    )
+  }
 }
 
 @JsMethod(namespace = "jstypenative.helper")
@@ -154,6 +292,15 @@ private external fun createNativeObjectWithToString(): MyNativeJsType
 
 @JsMethod(namespace = "jstypenative.helper", name = "createNativeObject")
 private external fun createNativeObjectWithoutToString(): MyNativeJsType
+
+@JsMethod(namespace = "jstypenative.helper")
+private external fun createNativeObjectWithEqualsAndHashCode(a: Int, b: Int): NativeObjectInterface
+
+@JsMethod(namespace = "jstypenative.helper")
+private external fun createNativeObjectWithoutEqualsAndHashCode(
+  a: Int,
+  b: Int,
+): NativeObjectInterface
 
 @JsMethod(namespace = "jstypenative.helper") private external fun createNativeArray(): Any
 

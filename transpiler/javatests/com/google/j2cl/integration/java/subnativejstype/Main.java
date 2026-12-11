@@ -19,6 +19,7 @@ import static com.google.j2cl.integration.testing.Asserts.assertEquals;
 import static com.google.j2cl.integration.testing.Asserts.assertTrue;
 
 import jsinterop.annotations.JsConstructor;
+import jsinterop.annotations.JsMethod;
 import jsinterop.annotations.JsProperty;
 import jsinterop.annotations.JsType;
 
@@ -27,6 +28,7 @@ public class Main {
     testJsTypeSubclassConstructor();
     testJsPropertyNativeJsTypeSubclass();
     testJsPropertyNativeJsTypeSubclassNoOverride();
+    testObjectMethodsOnNativeSubtypes();
   }
 
   private static void testJsTypeSubclassConstructor() {
@@ -100,5 +102,57 @@ public class Main {
   static class JsPropertyMyNativeJsTypeSubclassNoOverride extends JsPropertyMyNativeJsType {
     @JsConstructor
     public JsPropertyMyNativeJsTypeSubclassNoOverride() {}
+  }
+
+  private static void testObjectMethodsOnNativeSubtypes() {
+    assertEquals(8, new SubclassNativeClassWithHashCode(8).hashCode());
+    assertEquals(8, ((Object) new SubclassNativeClassWithHashCode(8)).hashCode());
+    assertEquals(10, callHashCode(new SubclassNativeClassWithHashCode(10)));
+
+    assertTrue(new NativeClassWithHashCode(6).equals(new SubtypeOfNativeClass(6)));
+    assertTrue(new NativeClassWithHashCode(6).toString().contains("myValue: 6"));
+    assertEquals("(Sub)myValue: 6", new SubtypeOfNativeClass(6).toString());
+  }
+
+  @JsMethod(namespace = "subnativejstype.helper")
+  private static native int callHashCode(Object obj);
+
+  @JsType(isNative = true, namespace = "subnativejstype")
+  static class NativeClassWithHashCode {
+    NativeClassWithHashCode() {}
+
+    NativeClassWithHashCode(int n) {}
+
+    @Override
+    public native int hashCode();
+
+    public int myValue;
+  }
+
+  static class SubclassNativeClassWithHashCode extends NativeClassWithHashCode {
+    private int n;
+
+    @JsConstructor
+    public SubclassNativeClassWithHashCode(int n) {
+      this.n = n;
+    }
+
+    @Override
+    @JsMethod
+    public int hashCode() {
+      return n;
+    }
+  }
+
+  private static class SubtypeOfNativeClass extends NativeClassWithHashCode {
+    @JsConstructor
+    SubtypeOfNativeClass(int n) {
+      myValue = n;
+    }
+
+    @Override
+    public String toString() {
+      return "(Sub)myValue: " + myValue;
+    }
   }
 }

@@ -62,3 +62,41 @@ exports.createBoxedNumber = function() {
 exports.createBoxedString = function() {
   return new String('hello');
 };
+
+/**
+ * @param {number} a
+ * @param {number} b
+ * @return {*}
+ */
+exports.createNativeObjectWithEqualsAndHashCode = function(a, b) {
+  let newClass = class {
+    constructor() {
+      /** @public {number} */
+      this.a = a;
+      /** @public {number} */
+      this.b = b;
+    }
+
+    /** @return {number} */
+    hashCode() {
+      return this.b;
+    }
+    /**
+     * @param {?} other
+     * @return {boolean}
+     */
+    equals(other) {
+      return this.a == other.a;
+    }
+  };
+  return new newClass();
+};
+
+/**
+ * @param {number} a
+ * @param {number} b
+ * @return {*}
+ */
+exports.createNativeObjectWithoutEqualsAndHashCode = function(a, b) {
+  return {a: a, b: b};
+};

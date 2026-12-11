@@ -18,6 +18,7 @@ package subnativejstype
 import com.google.j2cl.integration.testing.Asserts.assertEquals
 import com.google.j2cl.integration.testing.Asserts.assertTrue
 import jsinterop.annotations.JsConstructor
+import jsinterop.annotations.JsMethod
 import jsinterop.annotations.JsProperty
 import jsinterop.annotations.JsType
 import kotlin.js.definedExternally
@@ -26,6 +27,7 @@ fun main(vararg args: String) {
   testJsTypeSubclassConstructor()
   testJsPropertyNativeJsTypeSubclass()
   testJsPropertyNativeJsTypeSubclassNoOverride()
+  testObjectMethodsOnNativeSubtypes()
 }
 
 private fun testJsTypeSubclassConstructor() {
@@ -92,3 +94,39 @@ private fun testJsPropertyNativeJsTypeSubclassNoOverride() {
 
 internal class JsPropertyMyNativeJsTypeSubclassNoOverride @JsConstructor constructor() :
   JsPropertyMyNativeJsType()
+
+private fun testObjectMethodsOnNativeSubtypes() {
+  assertEquals(8, SubclassNativeClassWithHashCode(8).hashCode())
+  assertEquals(8, (SubclassNativeClassWithHashCode(8) as Any).hashCode())
+  assertEquals(10, callHashCode(SubclassNativeClassWithHashCode(10)))
+
+  assertTrue(NativeClassWithHashCode(6).equals(SubtypeOfNativeClass(6)))
+  assertTrue(NativeClassWithHashCode(6).toString().contains("myValue: 6"))
+  assertEquals("(Sub)myValue: 6", SubtypeOfNativeClass(6).toString())
+}
+
+@JsMethod(namespace = "subnativejstype.helper") private external fun callHashCode(obj: Any?): Int
+
+@JsType(isNative = true, namespace = "subnativejstype")
+open internal class NativeClassWithHashCode {
+  internal constructor()
+
+  internal constructor(n: Int)
+
+  override external fun hashCode(): Int
+
+  @JvmField var myValue: Int = definedExternally
+}
+
+internal class SubclassNativeClassWithHashCode @JsConstructor constructor(private var n: Int) :
+  NativeClassWithHashCode() {
+  @JsMethod override fun hashCode(): Int = n
+}
+
+private class SubtypeOfNativeClass @JsConstructor constructor(n: Int) : NativeClassWithHashCode() {
+  init {
+    myValue = n
+  }
+
+  override fun toString(): String = "(Sub)myValue: " + myValue
+}

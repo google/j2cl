@@ -22,5 +22,4 @@ fun main(vararg args: String) {
   JsTypeBridgeTest.testAll()
   NativeJsTypeTest.testAll()
   JsTypeVarargsTest.testAll()
-  JsTypeObjectMethodsTest.testAll()
 }

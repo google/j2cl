@@ -31,6 +31,7 @@ public class Main {
     testAccidentalImplementation();
     testGenericImplementation();
     testSubInterfaceImplementation();
+    testObjectMethodImplementation();
     testJsTypeSingleJavaConcreteInterface();
     testJsPropertyBridges();
     testJsPropertyBridgesSubclass();
@@ -395,6 +396,27 @@ public class Main {
     assertMyNativeInterface(new MyJavaSubInterfaceAccidentalImpl(), "NonJsBase");
     MyJavaSubInterface lambda = () -> "MyJavaSubInterface lambda";
     assertMyNativeInterface(lambda, "MyJavaSubInterface lambda");
+  }
+
+  @JsType(isNative = true, namespace = "subnativeinterface")
+  interface NativeInterface {}
+
+  static class ImplementsNativeInterface implements NativeInterface {
+    private int n;
+
+    public ImplementsNativeInterface(int n) {
+      this.n = n;
+    }
+
+    @Override
+    @JsMethod
+    public int hashCode() {
+      return n;
+    }
+  }
+
+  private static void testObjectMethodImplementation() {
+    assertEquals(9, ((Object) new ImplementsNativeInterface(9)).hashCode());
   }
 
   private static void testJsTypeSingleJavaConcreteInterface() {

@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-goog.module('jsinteroptests.JsTypeObjectMethodsTest.NativeClassWithHashCode');
+goog.module('subnativejstype.NativeClassWithHashCode');
 
 class NativeClassWithHashCode {
   /** @param {number=} value */

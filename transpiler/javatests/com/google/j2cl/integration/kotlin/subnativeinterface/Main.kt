@@ -29,6 +29,7 @@ fun main(vararg args: String) {
   testAccidentalImplementation()
   testGenericImplementation()
   testSubInterfaceImplementation()
+  testObjectMethodImplementation()
   testJsTypeSingleJavaConcreteInterface()
   testJsPropertyBridges()
   testJsPropertyBridgesSubclass()
@@ -306,6 +307,16 @@ private fun testSubInterfaceImplementation() {
   assertMyNativeInterface(MyKotlinSubInterfaceAccidentalImpl(), "NonJsBase")
   val lambda = MyKotlinSubInterface { "MyKotlinSubInterface lambda" }
   assertMyNativeInterface(lambda, "MyKotlinSubInterface lambda")
+}
+
+@JsType(isNative = true, namespace = "subnativeinterface") internal interface NativeInterface
+
+internal class ImplementsNativeInterface(private var n: Int) : NativeInterface {
+  @JsMethod override fun hashCode(): Int = n
+}
+
+private fun testObjectMethodImplementation() {
+  assertEquals(9, (ImplementsNativeInterface(9) as Any).hashCode())
 }
 
 private fun testJsTypeSingleJavaConcreteInterface() {

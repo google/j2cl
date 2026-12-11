@@ -30,6 +30,5 @@ public class Main {
     JsTypeBridgeTest.testAll();
     NativeJsTypeTest.testAll();
     JsTypeVarargsTest.testAll();
-    JsTypeObjectMethodsTest.testAll();
   }
 }
