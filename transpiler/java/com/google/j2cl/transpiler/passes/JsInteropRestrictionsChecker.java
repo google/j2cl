@@ -1548,7 +1548,9 @@ public class JsInteropRestrictionsChecker {
     }
 
     member.accept(
-        new AbstractVisitor() {
+        // `super` in nested types refers to their own supertypes, and their members are checked on
+        // their own.
+        new AbstractVisitor(NestedTypeTraversal.SKIP) {
           @Override
           public void exitMethodCall(MethodCall methodCall) {
             if (!(methodCall.getQualifier() instanceof SuperReference)) {

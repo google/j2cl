@@ -5402,6 +5402,30 @@ public class JsInteropRestrictionsCheckerTest extends TestCase {
         """);
   }
 
+  public void testSubclassOfNativeJsTypeNestedClassesCanUseSuper() {
+    assertTranspileSucceeds(
+            "test.Main",
+            """
+            import jsinterop.annotations.*;
+            @JsType(isNative=true) class NativeType {}
+            class Main extends NativeType {
+              @JsConstructor Main() {}
+              public Object m() {
+                return new Object() {
+                  public int hashCode() { return super.hashCode(); }
+                };
+              }
+              public String n() {
+                class Local {
+                  public String toString() { return super.toString(); }
+                }
+                return new Local().toString();
+              }
+            }
+            """)
+        .assertNoWarnings();
+  }
+
   public void testNativeMethodOnJsTypeSucceeds() {
     assertTranspileSucceeds(
             "test.Buggy",
