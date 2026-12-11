@@ -21,6 +21,7 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.common.collect.MoreCollectors.onlyElement;
+import static com.google.j2cl.common.StringUtils.capitalize;
 import static com.google.j2cl.common.StringUtils.startsWithCamelCase;
 import static com.google.j2cl.transpiler.ast.AstUtils.isWasmJsExportedType;
 
@@ -602,7 +603,7 @@ public class JsInteropRestrictionsChecker {
       problems.error(
           constructor.getSourcePosition(),
           "%s cannot have constructor '%s'.",
-          getReadableDescriptionWithPrefix(enclosingTypeDeclaration),
+          capitalize(getReadableDescriptionWithPrefix(enclosingTypeDeclaration)),
           constructor.getReadableDescription());
       return;
     }
@@ -729,14 +730,14 @@ public class JsInteropRestrictionsChecker {
                 return;
               }
               // Customize the message to give a better idea why compareTo() is forbidden.
-              messagePrefix = getTypeKindPrefix(qualifierTypeDescriptor);
+              messagePrefix = getTypeKindDescription(qualifierTypeDescriptor);
             }
             if (targetMethodSignature.equals("ordinal()")) {
               if (qualifierTypeDescriptor.getJsEnumInfo().supportsOrdinal()) {
                 return;
               }
               // Customize the message to give a better idea why ordinal() is forbidden.
-              messagePrefix = getTypeKindPrefix(qualifierTypeDescriptor);
+              messagePrefix = getTypeKindDescription(qualifierTypeDescriptor);
             }
 
             String bugMessage = "";
@@ -747,7 +748,7 @@ public class JsInteropRestrictionsChecker {
             problems.error(
                 methodCall.getSourcePosition(),
                 "%s'%s' does not support '%s'.%s",
-                messagePrefix,
+                capitalize(messagePrefix),
                 qualifierTypeDescriptor.getReadableDescription(),
                 target.getReadableDescription(),
                 bugMessage);
@@ -905,13 +906,13 @@ public class JsInteropRestrictionsChecker {
       if (fromTypeDescriptor.isJsEnum()) {
         prefix =
             TypeDescriptors.isJavaLangComparable(inferredToTypeDescriptor.toRawTypeDescriptor())
-                ? getTypeKindPrefix(fromTypeDescriptor)
+                ? getTypeKindDescription(fromTypeDescriptor)
                 : "JsEnum ";
       }
       problems.error(
           sourcePosition,
           "%s'%s' cannot be %s '%s'.",
-          prefix,
+          capitalize(prefix),
           fromTypeDescriptor.getReadableDescription(),
           conversion,
           inferredToTypeDescriptor.getReadableDescription());
@@ -919,7 +920,7 @@ public class JsInteropRestrictionsChecker {
       problems.error(
           sourcePosition,
           "%s cannot be %s %s.",
-          getReadableDescriptionWithPrefix(fromTypeDescriptor),
+          capitalize(getReadableDescriptionWithPrefix(fromTypeDescriptor)),
           conversion,
           getReadableDescriptionWithPrefix(runtimeToTypeDescriptor));
     }
@@ -3174,38 +3175,43 @@ public class JsInteropRestrictionsChecker {
   }
 
   /**
-   * Returns the readable description of the specified type with a descriptive prefix (see {@link
-   * #getTypeKindPrefix}).
+   * Returns the readable description of the specified type preceded by the description of its kind
+   * (see {@link #getTypeKindDescription}).
    */
   private static String getReadableDescriptionWithPrefix(TypeDeclaration typeDeclaration) {
     return getReadableDescriptionWithPrefix(typeDeclaration.toDescriptor());
   }
 
   /**
-   * Returns the readable description of the specified type with a descriptive prefix (see {@link
-   * #getTypeKindPrefix}).
+   * Returns the readable description of the specified type preceded by the description of its kind
+   * (see {@link #getTypeKindDescription}).
    */
   private static String getReadableDescriptionWithPrefix(TypeDescriptor typeDescriptor) {
-    return getTypeKindPrefix(typeDescriptor) + "'" + typeDescriptor.getReadableDescription() + "'";
+    return getTypeKindDescription(typeDescriptor)
+        + "'"
+        + typeDescriptor.getReadableDescription()
+        + "'";
   }
 
   /**
-   * Returns a string prefix describing the specified type. For example, native types may return
-   * "Native JsType ".
+   * Returns a description of the kind of the specified type, to be used before its name. For
+   * example, native types may return "native JsType ".
+   *
+   * <p>The description is in lower case; it needs to be capitalized when it starts a sentence.
    */
-  private static String getTypeKindPrefix(TypeDescriptor typeDescriptor) {
+  private static String getTypeKindDescription(TypeDescriptor typeDescriptor) {
     if (typeDescriptor.isJsEnum()) {
       if (typeDescriptor.isNative()) {
-        return "Native JsEnum ";
+        return "native JsEnum ";
       }
       if (typeDescriptor.getJsEnumInfo().hasCustomValue()) {
-        return "Custom-valued JsEnum ";
+        return "custom-valued JsEnum ";
       }
-      return "Non-custom-valued JsEnum ";
+      return "non-custom-valued JsEnum ";
     }
 
     if (typeDescriptor.isNative()) {
-      return "Native JsType ";
+      return "native JsType ";
     }
 
     if (AstUtils.isNonNativeJsEnumArray(typeDescriptor)) {
