@@ -28,6 +28,7 @@ public enum ElementType {
   METHOD,
   PACKAGE,
   PARAMETER,
+  RECORD_COMPONENT,
   TYPE,
   TYPE_PARAMETER,
   TYPE_USE,
