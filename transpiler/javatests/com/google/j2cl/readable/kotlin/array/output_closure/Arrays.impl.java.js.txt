@@ -311,6 +311,58 @@ class Arrays extends j_l_Object {
   let array = tmp_2;
   return 0;
  }
+ /** @final @nodts @return {number} */
+ m_testArrayInitializerEscapesScopeConditionally__int() {
+  let tmp = 0;
+  let tmp_1 = 5;
+  let tmp_2 = /**@type {!Array<number>}*/ ($Arrays.$create([tmp_1], $int));
+  while (tmp < tmp_1) {
+   let tmp_3 = tmp;
+   let /** number */ tmp_4;
+   if (tmp_3 == 1) {
+    return tmp_3;
+   } else {
+    tmp_4 = tmp_3;
+   }
+   $Arrays.$set(tmp_2, tmp_3, tmp_4);
+   tmp = tmp + 1 | 0;
+  }
+  let array = tmp_2;
+  return 0;
+ }
+ /** @final @nodts */
+ m_testArrayInitializerBreaksAndContinues__void() {
+  $arrayConstructorLowering$0: for (let inductionVariable = 0; inductionVariable < 5; inductionVariable = inductionVariable + 1 | 0) {
+   let i = inductionVariable;
+   let tmp = 0;
+   let tmp_1 = 5;
+   let tmp_2 = /**@type {!Array<number>}*/ ($Arrays.$create([tmp_1], $int));
+   while (tmp < tmp_1) {
+    let tmp_3 = tmp;
+    if (tmp_3 == i) {
+     continue $arrayConstructorLowering$0;
+    }
+    if (tmp_3 > i) {
+     break $arrayConstructorLowering$0;
+    }
+    $Arrays.$set(tmp_2, tmp_3, tmp_3);
+    tmp = tmp + 1 | 0;
+   }
+   let array = tmp_2;
+  }
+ }
+ /** @final @nodts */
+ m_testArrayInitializerWithLocalReturn__void() {
+  let array = /**@type {!Array<number>}*/ ($Arrays.$createWithInitializer(5, $int, /**  @return {number}*/ ((/** number */ it) =>{
+   let /** number */ tmp;
+   if (it == 1) {
+    return 0;
+   } else {
+    tmp = it;
+   }
+   return tmp;
+  })));
+ }
  /** @final @nodts */
  m_consumesCloneable__java_lang_Cloneable__void(/** (Cloneable|Array) */ cloneable) {}
  /** @final @nodts */

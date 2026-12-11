@@ -40,9 +40,12 @@ import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrSymbolOwner
 import org.jetbrains.kotlin.ir.expressions.IrBody
+import org.jetbrains.kotlin.ir.expressions.IrBreakContinue
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
+import org.jetbrains.kotlin.ir.expressions.IrLoop
 import org.jetbrains.kotlin.ir.expressions.IrReturn
+import org.jetbrains.kotlin.ir.expressions.IrReturnableBlock
 import org.jetbrains.kotlin.ir.expressions.IrRichFunctionReference
 import org.jetbrains.kotlin.ir.expressions.IrStatementOrigin
 import org.jetbrains.kotlin.ir.expressions.copyTypeArgumentsFrom
@@ -50,6 +53,7 @@ import org.jetbrains.kotlin.ir.expressions.impl.IrCallImpl
 import org.jetbrains.kotlin.ir.expressions.impl.fromSymbolOwner
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
+import org.jetbrains.kotlin.ir.symbols.IrReturnTargetSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
 import org.jetbrains.kotlin.ir.types.IrSimpleType
@@ -84,10 +88,10 @@ import org.jetbrains.kotlin.util.OperatorNameConventions
  * appropriate for the interface (ex. for IntArray it'll be an untemplated IntArrayInitializer).
  * This avoids the need for boxing and be directly translated into the J2CL AST.
  *
- * Since array initializers are inline, they can return out-of-scope. In these cases we perform a
- * fallback lowering wherein the entire initializer is inlined in a loop at the call-site.
- * Semantically it doesn't make sense for user-code to do this, so it should be incredibly rare that
- * this fallback operation is ever used.
+ * Since array initializers are inline, they can return out-of-scope or break and continue enclosing
+ * loops. In these cases we perform a fallback lowering wherein the entire initializer is inlined in
+ * a loop at the call-site. Semantically it doesn't make sense for user-code to do this, so it
+ * should be incredibly rare that this fallback operation is ever used.
  */
 class ArrayConstructorLowering(private val context: JvmBackendContext) :
   BodyLoweringPass, IrElementTransformerVoidWithContext() {
@@ -116,11 +120,15 @@ class ArrayConstructorLowering(private val context: JvmBackendContext) :
     val originalInitializer = expression.arguments[1]!!
 
     // Since the array constructors are inline functions, the initializer lambda can return out of
-    // context of the lambda (ex. return to the function it's being inlined into). In these cases
-    // we must rewrite the call so that the lambda is inlined to the call-site so that the return
-    // can be handled properly.
-    val initializerFunction = originalInitializer.initializerFunction
-    if (initializerFunction != null && escapesScope(initializerFunction)) {
+    // context of the lambda (ex. return to the function it's being inlined into) or break and
+    // continue the loops enclosing the call. In these cases we must rewrite the call so that the
+    // lambda is inlined to the call-site so that the jumps can be handled properly.
+    val outOfScopeJumpTargets =
+      originalInitializer.initializerFunction?.findOutOfScopeJumpTargets().orEmpty()
+    if (outOfScopeJumpTargets.isNotEmpty()) {
+      // The fallback inlines the initializer in a new loop, so the jumps to the enclosing loops
+      // need a label to not break or continue the new loop instead.
+      outOfScopeJumpTargets.filterIsInstance<IrLoop>().forEach { it.assignLabelIfMissing() }
       return fallbackTransformer!!.visitConstructorCall(expression)
     }
 
@@ -210,6 +218,14 @@ class ArrayConstructorLowering(private val context: JvmBackendContext) :
       .single()
   }
 
+  private var labelCounter = 0
+
+  private fun IrLoop.assignLabelIfMissing() {
+    if (label == null) {
+      label = "\$arrayConstructorLowering\$${labelCounter++}"
+    }
+  }
+
   private val IrClassSymbol.isArrayClass: Boolean
     get() = this == context.irBuiltIns.arrayClass
 
@@ -235,24 +251,54 @@ private val INITIALIZE_FUNCTION_NAME = Name.identifier("initialize")
 private val IrExpression.initializerFunction: IrFunction?
   get() = (this as? IrRichFunctionReference)?.invokeFunction
 
-private fun escapesScope(irFunction: IrFunction): Boolean {
-  var escapesScope = false
-  irFunction.acceptChildrenVoid(
+/**
+ * Returns the targets outside this function of the returns, breaks and continues in it: enclosing
+ * functions, returnable blocks and loops.
+ */
+private fun IrFunction.findOutOfScopeJumpTargets(): Set<IrElement> {
+  val outOfScopeJumpTargets = mutableSetOf<IrElement>()
+  acceptChildrenVoid(
     object : IrVisitorVoid() {
+      // Jumps can only target enclosing functions, blocks and loops, which are visited first.
+      private val localReturnTargets =
+        mutableSetOf<IrReturnTargetSymbol>(this@findOutOfScopeJumpTargets.symbol)
+      private val localLoops = mutableSetOf<IrLoop>()
+
       override fun visitElement(element: IrElement) {
-        // Stop visiting if we've already found an escape.
-        if (escapesScope) return
         element.acceptChildrenVoid(this)
       }
 
+      override fun visitFunction(declaration: IrFunction) {
+        localReturnTargets += declaration.symbol
+        super.visitFunction(declaration)
+      }
+
+      override fun visitReturnableBlock(expression: IrReturnableBlock) {
+        localReturnTargets += expression.symbol
+        super.visitReturnableBlock(expression)
+      }
+
+      override fun visitLoop(loop: IrLoop) {
+        localLoops += loop
+        super.visitLoop(loop)
+      }
+
       override fun visitReturn(expression: IrReturn) {
-        if (expression.returnTargetSymbol != irFunction.symbol) {
-          escapesScope = true
+        if (expression.returnTargetSymbol !in localReturnTargets) {
+          outOfScopeJumpTargets += expression.returnTargetSymbol.owner
+        }
+        // The returned value can contain jumps too, e.g. when it is an inlined function body.
+        super.visitReturn(expression)
+      }
+
+      override fun visitBreakContinue(jump: IrBreakContinue) {
+        if (jump.loop !in localLoops) {
+          outOfScopeJumpTargets += jump.loop
         }
       }
     }
   )
-  return escapesScope
+  return outOfScopeJumpTargets
 }
 
 /**
@@ -302,8 +348,8 @@ private class ArrayConstructorTransformer(
     //     return result as Array<T>
     // }
     // (and similar for primitive arrays)
-    val size = expression.arguments[0]!!.transform(this, null)
-    val invokable = expression.arguments[1]!!.transform(this, null)
+    val size = expression.arguments[0]!!
+    val invokable = expression.arguments[1]!!
     if (invokable.type.isNothing()) {
       // Expressions of type 'Nothing' don't terminate.
       return invokable

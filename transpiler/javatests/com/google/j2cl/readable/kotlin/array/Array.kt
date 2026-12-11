@@ -259,6 +259,26 @@ class Arrays {
     return 0
   }
 
+  fun testArrayInitializerEscapesScopeConditionally(): Int {
+    val array = IntArray(5) { if (it == 1) return it else it }
+    return 0
+  }
+
+  fun testArrayInitializerBreaksAndContinues() {
+    for (i in 0 until 5) {
+      val array =
+        IntArray(5) {
+          if (it == i) continue
+          if (it > i) break
+          it
+        }
+    }
+  }
+
+  fun testArrayInitializerWithLocalReturn() {
+    val array = IntArray(5) init@{ if (it == 1) return@init 0 else it }
+  }
+
   fun consumesCloneable(cloneable: Cloneable?) {}
 
   fun consumesSerializable(serializable: Serializable?) {}

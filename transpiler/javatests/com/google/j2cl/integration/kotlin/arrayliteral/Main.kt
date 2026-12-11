@@ -15,9 +15,11 @@
  */
 package arrayliteral
 
+import com.google.j2cl.integration.testing.Asserts.assertEquals
 import com.google.j2cl.integration.testing.Asserts.assertThrowsArrayStoreException
 import com.google.j2cl.integration.testing.Asserts.assertThrowsNullPointerException
 import com.google.j2cl.integration.testing.Asserts.assertTrue
+import com.google.j2cl.integration.testing.Asserts.fail
 
 class Foo
 
@@ -99,6 +101,56 @@ private fun testOneDimensionalLiteral_subclassInInitializer() {
   assertTrue(arrayContainer[0]::class.java === Array<String>::class.java)
   assertThrowsArrayStoreException { (arrayContainer[0] as Array<Any?>)[0] = Any() }
 }
+
+fun createArrayThatEscapesConditionally(): Int {
+  IntArray(1) { if (it == 0) return 100 else it }
+  return 0
+}
+
+fun createArrayWithLabelledInitializer(): IntArray =
+  IntArray(2) init@{ if (it == 0) return@init 100 else it }
+
+fun createArrayThatEscapesFromLabelledInitializer(): Int {
+  IntArray(2) init@{
+    if (it == 0) return@init 1
+    return 100
+  }
+  return 0
+}
+
+fun createNestedArrayThatEscapes(): Int {
+  Array(2) { i -> IntArray(2) { j -> if (i == 1 && j == 1) return i * 10 + j else j } }
+  return 0
+}
+
+// The nested array constructor is lowered first, which wraps `init` in an adapter. Inlining the
+// escaping initializer in a loop must not lower the nested constructor again, as its initializer is
+// now the adapter call, which cannot be inlined.
+fun createArrayThatEscapesWithNestedArrayFromFunctionVariable(): Int {
+  val init: (Int) -> Int = { it }
+  IntArray(1) {
+    IntArray(1, init)
+    return 100
+  }
+  return 0
+}
+
+fun createArrayWithLocalJumps(): IntArray =
+  IntArray(1) {
+    fun one(): Int {
+      return 1
+    }
+    val two = run {
+      return@run 2
+    }
+    var three = 0
+    for (i in 0 until 5) {
+      if (i == 0) continue
+      if (i == 4) break
+      three++
+    }
+    one() + two + three
+  }
 
 fun createArrayThatEscapes(): Int {
   val array =
@@ -185,19 +237,48 @@ private fun testOneDimensionalLiteral_withInitializer() {
 
 private fun testOneDimensionalLiteral_withInitializerThatEscapes() {
   assertTrue(createArrayThatEscapes() == 100)
+  assertTrue(createArrayThatEscapesConditionally() == 100)
+  assertTrue(createArrayWithLabelledInitializer().contentEquals(intArrayOf(100, 1)))
+  assertTrue(createArrayThatEscapesFromLabelledInitializer() == 100)
+  assertTrue(createNestedArrayThatEscapes() == 11)
+  assertTrue(createArrayThatEscapesWithNestedArrayFromFunctionVariable() == 100)
+  assertTrue(createArrayWithLocalJumps()[0] == 6)
 }
 
 private fun testOneDimensionalLiteral_withInitializerThatBreaksOrContinues() {
-  // TODO(b/575319696): Uncomment when non-local break and continue are supported in array
-  // initializers.
-  // for (i in 0 until 2) {
-  //   IntArray(1) { break }
-  //   fail()
-  // }
-  // for (i in 0 until 2) {
-  //   Array<Int>(1) { continue }
-  //   fail()
-  // }
+  for (i in 0 until 2) {
+    IntArray(1) { break }
+    fail()
+  }
+  for (i in 0 until 2) {
+    Array<Int>(1) { continue }
+    fail()
+  }
+
+  var iterations = 0
+  outer@ for (i in 0 until 3) {
+    for (j in 0 until 3) {
+      IntArray(1) {
+        if (j == 1) continue
+        if (i == 2) break@outer
+        iterations++
+        it
+      }
+    }
+  }
+  assertEquals(4, iterations)
+
+  iterations = 0
+  for (i in 0 until 3) {
+    Array(2) {
+      IntArray(2) { j ->
+        if (i == 1) break
+        iterations++
+        j
+      }
+    }
+  }
+  assertEquals(4, iterations)
 }
 
 private fun testOneDimensionalLiteral_withFunctionReferenceInitializer() {

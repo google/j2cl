@@ -701,21 +701,17 @@ private fun testInlineFunctionWithArrayInitializer() {
     inlineFunctionFromDepsWithArrayInitializer(2, Int::toString).contentEquals(arrayOf("0", "1"))
   )
 
-  // TODO(b/575318947): Uncomment when a non-local return forwarded to an array initializer by an
-  // inline function returns from the enclosing function.
-  // assertEquals(1, nonLocalReturnFromArrayInitializer())
-  // assertEquals(1, nonLocalReturnFromArrayInitializerFromDeps())
+  assertEquals(1, nonLocalReturnFromArrayInitializer())
+  assertEquals(1, nonLocalReturnFromArrayInitializerFromDeps())
 
-  // TODO(b/575319696): Uncomment when non-local break and continue are supported in array
-  // initializers.
-  // for (i in 0 until 2) {
-  //   inlineFunctionWithArrayInitializer<Int>(1) { break }
-  //   fail()
-  // }
-  // for (i in 0 until 2) {
-  //   inlineFunctionFromDepsWithArrayInitializer<Int>(1) { continue }
-  //   fail()
-  // }
+  for (i in 0 until 2) {
+    inlineFunctionWithArrayInitializer<Int>(1) { break }
+    fail()
+  }
+  for (i in 0 until 2) {
+    inlineFunctionFromDepsWithArrayInitializer<Int>(1) { continue }
+    fail()
+  }
 }
 
 inline fun <reified A, reified B> areEqualMixed(a: A, b: B): Boolean = a == b
