@@ -16,6 +16,17 @@ bazel_dep(name = "rules_license", version = "1.0.0")
 bazel_dep(name = "rules_python", version = "1.6.0")
 bazel_dep(name = "rules_cc", version = "0.2.14")
 
+# --- BEGIN DEV OVERRIDES ---
+# Safe because this override is only used for testing.
+archive_override(
+    module_name = "google_bazel_common",
+    # Pin to newer version to fix b/595681418
+    integrity = "sha256-nlpw5TLGrQVIzFEVmkwW8JvG2SvLPD/N1xVRTpA7rN8=",
+    strip_prefix = "bazel-common-2cab52929507935aa43d460a3976d3bedc814d3a",
+    urls = ["https://github.com/google/bazel-common/archive/2cab52929507935aa43d460a3976d3bedc814d3a.tar.gz"],
+)
+# --- END DEV OVERRIDES ---
+
 # Maven dependencies.
 
 bazel_dep(name = "rules_jvm_external", version = "7.2")
