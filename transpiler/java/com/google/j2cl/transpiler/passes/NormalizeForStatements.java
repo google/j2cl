@@ -15,6 +15,7 @@
  */
 package com.google.j2cl.transpiler.passes;
 
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.Block;
 import com.google.j2cl.transpiler.ast.BooleanLiteral;
@@ -137,7 +138,8 @@ public class NormalizeForStatements extends NormalizationPass {
       Statement statement, Label continueLabel, Label breakLabel) {
     return (Statement)
         statement.rewrite(
-            new AbstractRewriter() {
+            // Labels cannot be referenced from nested types.
+            new AbstractRewriter(NestedTypeTraversal.SKIP) {
               @Override
               public Node rewriteContinueStatement(ContinueStatement continueStatement) {
                 return continueStatement.targetsLabel(continueLabel)

@@ -16,6 +16,7 @@
 package com.google.j2cl.transpiler.passes;
 
 import com.google.common.collect.Iterables;
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.AbstractVisitor;
 import com.google.j2cl.transpiler.ast.Block;
@@ -143,7 +144,8 @@ public class RemoveUnnecessaryLabels extends NormalizationPass {
           private boolean hasReferencesToLabel(Statement statement, Label label) {
             boolean[] breakSeen = {false};
             statement.accept(
-                new AbstractVisitor() {
+                // Labels cannot be referenced from nested types.
+                new AbstractVisitor(NestedTypeTraversal.SKIP) {
                   @Override
                   public void exitLabelReference(LabelReference labelReference) {
                     if (labelReference.getTarget() == label) {

@@ -16,6 +16,7 @@
 package com.google.j2cl.transpiler.backend.kotlin
 
 import com.google.j2cl.common.InternalCompilerError
+import com.google.j2cl.common.visitor.NestedTypeTraversal
 import com.google.j2cl.transpiler.ast.AbstractVisitor
 import com.google.j2cl.transpiler.ast.ArrayAccess
 import com.google.j2cl.transpiler.ast.ArrayLength
@@ -856,7 +857,7 @@ internal data class ExpressionSources(
         for (switchCase in cases) {
           var hasYieldStatement = false
           switchCase.accept(
-            object : AbstractVisitor() {
+            object : AbstractVisitor(NestedTypeTraversal.SKIP) {
               override fun enterSwitchExpression(switchExpression: SwitchExpression?): Boolean {
                 // Do not recurse in nested switch expressions.
                 return false

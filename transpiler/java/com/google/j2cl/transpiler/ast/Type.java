@@ -420,15 +420,31 @@ public class Type extends Node implements HasSourcePosition, HasJsNameInfo, HasR
    * <p>These types are part of the code that declares them until they are flattened (see {@code
    * MoveNestedClassesToTop}), and throughout J2KT. Since passes usually process each type on its
    * own, processors can skip them: {@link NestedTypeTraversal#SKIP} visits the traversal root and
-   * the top-level types of a compilation unit, but no types nested in them.
+   * the top-level types of a compilation unit, but no types nested in them. Traversals that start
+   * below a compilation unit, e.g. at a type or a method, have to declare whether they visit them,
+   * so that they do not silently process them as if they belonged to the node where the traversal
+   * started.
    */
-  private static boolean isSkippedNestedType(Processor processor) {
+  private boolean isSkippedNestedType(Processor processor) {
     Object parent = processor.getParent();
     if (parent == null || parent instanceof CompilationUnit) {
-      // This type is the root of the traversal or a top-level type of the compilation unit.
+      // This type is the root of the traversal or a top-level type of the compilation unit, as is
+      // every type once the compilation unit is flattened.
       return false;
     }
-    return processor.getNestedTypeTraversal() == NestedTypeTraversal.SKIP;
+    return switch (processor.getNestedTypeTraversal()) {
+      case VISIT -> false;
+      case SKIP -> true;
+      case UNSPECIFIED -> {
+        checkState(
+            processor.getParents().anyMatch(CompilationUnit.class::isInstance),
+            "%s reached nested type '%s' without declaring whether it visits nested types; pass"
+                + " NestedTypeTraversal.SKIP or NestedTypeTraversal.VISIT to its constructor.",
+            processor.getClass().getName(),
+            getDeclaration().getQualifiedSourceName());
+        yield false;
+      }
+    };
   }
 
   /** Synthesizes a getter and a holder for a lazily initialized field. */

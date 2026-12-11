@@ -20,7 +20,10 @@ package com.google.j2cl.common.visitor;
  * that declares them.
  */
 public enum NestedTypeTraversal {
-  /** The processor did not declare whether it visits nested types; they are visited. */
+  /**
+   * The processor did not declare whether it visits nested types. Traversals that start at a
+   * compilation unit visit them; other traversals fail when they reach one.
+   */
   UNSPECIFIED,
   /** Nested types are visited. */
   VISIT,

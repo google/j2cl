@@ -22,6 +22,7 @@ import static com.google.j2cl.transpiler.ast.TypeDescriptors.getTypeDescriptor;
 
 import com.google.auto.value.AutoValue;
 import com.google.common.collect.ImmutableList;
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.Block;
 import com.google.j2cl.transpiler.ast.CastExpression;
@@ -321,7 +322,7 @@ public class FixJavaKotlinCollectionMethodsMismatch extends NormalizationPass {
 
     private static Node insertReturnStatementCasts(Node node, TypeDescriptor castTypeDescriptor) {
       return node.rewrite(
-          new AbstractRewriter() {
+          new AbstractRewriter(NestedTypeTraversal.SKIP) {
             @Override
             public Node rewriteReturnStatement(ReturnStatement returnStatement) {
               if (getParent(MethodLike.class::isInstance) != null) {

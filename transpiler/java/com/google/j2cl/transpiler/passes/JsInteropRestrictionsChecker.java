@@ -165,6 +165,8 @@ public class JsInteropRestrictionsChecker {
   }
 
   private void checkType(Type type) {
+    // Note that the checks below that traverse the type do not visit its nested types, since they
+    // are checked on their own.
     problems.abortIfCancelled();
     TypeDeclaration typeDeclaration = type.getDeclaration();
 
@@ -267,7 +269,7 @@ public class JsInteropRestrictionsChecker {
 
   private void checkSystemProperties(Type type) {
     type.accept(
-        new AbstractVisitor() {
+        new AbstractVisitor(NestedTypeTraversal.SKIP) {
           @Override
           public void exitMethodCall(MethodCall methodCall) {
             MethodDescriptor target = methodCall.getTarget();
@@ -312,7 +314,7 @@ public class JsInteropRestrictionsChecker {
 
   private void checkJsFunctionLambdas(Type type) {
     type.accept(
-        new AbstractVisitor() {
+        new AbstractVisitor(NestedTypeTraversal.SKIP) {
           @Override
           public void exitFunctionExpression(FunctionExpression functionExpression) {
             if (functionExpression.getTypeDescriptor()
@@ -329,7 +331,7 @@ public class JsInteropRestrictionsChecker {
 
   private void checkNativeInterfaceLambdas(Type type) {
     type.accept(
-        new AbstractVisitor() {
+        new AbstractVisitor(NestedTypeTraversal.SKIP) {
           @Override
           public void exitFunctionExpression(FunctionExpression functionExpression) {
             TypeDescriptor typeDescriptor = functionExpression.getTypeDescriptor();
@@ -351,7 +353,7 @@ public class JsInteropRestrictionsChecker {
 
   private void checkLocalFunctions(Type type) {
     type.accept(
-        new AbstractVisitor() {
+        new AbstractVisitor(NestedTypeTraversal.SKIP) {
           @Override
           public void exitLocalFunctionDeclarationStatement(
               LocalFunctionDeclarationStatement localFunction) {
@@ -695,7 +697,7 @@ public class JsInteropRestrictionsChecker {
 
   private void checkJsEnumMethodCalls(Type type) {
     type.accept(
-        new AbstractVisitor() {
+        new AbstractVisitor(NestedTypeTraversal.SKIP) {
           @Override
           public void exitMethodCall(MethodCall methodCall) {
             MethodDescriptor target = methodCall.getTarget();
@@ -770,6 +772,7 @@ public class JsInteropRestrictionsChecker {
   private void checkJsEnumConversions(Type type) {
     type.accept(
         new ConversionContextVisitor(
+            NestedTypeTraversal.SKIP,
             new ContextRewriter() {
               @Override
               public Expression rewriteTypeConversionContext(
@@ -1099,7 +1102,7 @@ public class JsInteropRestrictionsChecker {
 
   private void checkJsEnumSwitchUsage(Type type) {
     type.accept(
-        new AbstractVisitor() {
+        new AbstractVisitor(NestedTypeTraversal.SKIP) {
           @Override
           public void exitSwitchExpression(SwitchExpression switchExpression) {
             checkSwitchOnNativeJsEnumHasDefault(switchExpression);
@@ -1148,7 +1151,7 @@ public class JsInteropRestrictionsChecker {
 
   private void checkJsEnumLambdas(Type type) {
     type.accept(
-        new AbstractVisitor() {
+        new AbstractVisitor(NestedTypeTraversal.SKIP) {
           @Override
           public void exitFunctionExpression(FunctionExpression functionExpression) {
             SourcePosition sourcePosition = functionExpression.getSourcePosition();
@@ -1307,7 +1310,7 @@ public class JsInteropRestrictionsChecker {
 
   private void checkJsEnumValueFieldAssignment(Type type) {
     type.accept(
-        new AbstractVisitor() {
+        new AbstractVisitor(NestedTypeTraversal.SKIP) {
           @Override
           public void exitBinaryExpression(BinaryExpression binaryExpression) {
             if (!binaryExpression.getOperator().isSimpleOrCompoundAssignment()) {
@@ -1340,7 +1343,7 @@ public class JsInteropRestrictionsChecker {
   /** Checks that type references in casts, instanceof and type literals are valid. */
   private void checkTypeLiteralsAndInstanceOfs(Type type) {
     type.accept(
-        new AbstractVisitor() {
+        new AbstractVisitor(NestedTypeTraversal.SKIP) {
           @Override
           public void exitInstanceOfExpression(InstanceOfExpression instanceOfExpression) {
             TypeDescriptor testTypeDescriptor = instanceOfExpression.getTestTypeDescriptor();
@@ -3222,11 +3225,10 @@ public class JsInteropRestrictionsChecker {
       BiPredicate<TypeDescriptor, TypeDescriptor> isTypeSpecializationDisallowed,
       String disallowedTypeDescription) {
     type.accept(
-        new AbstractVisitor() {
+        new AbstractVisitor(NestedTypeTraversal.SKIP) {
           @Override
-          public void exitType(Type nestedType) {
-            nestedType
-                .getSuperTypesStream()
+          public void exitType(Type type) {
+            type.getSuperTypesStream()
                 // Ignore the implicit `j.l.Enum` supertype of enums which is itself parameterized
                 // by Enum and checking it here would reject every JsEnum declaration as an invalid
                 // `Enum` parameterization.
@@ -3234,13 +3236,13 @@ public class JsInteropRestrictionsChecker {
                 .forEach(superTypeDescriptor ->
                     errorIfDisallowedType(
                         superTypeDescriptor,
-                        nestedType.getSourcePosition(),
+                        type.getSourcePosition(),
                         "Supertype of '%s'",
-                        nestedType.getReadableDescription()));
+                        type.getReadableDescription()));
             checkTypeParameters(
-                getDirectlyDeclaredTypeParameters(nestedType.getDeclaration()),
-                nestedType.getSourcePosition(),
-                nestedType.getReadableDescription());
+                getDirectlyDeclaredTypeParameters(type.getDeclaration()),
+                type.getSourcePosition(),
+                type.getReadableDescription());
           }
 
           @Override
@@ -3613,7 +3615,7 @@ public class JsInteropRestrictionsChecker {
    */
   private static void checkPatternMatching(Type type, PatternConversionChecker checker) {
     type.accept(
-        new AbstractVisitor() {
+        new AbstractVisitor(NestedTypeTraversal.SKIP) {
           @Override
           public void exitPattern(Pattern pattern) {
             if (pattern instanceof AnyPattern) {

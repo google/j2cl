@@ -25,6 +25,7 @@ import static com.google.j2cl.transpiler.ast.TypeDescriptors.isJavaLangVoid;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Streams;
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.AbstractVisitor;
 import com.google.j2cl.transpiler.ast.ArrayLiteral;
@@ -525,7 +526,7 @@ public class PropagateNullability extends AbstractJ2ktNormalizationPass {
       MethodLike methodLike) {
     TypeDescriptor[] propagatedTypeArgumentDescriptorRef = {typeArgumentDescriptor};
     methodLike.accept(
-        new AbstractVisitor() {
+        new AbstractVisitor(NestedTypeTraversal.SKIP) {
           @Override
           public void exitReturnStatement(ReturnStatement returnStatement) {
             MethodLike returnMethodLike = (MethodLike) getParent(MethodLike.class::isInstance);

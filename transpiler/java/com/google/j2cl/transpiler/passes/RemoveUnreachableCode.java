@@ -16,6 +16,7 @@
 package com.google.j2cl.transpiler.passes;
 
 import com.google.common.collect.Iterables;
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.Block;
 import com.google.j2cl.transpiler.ast.Node;
@@ -41,7 +42,8 @@ public final class RemoveUnreachableCode extends NormalizationPass {
   @Override
   public void applyTo(Type type) {
     type.accept(
-        new AbstractRewriter() {
+        // Nested types are processed on their own.
+        new AbstractRewriter(NestedTypeTraversal.SKIP) {
           @Override
           public Node rewriteBlock(Block block) {
             List<Statement> filteredStatements = filterUnreachableStatements(block.getStatements());

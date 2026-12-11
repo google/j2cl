@@ -276,7 +276,7 @@ public class OptimizeAnonymousInnerClassesToFunctionExpressions extends Normaliz
     }
     TypeDescriptor returnTypeDescriptor = method.getDescriptor().getReturnTypeDescriptor();
     method.accept(
-        new AbstractRewriter() {
+        new AbstractRewriter(NestedTypeTraversal.SKIP) {
           @Override
           public Node rewriteReturnStatement(ReturnStatement returnStatement) {
             if (getParent(MethodLike.class::isInstance) != method) {

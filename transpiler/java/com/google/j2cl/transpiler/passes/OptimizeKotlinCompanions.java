@@ -346,25 +346,23 @@ public class OptimizeKotlinCompanions extends NormalizationPass {
     List<Statement> initializers = new ArrayList<>();
     enclosingType
         .streamStaticInitializerBlocks()
-        .forEach(
-            si ->
-                si.accept(
-                    new AbstractRewriter() {
-                      @Override
-                      public @Nullable Node rewriteExpressionStatement(
-                          ExpressionStatement statement) {
-                        if (!isFieldInitializer(
-                            statement.getExpression(),
-                            companionInstanceOnEnclosingType.getDescriptor())) {
-                          return statement;
-                        }
+        .forEach(si ->
+            si.accept(
+                new AbstractRewriter(NestedTypeTraversal.SKIP) {
+                  @Override
+                  public @Nullable Node rewriteExpressionStatement(ExpressionStatement statement) {
+                    if (!isFieldInitializer(
+                        statement.getExpression(),
+                        companionInstanceOnEnclosingType.getDescriptor())) {
+                      return statement;
+                    }
 
-                        initializers.add(statement);
+                    initializers.add(statement);
 
-                        // Remove the statement from the enclosing type initializer.
-                        return null;
-                      }
-                    }));
+                    // Remove the statement from the enclosing type initializer.
+                    return null;
+                  }
+                }));
 
     // We may have emptied out an initializer block so we should clean those up. This doesn't
     // guarantee that we're only cleaning up ones we actually touched, but if it's empty it
@@ -397,7 +395,8 @@ public class OptimizeKotlinCompanions extends NormalizationPass {
    */
   private static void rewriteCompanionMethodCalls(Type type) {
     type.accept(
-        new AbstractRewriter() {
+        // Nested types are rewritten on their own.
+        new AbstractRewriter(NestedTypeTraversal.SKIP) {
           @Override
           public Node rewriteMethodCall(MethodCall methodCall) {
             if (!methodCall
@@ -473,7 +472,10 @@ public class OptimizeKotlinCompanions extends NormalizationPass {
    */
   private static void rewriteCompanionInstanceFieldReferences(Type type) {
     type.accept(
-        new AbstractRewriter() {
+        // Nested types are rewritten on their own. rewriteThisReferenceInCompanion does not add
+        // references to the instance field in them afterwards, since the frontend already emits
+        // references to the companion from nested types as accesses to that field.
+        new AbstractRewriter(NestedTypeTraversal.SKIP) {
           @Override
           public Node rewriteFieldAccess(FieldAccess fieldAccess) {
             if (!isCompanionInstanceField(fieldAccess.getTarget())

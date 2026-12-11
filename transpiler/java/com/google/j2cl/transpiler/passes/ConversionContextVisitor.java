@@ -21,6 +21,7 @@ import static com.google.j2cl.transpiler.ast.AstUtils.isBoxableJsEnumType;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterables;
 import com.google.j2cl.common.SourcePosition;
+import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.ArrayAccess;
 import com.google.j2cl.transpiler.ast.ArrayCreationReference;
@@ -292,6 +293,12 @@ public final class ConversionContextVisitor extends AbstractRewriter {
   private final ContextRewriter contextRewriter;
 
   public ConversionContextVisitor(ContextRewriter contextRewriter) {
+    this(NestedTypeTraversal.UNSPECIFIED, contextRewriter);
+  }
+
+  public ConversionContextVisitor(
+      NestedTypeTraversal nestedTypeTraversal, ContextRewriter contextRewriter) {
+    super(nestedTypeTraversal);
     this.contextRewriter = contextRewriter;
     contextRewriter.setVisitor(this);
   }

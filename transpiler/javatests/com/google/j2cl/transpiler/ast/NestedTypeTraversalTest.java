@@ -16,9 +16,12 @@
 package com.google.j2cl.transpiler.ast;
 
 import static com.google.common.truth.Truth.assertThat;
+import static org.junit.Assert.assertThrows;
 
+import com.google.common.base.Throwables;
 import com.google.j2cl.common.SourcePosition;
 import com.google.j2cl.common.visitor.NestedTypeTraversal;
+import com.google.j2cl.common.visitor.ProcessorError;
 import com.google.j2cl.transpiler.ast.TypeDeclaration.Kind;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,15 +55,27 @@ public final class NestedTypeTraversalTest {
   }
 
   @Test
-  public void unspecifiedVisitsNestedTypes() {
+  public void unspecifiedVisitsNestedTypesFromCompilationUnit() {
     assertThat(enteredTypes(compilationUnit, NestedTypeTraversal.UNSPECIFIED))
         .containsExactly(
             "test.Outer", "test.Outer.Local", "test.Outer.Anonymous", "test.Outer.Nested");
-    assertThat(enteredTypes(outer, NestedTypeTraversal.UNSPECIFIED))
-        .containsExactly(
-            "test.Outer", "test.Outer.Local", "test.Outer.Anonymous", "test.Outer.Nested");
-    assertThat(enteredTypes(method, NestedTypeTraversal.UNSPECIFIED))
-        .containsExactly("test.Outer.Local", "test.Outer.Anonymous");
+  }
+
+  @Test
+  public void unspecifiedFailsOnNestedTypesBelowCompilationUnit() {
+    ProcessorError errorFromType =
+        assertThrows(
+            ProcessorError.class, () -> enteredTypes(outer, NestedTypeTraversal.UNSPECIFIED));
+    assertThat(Throwables.getRootCause(errorFromType))
+        .hasMessageThat()
+        .contains("reached nested type 'test.Outer.Local' without declaring");
+
+    ProcessorError errorFromMethod =
+        assertThrows(
+            ProcessorError.class, () -> enteredTypes(method, NestedTypeTraversal.UNSPECIFIED));
+    assertThat(Throwables.getRootCause(errorFromMethod))
+        .hasMessageThat()
+        .contains("reached nested type 'test.Outer.Local' without declaring");
   }
 
   @Test
