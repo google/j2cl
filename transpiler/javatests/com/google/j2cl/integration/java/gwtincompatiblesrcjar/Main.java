@@ -17,6 +17,7 @@ package gwtincompatiblesrcjar;
 
 import com.google.common.annotations.GwtIncompatible;
 import com.google.common.io.Files;
+import java.io.File;
 import java.text.SimpleDateFormat;
 
 public class Main {
@@ -54,6 +55,6 @@ public class Main {
 
   @GwtIncompatible
   public static Object incompatibleMissingInDep() throws Exception {
-    return Files.toByteArray(null);
+    return Files.toByteArray(new File(""));
   }
 }
