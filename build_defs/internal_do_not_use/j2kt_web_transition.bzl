@@ -35,15 +35,15 @@ _j2kt_web_enabled_test = rule(
 )
 
 def j2kt_web_enabled_test(name, test, tags = [], **kwargs):
+    net_tags = [] if ("requires-net:external" in tags or "requires-net:loopback" in tags) else ["requires-net:loopback"]
     _j2kt_web_enabled_test(
         name = name,
         test = test,
-        # "requires-net:external" set by web_test but not by transition
+        # Transitioned web_test runs locally on chrome-linux without external network.
         tags = tags + [
             "j2cl",
             "j2kt-web",
-            "requires-net:external",
             "not_run:arm",  # b/493227783
-        ],
+        ] + net_tags,
         **kwargs
     )
