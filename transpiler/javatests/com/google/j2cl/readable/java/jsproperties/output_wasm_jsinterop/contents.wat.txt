@@ -17,6 +17,12 @@
 (global $$class@jsproperties.Bar (mut (ref null $java.lang.Class))
  (ref.null $java.lang.Class)
 )
+(global $$class-initialized@jsproperties.SubBar (mut i32)
+ (i32.const 0)
+)
+(global $$class@jsproperties.SubBar (mut (ref null $java.lang.Class))
+ (ref.null $java.lang.Class)
+)
 (global $staticFinalField@jsproperties.ReadOnlyJsProperty (mut i32)
  (i32.const 0)
 )
@@ -81,6 +87,19 @@
   (ref.func $m_getA__int@jsproperties.Bar)
   (ref.func $m_getB__int@jsproperties.Bar)
   (ref.func $m_setA__int__void@jsproperties.Bar)
+  (ref.func $m_setB__int__void@jsproperties.Bar)
+ )
+)
+(global $jsproperties.SubBar.vtable (ref (exact $jsproperties.SubBar.vtable))
+ (struct.new $jsproperties.SubBar.vtable
+  (global.get $jsproperties.Bar.proto)
+  (ref.func $$getClassImpl__java_lang_Class@jsproperties.SubBar)
+  (ref.func $m_equals__java_lang_Object__boolean@java.lang.Object)
+  (ref.func $m_hashCode__int@java.lang.Object)
+  (ref.func $m_toString__java_lang_String@java.lang.Object)
+  (ref.func $m_getA__int@jsproperties.SubBar)
+  (ref.func $m_getB__int@jsproperties.Bar)
+  (ref.func $m_setA__int__void@jsproperties.SubBar)
   (ref.func $m_setB__int__void@jsproperties.Bar)
  )
 )
@@ -1023,6 +1042,7 @@
  (type $function.m_testInstanceJsProperty__void)
  (param $this.untyped (ref $java.lang.Object))
  (local $bar (ref null $jsproperties.Bar))
+ (local $subBar (ref null $jsproperties.SubBar))
  (local $this (ref null $jsproperties.Main))
  (local.set $this (ref.cast (ref $jsproperties.Main) (local.get $this.untyped)))
  (block
@@ -1031,6 +1051,9 @@
   (call_ref $function.m_setA__int__void (ref.as_non_null (local.get $bar))(i32.const 10)(struct.get $jsproperties.Bar.vtable $m_setA__int__void (ref.get_desc $jsproperties.Bar(local.get $bar))))
   (drop (call_ref $function.m_getB__int (ref.as_non_null (local.get $bar))(struct.get $jsproperties.Bar.vtable $m_getB__int (ref.get_desc $jsproperties.Bar(local.get $bar)))))
   (call_ref $function.m_setB__int__void (ref.as_non_null (local.get $bar))(i32.const 10)(struct.get $jsproperties.Bar.vtable $m_setB__int__void (ref.get_desc $jsproperties.Bar(local.get $bar))))
+  (local.set $subBar (call $$create__@jsproperties.SubBar ))
+  (drop (call_ref $function.m_getA__int (ref.as_non_null (local.get $subBar))(struct.get $jsproperties.SubBar.vtable $m_getA__int (ref.get_desc $jsproperties.SubBar(local.get $subBar)))))
+  (call_ref $function.m_setA__int__void (ref.as_non_null (local.get $subBar))(i32.const 10)(struct.get $jsproperties.SubBar.vtable $m_setA__int__void (ref.get_desc $jsproperties.SubBar(local.get $subBar))))
  )
 )
 (elem declare func $m_testInstanceJsProperty__void@jsproperties.Main)
@@ -1392,3 +1415,89 @@
  )
 )
 (elem declare func $$getClassImpl__java_lang_Class@jsproperties.FooWithNativeProperty)
+
+;;; SubBar SubBar.$create()
+(func $$create__@jsproperties.SubBar
+ (result (ref null $jsproperties.SubBar))
+ (local $$instance (ref null $jsproperties.SubBar))
+ (block
+  (call $$clinit__void_<once>_@jsproperties.SubBar )
+  (local.set $$instance (struct.new_desc $jsproperties.SubBar (global.get $itable.empty) (i32.const 0) (i32.const 0) (i32.const 0) (i32.const 0) (global.get $jsproperties.SubBar.vtable)))
+  (call $$ctor__void_$p_jsproperties_SubBar@jsproperties.SubBar (ref.as_non_null (local.get $$instance)))
+  (return (local.get $$instance))
+ )
+)
+
+;;; void SubBar.$ctor()
+(func $$ctor__void_$p_jsproperties_SubBar@jsproperties.SubBar
+ (param $this (ref null $jsproperties.SubBar))
+ (block
+  (call $$ctor__void_$p_jsproperties_Bar@jsproperties.Bar (ref.as_non_null (local.get $this)))
+ )
+)
+
+;;; int SubBar.getA()
+(func $m_getA__int@jsproperties.SubBar
+ (type $function.m_getA__int)
+ (param $this.untyped (ref $java.lang.Object))
+ (result i32)
+ (local $this (ref null $jsproperties.SubBar))
+ (local.set $this (ref.cast (ref $jsproperties.SubBar) (local.get $this.untyped)))
+ (block
+  (return (call $m_getA__int@jsproperties.Bar (ref.as_non_null (local.get $this))))
+ )
+)
+(elem declare func $m_getA__int@jsproperties.SubBar)
+
+;;; void SubBar.setA(int x)
+(func $m_setA__int__void@jsproperties.SubBar
+ (type $function.m_setA__int__void)
+ (param $this.untyped (ref $java.lang.Object))
+ (param $x i32)
+ (local $this (ref null $jsproperties.SubBar))
+ (local.set $this (ref.cast (ref $jsproperties.SubBar) (local.get $this.untyped)))
+ (block
+  (call $m_setA__int__void@jsproperties.Bar (ref.as_non_null (local.get $this))(local.get $x))
+ )
+)
+(elem declare func $m_setA__int__void@jsproperties.SubBar)
+
+;;; void SubBar.$clinit()
+(func $$clinit__void_<once>_@jsproperties.SubBar
+ (block
+  (if (global.get $$class-initialized@jsproperties.SubBar)
+   (then
+    (return )
+   )
+  )
+  (global.set $$class-initialized@jsproperties.SubBar (i32.const 1))
+  (call $$clinit__void_<once>_@jsproperties.Bar )
+ )
+)
+
+;;; Class<T> SubBar.$getClassMetadata()
+(func $$getClassMetadata__java_lang_Class_<once>_@jsproperties.SubBar
+ (result (ref null $java.lang.Class))
+ (block
+  (if (i32.eqz (ref.is_null (global.get $$class@jsproperties.SubBar)))
+   (then
+    (return (global.get $$class@jsproperties.SubBar))
+   )
+  )
+  (global.set $$class@jsproperties.SubBar (call $m_createForClass__java_lang_String__java_lang_Class__java_lang_Class@java.lang.Class (call $$getString_|jsproperties...|__java_lang_String_<once>_@jsproperties.SubBar.$StringLiterals )(call $$getClassMetadata__java_lang_Class_<once>_@jsproperties.Bar )))
+  (return (global.get $$class@jsproperties.SubBar))
+ )
+)
+
+;;; Class<?> SubBar.$getClassImpl()
+(func $$getClassImpl__java_lang_Class@jsproperties.SubBar
+ (type $function.$getClassImpl__java_lang_Class)
+ (param $this.untyped (ref $java.lang.Object))
+ (result (ref null $java.lang.Class))
+ (local $this (ref null $jsproperties.SubBar))
+ (local.set $this (ref.cast (ref $jsproperties.SubBar) (local.get $this.untyped)))
+ (block
+  (return (call $$getClassMetadata__java_lang_Class_<once>_@jsproperties.SubBar ))
+ )
+)
+(elem declare func $$getClassImpl__java_lang_Class@jsproperties.SubBar)

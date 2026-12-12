@@ -9,6 +9,7 @@ let FooWithNativeProperty = goog.forwardDeclare('jsproperties.FooWithNativePrope
 let InterfaceWithStaticJsProperties = goog.forwardDeclare('jsproperties.InterfaceWithStaticJsProperties$impl');
 let JavaBeanConventions = goog.forwardDeclare('jsproperties.JavaBeanConventions$impl');
 let ReadOnlyJsProperty = goog.forwardDeclare('jsproperties.ReadOnlyJsProperty$impl');
+let SubBar = goog.forwardDeclare('jsproperties.SubBar$impl');
 
 class Main extends j_l_Object {
  /** @protected @nodts */
@@ -50,6 +51,9 @@ class Main extends j_l_Object {
   bar.a = 10;
   bar.abc;
   bar.abc = 10;
+  let subBar = SubBar.$create__();
+  subBar.a;
+  subBar.a = 10;
  }
  /** @nodts */
  m_testReadOnlyJsProperty__void() {
@@ -93,6 +97,7 @@ class Main extends j_l_Object {
   InterfaceWithStaticJsProperties = goog.module.get('jsproperties.InterfaceWithStaticJsProperties$impl');
   JavaBeanConventions = goog.module.get('jsproperties.JavaBeanConventions$impl');
   ReadOnlyJsProperty = goog.module.get('jsproperties.ReadOnlyJsProperty$impl');
+  SubBar = goog.module.get('jsproperties.SubBar$impl');
  }
 }
 $Util.$setClassMetadata(Main, 'jsproperties.Main');

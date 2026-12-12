@@ -13,6 +13,7 @@ let JavaFoo = goog.forwardDeclare('jsproperties.JavaFoo$impl');
 let MainKt = goog.forwardDeclare('jsproperties.MainKt$impl');
 let OtherHasFieldAndGetterSetterFuns = goog.forwardDeclare('jsproperties.OtherHasFieldAndGetterSetterFuns$impl');
 let ReadOnlyJsProperty = goog.forwardDeclare('jsproperties.ReadOnlyJsProperty$impl');
+let SubBar = goog.forwardDeclare('jsproperties.SubBar$impl');
 
 /**
  * @final
@@ -59,6 +60,9 @@ class Main extends j_l_Object {
   bar.a = 10;
   bar.abc;
   bar.abc = 10;
+  let subBar = SubBar.$create__int(0);
+  subBar.a;
+  subBar.a = 10;
  }
  /** @final @nodts */
  m_testFromJava__void() {
@@ -125,6 +129,7 @@ class Main extends j_l_Object {
   MainKt = goog.module.get('jsproperties.MainKt$impl');
   OtherHasFieldAndGetterSetterFuns = goog.module.get('jsproperties.OtherHasFieldAndGetterSetterFuns$impl');
   ReadOnlyJsProperty = goog.module.get('jsproperties.ReadOnlyJsProperty$impl');
+  SubBar = goog.module.get('jsproperties.SubBar$impl');
  }
 }
 $Util.$setClassMetadata(Main, 'jsproperties.Main');

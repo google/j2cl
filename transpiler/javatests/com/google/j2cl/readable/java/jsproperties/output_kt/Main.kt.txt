@@ -90,6 +90,14 @@ internal open class Bar internal constructor() {
  }
 }
 
+internal open class SubBar internal constructor(): Bar() {
+ override fun getA(): Int = super<Bar>.getA()
+ 
+ override fun setA(x: Int) {
+  super<Bar>.setA(x)
+ }
+}
+
 internal open class ReadOnlyJsProperty {
  @JvmField
  @JsProperty
@@ -169,6 +177,9 @@ open class Main {
   bar.setA(10)
   bar.getB()
   bar.setB(10)
+  val subBar: SubBar = SubBar()
+  subBar.getA()
+  subBar.setA(10)
  }
  
  open fun testReadOnlyJsProperty() {

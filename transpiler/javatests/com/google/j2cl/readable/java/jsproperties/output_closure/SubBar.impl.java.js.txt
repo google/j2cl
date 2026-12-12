@@ -1,0 +1,48 @@
+goog.module('jsproperties.SubBar$impl');
+
+const Bar = goog.require('jsproperties.Bar$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+class SubBar extends Bar {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts @return {!SubBar} */
+ static $create__() {
+  SubBar.$clinit();
+  let $instance = new SubBar();
+  $instance.$ctor__jsproperties_SubBar__void();
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__jsproperties_SubBar__void() {
+  this.$ctor__jsproperties_Bar__void();
+ }
+ /** @override @return {number} */
+ get a() {
+  return super.a;
+ }
+ /** @override */
+ set a(/** number */ x) {
+  super.a = x;
+ }
+ /** @nodts */
+ static $clinit() {
+  SubBar.$clinit = () =>{};
+  SubBar.$loadModules();
+  Bar.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof SubBar;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(SubBar, 'jsproperties.SubBar');
+
+exports = SubBar;
+
+//# sourceMappingURL=SubBar.js.map

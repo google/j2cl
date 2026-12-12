@@ -80,6 +80,18 @@ class Bar {
   }
 }
 
+class SubBar extends Bar {
+  @Override
+  public int getA() {
+    return super.getA();
+  }
+
+  @Override
+  public void setA(int x) {
+    super.setA(x);
+  }
+}
+
 /** Tests for read only JsProperty. */
 class ReadOnlyJsProperty {
   @JsProperty public final int a = 1;
@@ -155,6 +167,10 @@ public class Main {
     bar.setA(10);
     bar.getB();
     bar.setB(10);
+
+    SubBar subBar = new SubBar();
+    subBar.getA();
+    subBar.setA(10);
   }
 
   public void testReadOnlyJsProperty() {

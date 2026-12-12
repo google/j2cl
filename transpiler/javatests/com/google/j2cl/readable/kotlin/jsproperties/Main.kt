@@ -43,18 +43,18 @@ fun setB(x: Int) {
 }
 
 /** Tests for non native instance JsProperty. */
-class Bar(private var f: Int) {
+open class Bar(private var f: Int) {
   @JsProperty private var privateField: Int = -1
 
   @JvmField @JsProperty(name = "f") var instanceField: Int = 1
 
   @JsProperty
-  fun getA(): Int {
+  open fun getA(): Int {
     return f + 1
   }
 
   @JsProperty
-  fun setA(x: Int) {
+  open fun setA(x: Int) {
     f = x + 2
   }
 
@@ -76,6 +76,16 @@ class Bar(private var f: Int) {
     fun getStaticPropertySameJsNameAsInstanceProperty(): Int {
       return 4
     }
+  }
+}
+
+class SubBar(f: Int) : Bar(f) {
+  override fun getA(): Int {
+    return super.getA()
+  }
+
+  override fun setA(x: Int) {
+    super.setA(x)
   }
 }
 
@@ -245,6 +255,10 @@ class Main {
     bar.setA(10)
     bar.getB()
     bar.setB(10)
+
+    val subBar = SubBar(0)
+    subBar.getA()
+    subBar.setA(10)
   }
 
   fun testFromJava() {
