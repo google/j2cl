@@ -21,8 +21,10 @@ package autobuilder
 import javaemul.lang.*
 import autobuilder.AutoBuilderCallMethod
 import autobuilder.AutoBuilderCallMethod.EmptyCallBuilder
+import javax.annotation.processing.Generated
 import kotlin.Suppress
 
+@Generated(value = ["com.google.auto.value.processor.AutoBuilderProcessor"])
 internal open class AutoBuilder_AutoBuilderCallMethod_EmptyCallBuilder internal constructor(): EmptyCallBuilder() {
  override fun call() {
   AutoBuilderCallMethod.emptyAction()

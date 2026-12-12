@@ -23,6 +23,7 @@ public class SupportedAnnotations {
   public static final ImmutableSet<String> COMMON_ANNOTATIONS =
       ImmutableSet.<String>builder()
           // go/keep-sorted start
+          .add("com.google.auto.value.AutoBuilder")
           .add("com.google.auto.value.AutoValue")
           .add("com.google.auto.value.AutoValue.Builder")
           .add("java.lang.Deprecated")
@@ -33,6 +34,7 @@ public class SupportedAnnotations {
           .add("javaemul.internal.annotations.NotEmulated")
           .add("javaemul.internal.annotations.UncheckedCast")
           .add("javaemul.internal.annotations.Wasm")
+          .add("javaemul.lang.annotations.WasAutoBuilder")
           .add("javaemul.lang.annotations.WasAutoValue")
           .add("javaemul.lang.annotations.WasAutoValue.Builder")
           .add("javax.annotation.processing.Generated")

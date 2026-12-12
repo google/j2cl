@@ -21,6 +21,7 @@ package autobuilder
 import javaemul.lang.*
 import autobuilder.AutoBuilder_AutoBuilderCallMethod_CallMethodBuilder
 import autobuilder.AutoBuilder_AutoBuilderCallMethod_EmptyCallBuilder
+import javaemul.lang.annotations.WasAutoBuilder
 import kotlin.Int
 import kotlin.String
 import kotlin.Suppress
@@ -35,6 +36,7 @@ class AutoBuilderCallMethod {
   fun emptyAction() {}
  }
  
+ @WasAutoBuilder
  abstract class CallMethodBuilder {
   abstract fun setA(a: String?): CallMethodBuilder?
   
@@ -48,6 +50,7 @@ class AutoBuilderCallMethod {
   }
  }
  
+ @WasAutoBuilder
  abstract class EmptyCallBuilder {
   abstract fun call()
   

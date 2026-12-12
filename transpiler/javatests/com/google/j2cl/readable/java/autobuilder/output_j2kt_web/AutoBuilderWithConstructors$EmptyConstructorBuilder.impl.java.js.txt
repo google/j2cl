@@ -4,45 +4,75 @@ const j_l_Object = goog.require('java.lang.Object$impl');
 const $Util = goog.require('nativebootstrap.Util$impl');
 
 let Value = goog.forwardDeclare('autobuilder.AutoBuilderWithConstructors.Value$impl');
-let AutoBuilder__AutoBuilderWithConstructors__EmptyConstructorBuilder = goog.forwardDeclare('autobuilder.AutoBuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder$impl');
+let IllegalStateException = goog.forwardDeclare('java.lang.IllegalStateException$impl');
+let Exceptions = goog.forwardDeclare('javaemul.internal.Exceptions$impl');
+let Primitives = goog.forwardDeclare('javaemul.internal.Primitives$impl');
 
-/**
- * @abstract
- */
 class EmptyConstructorBuilder extends j_l_Object {
  /** @protected @nodts */
  constructor() {
   super();
+  /**@type {number} @nodts*/
+  this.f_x__autobuilder_AutoBuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder_ = 0;
+  /**@type {number} @nodts*/
+  this.f_set___0__autobuilder_AutoBuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder_ = 0;
+ }
+ /** @nodts @return {EmptyConstructorBuilder} */
+ static m_builder__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder() {
+  EmptyConstructorBuilder.$clinit();
+  return EmptyConstructorBuilder.$create__();
+ }
+ /** @nodts @return {EmptyConstructorBuilder} */
+ static m_builder__autobuilder_AutoBuilderWithConstructors_Value__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder(/** Value */ value) {
+  EmptyConstructorBuilder.$clinit();
+  return EmptyConstructorBuilder.$create__autobuilder_AutoBuilderWithConstructors_Value(value);
+ }
+ //Factory method corresponding to constructor 'EmptyConstructorBuilder()'.
+ /** @nodts @return {!EmptyConstructorBuilder} */
+ static $create__() {
+  EmptyConstructorBuilder.$clinit();
+  let $instance = new EmptyConstructorBuilder();
+  $instance.$ctor__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder__void();
+  return $instance;
  }
  //Initialization from constructor 'EmptyConstructorBuilder()'.
  /** @nodts */
  $ctor__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder__void() {
   this.$ctor__java_lang_Object__void();
+  this.$init__void_$p_autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder();
+ }
+ //Factory method corresponding to constructor 'EmptyConstructorBuilder(Value)'.
+ /** @nodts @return {!EmptyConstructorBuilder} */
+ static $create__autobuilder_AutoBuilderWithConstructors_Value(/** Value */ source) {
+  EmptyConstructorBuilder.$clinit();
+  let $instance = new EmptyConstructorBuilder();
+  $instance.$ctor__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder__autobuilder_AutoBuilderWithConstructors_Value__void(source);
+  return $instance;
  }
  //Initialization from constructor 'EmptyConstructorBuilder(Value)'.
  /** @nodts */
- $ctor__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder__autobuilder_AutoBuilderWithConstructors_Value__void(/** Value */ unused) {
+ $ctor__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder__autobuilder_AutoBuilderWithConstructors_Value__void(/** Value */ source) {
   this.$ctor__java_lang_Object__void();
- }
- //Initialization from constructor 'EmptyConstructorBuilder(String...)'.
- /** @nodts */
- $ctor__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder__arrayOf_java_lang_String__void(/** !Array<?string> */ unused) {
-  this.$ctor__java_lang_Object__void();
-  let unused_1 = unused;
- }
- /** @abstract @nodts @return {EmptyConstructorBuilder} */
- m_setX__int__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder(/** number */ x) {}
- /** @abstract @nodts @return {Value} */
- m_build__autobuilder_AutoBuilderWithConstructors_Value() {}
- /** @nodts @return {EmptyConstructorBuilder} */
- static m_builder__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder() {
-  EmptyConstructorBuilder.$clinit();
-  return AutoBuilder__AutoBuilderWithConstructors__EmptyConstructorBuilder.$create__();
+  this.$init__void_$p_autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder();
+  this.f_x__autobuilder_AutoBuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder_ = source.m_x__int();
+  this.f_set___0__autobuilder_AutoBuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder_ = 1;
  }
  /** @nodts @return {EmptyConstructorBuilder} */
- static m_builder__autobuilder_AutoBuilderWithConstructors_Value__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder(/** Value */ value) {
-  EmptyConstructorBuilder.$clinit();
-  return AutoBuilder__AutoBuilderWithConstructors__EmptyConstructorBuilder.$create__autobuilder_AutoBuilderWithConstructors_Value(value);
+ m_setX__int__autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder(/** number */ x) {
+  this.f_x__autobuilder_AutoBuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder_ = x;
+  this.f_set___0__autobuilder_AutoBuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder_ = Primitives.m_narrowIntToByte__int__int(this.f_set___0__autobuilder_AutoBuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder_ | 1);
+  return this;
+ }
+ /** @nodts @return {Value} */
+ m_build__autobuilder_AutoBuilderWithConstructors_Value() {
+  if (this.f_set___0__autobuilder_AutoBuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder_ != 1) {
+   throw Exceptions.m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject(IllegalStateException.$create__());
+  }
+  return Value.$create__int(this.f_x__autobuilder_AutoBuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder_);
+ }
+ /** @private @nodts */
+ $init__void_$p_autobuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder() {
+  this.f_set___0__autobuilder_AutoBuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder_ = 0;
  }
  /** @nodts */
  static $clinit() {
@@ -57,7 +87,10 @@ class EmptyConstructorBuilder extends j_l_Object {
  
  /** @nodts */
  static $loadModules() {
-  AutoBuilder__AutoBuilderWithConstructors__EmptyConstructorBuilder = goog.module.get('autobuilder.AutoBuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder$impl');
+  Value = goog.module.get('autobuilder.AutoBuilderWithConstructors.Value$impl');
+  IllegalStateException = goog.module.get('java.lang.IllegalStateException$impl');
+  Exceptions = goog.module.get('javaemul.internal.Exceptions$impl');
+  Primitives = goog.module.get('javaemul.internal.Primitives$impl');
  }
 }
 $Util.$setClassMetadata(EmptyConstructorBuilder, 'autobuilder.AutoBuilderWithConstructors$EmptyConstructorBuilder');

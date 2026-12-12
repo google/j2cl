@@ -3,7 +3,6 @@ goog.module('autobuilder.SimpleAutoBuilder$impl');
 const Record = goog.require('java.lang.Record$impl');
 const $Util = goog.require('nativebootstrap.Util$impl');
 
-let AutoBuilder__SimpleAutoBuilder__Builder = goog.forwardDeclare('autobuilder.AutoBuilder_SimpleAutoBuilder_Builder$impl');
 let Builder = goog.forwardDeclare('autobuilder.SimpleAutoBuilder.Builder$impl');
 let Optional = goog.forwardDeclare('java.util.Optional$impl');
 
@@ -30,11 +29,11 @@ class SimpleAutoBuilder extends Record {
  /** @nodts @return {Builder} */
  static m_builder__autobuilder_SimpleAutoBuilder_Builder() {
   SimpleAutoBuilder.$clinit();
-  return AutoBuilder__SimpleAutoBuilder__Builder.$create__();
+  return Builder.$create__();
  }
  /** @nodts @return {Builder} */
  m_toBuilder__autobuilder_SimpleAutoBuilder_Builder() {
-  return AutoBuilder__SimpleAutoBuilder__Builder.$create__autobuilder_SimpleAutoBuilder(this);
+  return Builder.$create__autobuilder_SimpleAutoBuilder(this);
  }
  /** @nodts @return {!SimpleAutoBuilder} */
  static $create__int__boolean__java_lang_String__java_lang_Double__java_util_Optional__java_util_Optional(/** number */ intField, /** boolean */ booleanField, /** ?string */ stringField, /** ?number */ nullableField, /** Optional<?string> */ optionalField, /** Optional<?string> */ otherOptionalField) {
@@ -91,7 +90,7 @@ class SimpleAutoBuilder extends Record {
  
  /** @nodts */
  static $loadModules() {
-  AutoBuilder__SimpleAutoBuilder__Builder = goog.module.get('autobuilder.AutoBuilder_SimpleAutoBuilder_Builder$impl');
+  Builder = goog.module.get('autobuilder.SimpleAutoBuilder.Builder$impl');
  }
 }
 $Util.$setClassMetadata(SimpleAutoBuilder, 'autobuilder.SimpleAutoBuilder');

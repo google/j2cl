@@ -4,7 +4,6 @@ const Record = goog.require('java.lang.Record$impl');
 const $Util = goog.require('nativebootstrap.Util$impl');
 
 let Builder = goog.forwardDeclare('autobuilder.AutoBuilderWithGenerics.Builder$impl');
-let AutoBuilder__AutoBuilderWithGenerics__Builder = goog.forwardDeclare('autobuilder.AutoBuilder_AutoBuilderWithGenerics_Builder$impl');
 
 /**
  * @final
@@ -20,11 +19,11 @@ class AutoBuilderWithGenerics extends Record {
  /** @nodts @template T_1 @return {Builder<T_1>} */
  static m_builder__autobuilder_AutoBuilderWithGenerics_Builder() {
   AutoBuilderWithGenerics.$clinit();
-  return /**@type {!AutoBuilder__AutoBuilderWithGenerics__Builder<T_1>}*/ (AutoBuilder__AutoBuilderWithGenerics__Builder.$create__());
+  return /**@type {!Builder<T_1>}*/ (Builder.$create__());
  }
  /** @nodts @return {Builder<T>} */
  m_toBuilder__autobuilder_AutoBuilderWithGenerics_Builder() {
-  return /**@type {!AutoBuilder__AutoBuilderWithGenerics__Builder<T>}*/ (AutoBuilder__AutoBuilderWithGenerics__Builder.$create__autobuilder_AutoBuilderWithGenerics(this));
+  return /**@type {!Builder<T>}*/ (Builder.$create__autobuilder_AutoBuilderWithGenerics(this));
  }
  /** @nodts @template T @return {!AutoBuilderWithGenerics<T>} */
  static $create__java_lang_Object(/** T */ value) {
@@ -56,7 +55,7 @@ class AutoBuilderWithGenerics extends Record {
  
  /** @nodts */
  static $loadModules() {
-  AutoBuilder__AutoBuilderWithGenerics__Builder = goog.module.get('autobuilder.AutoBuilder_AutoBuilderWithGenerics_Builder$impl');
+  Builder = goog.module.get('autobuilder.AutoBuilderWithGenerics.Builder$impl');
  }
 }
 $Util.$setClassMetadata(AutoBuilderWithGenerics, 'autobuilder.AutoBuilderWithGenerics');

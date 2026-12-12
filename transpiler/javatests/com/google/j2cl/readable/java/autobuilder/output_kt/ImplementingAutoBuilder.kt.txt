@@ -20,6 +20,7 @@ package autobuilder
 
 import javaemul.lang.*
 import autobuilder.AutoBuilder_ImplementingAutoBuilder_Builder
+import javaemul.lang.annotations.WasAutoBuilder
 import kotlin.Int
 import kotlin.Suppress
 import kotlin.jvm.JvmRecord
@@ -40,6 +41,7 @@ data class ImplementingAutoBuilder(
   fun build(): ImplementingAutoBuilder?
  }
  
+ @WasAutoBuilder
  abstract class Builder: BuilderInterface {
   abstract override fun setValue(x: Int): Builder?
   

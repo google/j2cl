@@ -256,15 +256,16 @@ public class JsInteropRestrictionsChecker {
     if ((!AstUtils.isAnnotatedWithAutoValue(superType)
             || AstUtils.isAutoValueGenerated(typeDeclaration))
         && (!AstUtils.isAnnotatedWithAutoValueBuilder(superType)
-            || AstUtils.isAutoValueGenerated(typeDeclaration.getEnclosingTypeDeclaration()))) {
+            || AstUtils.isAutoValueGenerated(typeDeclaration.getEnclosingTypeDeclaration()))
+        && (!AstUtils.isAnnotatedWithAutoBuilder(superType)
+            || AstUtils.isAutoBuilderGenerated(typeDeclaration))) {
       return true;
     }
 
     problems.error(
-        "Extending @AutoValue with %s is not supported when AutoValue optimization is enabled."
+        "'%s' cannot extend @AutoValue-related class '%s' when AutoValue optimization is enabled."
             + " (Also see https://errorprone.info/bugpattern/ExtendsAutoValue)",
-        typeDeclaration.getReadableDescription());
-
+        typeDeclaration.getReadableDescription(), superType.getReadableDescription());
     return false;
   }
 

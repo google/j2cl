@@ -20,6 +20,7 @@ package autobuilder
 
 import javaemul.lang.*
 import autobuilder.AutoBuilder_EmptyAutoBuilder_Builder
+import javaemul.lang.annotations.WasAutoBuilder
 import kotlin.Suppress
 import kotlin.jvm.JvmStatic
 
@@ -31,6 +32,7 @@ class EmptyAutoBuilder {
   fun builder(): Builder? = AutoBuilder_EmptyAutoBuilder_Builder()
  }
  
+ @WasAutoBuilder
  abstract class Builder {
   abstract fun build(): EmptyAutoBuilder?
  }

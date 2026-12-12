@@ -6136,19 +6136,50 @@ public class JsInteropRestrictionsCheckerTest extends TestCase {
             """)
         .assertTranspileFails()
         .assertErrorsWithoutSourcePosition(
-            "Extending @AutoValue with CustomFoo is not supported when AutoValue optimization is"
-                + " enabled. (Also see https://errorprone.info/bugpattern/ExtendsAutoValue)",
-            "Extending @AutoValue with CustomFooBuilder is not supported when AutoValue"
+            "'CustomFoo' cannot extend @AutoValue-related class 'Foo' when AutoValue optimization"
+                + " is enabled. (Also see https://errorprone.info/bugpattern/ExtendsAutoValue)",
+            "'CustomFooBuilder' cannot extend @AutoValue-related class 'Builder' when AutoValue"
                 + " optimization is enabled. (Also see"
                 + " https://errorprone.info/bugpattern/ExtendsAutoValue)",
-            "Extending @AutoValue with AutoValue_Fake is not supported when AutoValue optimization"
-                + " is enabled. (Also see https://errorprone.info/bugpattern/ExtendsAutoValue)",
-            "Extending @AutoValue with FakeBuilder is not supported when AutoValue optimization"
-                + " is enabled. (Also see https://errorprone.info/bugpattern/ExtendsAutoValue)",
-            "Extending @AutoValue with AutoValue_OtherGenerator is not supported when AutoValue"
+            "'AutoValue_Fake' cannot extend @AutoValue-related class 'Foo' when AutoValue"
                 + " optimization is enabled. (Also see"
                 + " https://errorprone.info/bugpattern/ExtendsAutoValue)",
-            "Extending @AutoValue with OtherGeneratorBuilder is not supported when AutoValue"
+            "'FakeBuilder' cannot extend @AutoValue-related class 'Builder' when AutoValue"
+                + " optimization is enabled. (Also see"
+                + " https://errorprone.info/bugpattern/ExtendsAutoValue)",
+            "'AutoValue_OtherGenerator' cannot extend @AutoValue-related class 'Foo' when"
+                + " AutoValue optimization is enabled. (Also see"
+                + " https://errorprone.info/bugpattern/ExtendsAutoValue)",
+            "'OtherGeneratorBuilder' cannot extend @AutoValue-related class 'Builder' when"
+                + " AutoValue optimization is enabled. (Also see"
+                + " https://errorprone.info/bugpattern/ExtendsAutoValue)");
+  }
+
+  public void testAutoBuilderExtendsFails() {
+    newTesterWithDefaults()
+        .addArgs("-optimizeautovalue")
+        // Define the annotation here since we don't have it as a dependency.
+        .addCompilationUnit(
+            "com.google.auto.value.AutoBuilder",
+            """
+            public @interface AutoBuilder {}
+            """)
+        .addCompilationUnit(
+            "test.Buggy",
+            """
+            @com.google.auto.value.AutoBuilder
+            abstract class FooBuilder {}
+            @com.google.auto.value.AutoBuilder
+            interface InterfaceBuilder {}
+            class CustomFooBuilder extends FooBuilder {}
+            // Following are allowed since this is what AutoBuilder generates.
+            @javax.annotation.processing.Generated("com.google.auto.value.processor.AutoBuilderProcessor")
+            class AutoBuilder_FooBuilder extends FooBuilder {}
+            class CustomInterfaceBuilder implements InterfaceBuilder {}
+            """)
+        .assertTranspileFails()
+        .assertErrorsWithoutSourcePosition(
+            "'CustomFooBuilder' cannot extend @AutoValue-related class 'FooBuilder' when AutoValue"
                 + " optimization is enabled. (Also see"
                 + " https://errorprone.info/bugpattern/ExtendsAutoValue)");
   }

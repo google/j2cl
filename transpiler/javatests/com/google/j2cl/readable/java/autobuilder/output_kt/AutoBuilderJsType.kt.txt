@@ -20,6 +20,7 @@ package autobuilder
 
 import javaemul.lang.*
 import autobuilder.AutoBuilder_AutoBuilderJsType_Builder
+import javaemul.lang.annotations.WasAutoBuilder
 import jsinterop.annotations.JsIgnore
 import jsinterop.annotations.JsMethod
 import jsinterop.annotations.JsType
@@ -43,6 +44,7 @@ data class AutoBuilderJsType(
  }
  
  @JsType
+ @WasAutoBuilder
  abstract class Builder {
   protected constructor()
   

@@ -23,9 +23,11 @@ import autobuilder.AutoBuilderWithGenerics
 import autobuilder.AutoBuilderWithGenerics.Builder
 import java.lang.IllegalStateException
 import java.lang.NullPointerException
+import javax.annotation.processing.Generated
 import kotlin.String
 import kotlin.Suppress
 
+@Generated(value = ["com.google.auto.value.processor.AutoBuilderProcessor"])
 internal open class AutoBuilder_AutoBuilderWithGenerics_Builder<T>: Builder<T> {
  private var value: T? = null
  

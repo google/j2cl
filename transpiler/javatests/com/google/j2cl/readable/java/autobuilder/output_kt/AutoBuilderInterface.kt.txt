@@ -20,6 +20,7 @@ package autobuilder
 
 import javaemul.lang.*
 import autobuilder.AutoBuilder_AutoBuilderInterface_Builder
+import javaemul.lang.annotations.WasAutoBuilder
 import kotlin.Int
 import kotlin.Suppress
 import kotlin.jvm.JvmRecord
@@ -34,6 +35,7 @@ data class AutoBuilderInterface(
   fun builder(): Builder? = AutoBuilder_AutoBuilderInterface_Builder()
  }
  
+ @WasAutoBuilder
  interface Builder {
   fun setValue(x: Int): Builder?
   

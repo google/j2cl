@@ -20,6 +20,7 @@ package autobuilder
 
 import javaemul.lang.*
 import autobuilder.AutoBuilder_AutoBuilderWithGenerics_Builder
+import javaemul.lang.annotations.WasAutoBuilder
 import kotlin.Suppress
 import kotlin.jvm.JvmRecord
 import kotlin.jvm.JvmStatic
@@ -35,6 +36,7 @@ data class AutoBuilderWithGenerics<T>(
   fun <T_1> builder(): Builder<T_1>? = AutoBuilder_AutoBuilderWithGenerics_Builder<T_1>()
  }
  
+ @WasAutoBuilder
  abstract class Builder<T> {
   abstract fun setValue(value: T): Builder<T>?
   

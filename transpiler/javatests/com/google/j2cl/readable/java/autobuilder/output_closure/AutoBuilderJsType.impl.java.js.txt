@@ -4,7 +4,6 @@ const Record = goog.require('java.lang.Record$impl');
 const $Util = goog.require('nativebootstrap.Util$impl');
 
 let Builder = goog.forwardDeclare('autobuilder.AutoBuilderJsType.Builder$impl');
-let AutoBuilder__AutoBuilderJsType__Builder = goog.forwardDeclare('autobuilder.AutoBuilder_AutoBuilderJsType_Builder$impl');
 
 /**
  * @final
@@ -25,11 +24,11 @@ class AutoBuilderJsType extends Record {
  /** @return {Builder} */
  static builder() {
   AutoBuilderJsType.$clinit();
-  return AutoBuilder__AutoBuilderJsType__Builder.$create__();
+  return Builder.$create__();
  }
  /** @return {Builder} */
  toBuilder() {
-  return AutoBuilder__AutoBuilderJsType__Builder.$create__autobuilder_AutoBuilderJsType(this);
+  return Builder.$create__autobuilder_AutoBuilderJsType(this);
  }
  /** @nodts */
  $ctor__autobuilder_AutoBuilderJsType__int__int__int__void(/** number */ field, /** number */ withJsMethod, /** number */ ignored) {
@@ -64,7 +63,7 @@ class AutoBuilderJsType extends Record {
  
  /** @nodts */
  static $loadModules() {
-  AutoBuilder__AutoBuilderJsType__Builder = goog.module.get('autobuilder.AutoBuilder_AutoBuilderJsType_Builder$impl');
+  Builder = goog.module.get('autobuilder.AutoBuilderJsType.Builder$impl');
  }
 }
 $Util.$setClassMetadata(AutoBuilderJsType, 'autobuilder.AutoBuilderJsType');

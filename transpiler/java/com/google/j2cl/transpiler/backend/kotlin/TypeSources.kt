@@ -17,8 +17,10 @@ package com.google.j2cl.transpiler.backend.kotlin
 
 import com.google.j2cl.transpiler.ast.AstUtils.getConstructorInvocation
 import com.google.j2cl.transpiler.ast.AstUtils.getGeneratedBy
+import com.google.j2cl.transpiler.ast.AstUtils.isAnnotatedWithAutoBuilder
 import com.google.j2cl.transpiler.ast.AstUtils.isAnnotatedWithAutoValue
 import com.google.j2cl.transpiler.ast.AstUtils.isAnnotatedWithAutoValueBuilder
+import com.google.j2cl.transpiler.ast.AstUtils.isAutoBuilderGenerated
 import com.google.j2cl.transpiler.ast.AstUtils.isAutoValueGenerated
 import com.google.j2cl.transpiler.ast.Method
 import com.google.j2cl.transpiler.ast.Type
@@ -87,7 +89,7 @@ internal data class TypeSources(val nameSources: NameSources) {
             objCNameSources.swiftNameAnnotationSource(typeDeclaration),
             objCNameSources.hiddenFromObjCAnnotationSource(typeDeclaration),
             jsInteropAnnotationSources.jsInteropAnnotationsSource(typeDeclaration),
-            autoValueAnnotationsSource(typeDeclaration),
+            autoValueOrBuilderAnnotationsSource(typeDeclaration),
             jvmRecordAnnotationSource(typeDeclaration),
             suppressAnnotationSource(type),
             spaceSeparated(
@@ -212,7 +214,7 @@ internal data class TypeSources(val nameSources: NameSources) {
     getConstructorInvocation(method)?.let { expressionSources(type).invocationSource(it) }
       ?: inParentheses(Source.EMPTY)
 
-  private fun autoValueAnnotationsSource(typeDeclaration: TypeDeclaration): Source =
+  private fun autoValueOrBuilderAnnotationsSource(typeDeclaration: TypeDeclaration): Source =
     when {
       isAnnotatedWithAutoValue(typeDeclaration) ->
         annotation(
@@ -222,7 +224,11 @@ internal data class TypeSources(val nameSources: NameSources) {
         annotation(
           nameSources.topLevelQualifiedNameSource("javaemul.lang.annotations.WasAutoValue.Builder")
         )
-      isAutoValueGenerated(typeDeclaration) ->
+      isAnnotatedWithAutoBuilder(typeDeclaration) ->
+        annotation(
+          nameSources.topLevelQualifiedNameSource("javaemul.lang.annotations.WasAutoBuilder")
+        )
+      isAutoValueGenerated(typeDeclaration) || isAutoBuilderGenerated(typeDeclaration) ->
         annotation(
           nameSources.topLevelQualifiedNameSource("javax.annotation.processing.Generated"),
           assignment(

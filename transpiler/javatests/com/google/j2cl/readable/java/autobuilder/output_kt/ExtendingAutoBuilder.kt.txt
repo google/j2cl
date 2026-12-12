@@ -21,6 +21,7 @@ package autobuilder
 import javaemul.lang.*
 import autobuilder.AutoBuilder_ExtendingAutoBuilder_Builder
 import autobuilder.BaseBuilder
+import javaemul.lang.annotations.WasAutoBuilder
 import kotlin.Boolean
 import kotlin.String
 import kotlin.Suppress
@@ -37,6 +38,7 @@ data class ExtendingAutoBuilder(
   fun builder(): Builder? = AutoBuilder_ExtendingAutoBuilder_Builder()
  }
  
+ @WasAutoBuilder
  abstract class Builder: BaseBuilder<ExtendingAutoBuilder?>() {
   abstract fun setBooleanField(x: Boolean): Builder?
   

@@ -22,11 +22,13 @@ import javaemul.lang.*
 import autobuilder.ImplementingAutoBuilder
 import autobuilder.ImplementingAutoBuilder.Builder
 import java.lang.IllegalStateException
+import javax.annotation.processing.Generated
 import kotlin.Byte
 import kotlin.Int
 import kotlin.String
 import kotlin.Suppress
 
+@Generated(value = ["com.google.auto.value.processor.AutoBuilderProcessor"])
 internal open class AutoBuilder_ImplementingAutoBuilder_Builder: Builder {
  private var value: Int = 0
  

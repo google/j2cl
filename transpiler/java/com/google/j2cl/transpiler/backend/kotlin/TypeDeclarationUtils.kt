@@ -106,7 +106,8 @@ internal val TypeDeclaration.isAutoConverter: Boolean
 internal val TypeDeclaration.isAutoValueOrBuilder: Boolean
   get() =
     hasAnnotation("com.google.auto.value.AutoValue") ||
-      hasAnnotation("com.google.auto.value.AutoValue.Builder")
+      hasAnnotation("com.google.auto.value.AutoValue.Builder") ||
+      hasAnnotation("com.google.auto.value.AutoBuilder")
 
 internal val TypeDeclaration.hasAutoValueOrBuilderSuperType: Boolean
   get() =

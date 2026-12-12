@@ -42,6 +42,7 @@ import com.google.j2cl.transpiler.ast.Type;
 import com.google.j2cl.transpiler.ast.TypeDeclaration;
 import com.google.j2cl.transpiler.ast.TypeDescriptor;
 import com.google.j2cl.transpiler.ast.TypeDescriptor.TypeReplacer;
+import com.google.j2cl.transpiler.ast.TypeDescriptors;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -51,7 +52,7 @@ import java.util.Set;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 
-/** Optimize AutoValue generated classes to reduce their code size. */
+/** Optimize AutoValue and AutoBuilder generated classes to reduce their code size. */
 public class OptimizeAutoValue extends LibraryNormalizationPass {
 
   private final boolean enabled;
@@ -74,22 +75,37 @@ public class OptimizeAutoValue extends LibraryNormalizationPass {
             .filter(OptimizeAutoValue::canBeInlinedTo)
             .map(Type::getDeclaration)
             .collect(toImmutableSet());
-    if (inlinableTypes.isEmpty()) {
-      // This also means there are not AutoValue types, so there is nothing to optimize here.
+
+    Set<TypeDeclaration> inlinedSuperTypes = inlineImplementationTypes(types, inlinableTypes);
+    if (inlinedSuperTypes.isEmpty()) {
+      // No types were inlined, so there is nothing to rewrite.
       return;
     }
 
-    Set<TypeDeclaration> inlinedSuperTypes = inlineImplementationTypes(types, inlinableTypes);
     // Update the related type references in the AST and remove the inlined implementation types.
     rewriteTypeReferences(library, createTypeReplacer(inlinedSuperTypes));
 
-    // Re-collect the types because rewriting type references removed the inlined implementation
-    // types from the library.
-    optimizeAsValueTypes(library.streamTypes().collect(toImmutableList()));
+    if (inlinedSuperTypes.stream().anyMatch(AstUtils::isAnnotatedWithAutoValue)) {
+      // Re-collect the types because rewriting type references removed the inlined implementation
+      // types from the library.
+      optimizeAsValueTypes(library.streamTypes().collect(toImmutableList()));
+    }
   }
 
+  /**
+   * Inlines the implementation types into their supertypes.
+   *
+   * @param types the list of all types in the library.
+   * @param optimizableTypes the set of optimizable types.
+   * @return the set of inlined supertypes.
+   */
   private static Set<TypeDeclaration> inlineImplementationTypes(
       List<Type> types, Set<TypeDeclaration> optimizableTypes) {
+    if (optimizableTypes.isEmpty()) {
+      // Return early if there are no optimizable types.
+      return optimizableTypes;
+    }
+
     ImmutableMap<TypeDeclaration, Type> superTypeToInlinedType =
         types.stream()
             .filter(t -> optimizableTypes.contains(t.getDeclaration().getSuperTypeDeclaration()))
@@ -137,32 +153,46 @@ public class OptimizeAutoValue extends LibraryNormalizationPass {
   }
 
   private static boolean canBeInlinedTo(Type type) {
-    if (AstUtils.isAnnotatedWithAutoValueBuilder(type.getDeclaration())) {
-      if (!isOptimizableAutoValue(type.getDeclaration().getEnclosingTypeDeclaration())) {
+    TypeDeclaration declaration = type.getDeclaration();
+    if (AstUtils.isAnnotatedWithAutoBuilder(declaration)) {
+      return !type.isInterface()
+          // Only inline builders whose only supertype is java.lang.Object. A builder with a
+          // superclass or interfaces can contain bridge methods that clash with methods of the
+          // generated class, which inlining cannot merge.
+          && TypeDescriptors.isJavaLangObject(type.getSuperTypeDescriptor())
+          && type.getSuperInterfaceTypeDescriptors().isEmpty()
+          && hasTrivialDefaultConstructor(type);
+    }
+    if (AstUtils.isAnnotatedWithAutoValueBuilder(declaration)) {
+      if (!isOptimizableAutoValue(declaration.getEnclosingTypeDeclaration())) {
         // If the enclosing @AutoValue is not optimizable, the builder is also not optimizable.
         return false;
       }
-      // Note that AutoValue.Builder will generate default ctor so would be only safe to inline
-      // the implementation if user didn't declare non-empty one.
-      // Most complete logic for safety here would be cross-checking all generated ctors against
-      // user declared ones but given the practical constraints of AutoValue, checking only this
-      // edge case should be good enough.
-      Method method = type.getDefaultConstructor();
-      if (method == null || method.getBody().getStatements().isEmpty()) {
-        return true;
-      }
-
-      // Check that the only call is a super call with no arguments.
-      // Don't use Method.isEmpty() since it allows supercalls with arguments.
-      // TODO(b/578549673): Method.isEmpty() should be updated to check the arguments of the
-      // super call.
-      MethodCall superCall = AstUtils.getConstructorInvocation(method);
-      return method.getBody().getStatements().size() == 1
-          && AstUtils.hasSuperCall(method)
-          && superCall.getQualifier() == null
-          && superCall.getArguments().isEmpty();
+      return hasTrivialDefaultConstructor(type);
     }
-    return isOptimizableAutoValue(type.getDeclaration());
+    return isOptimizableAutoValue(declaration);
+  }
+
+  private static boolean hasTrivialDefaultConstructor(Type type) {
+    // Note that @AutoValue.Builder and @AutoBuilder generate a default constructor, so it is only
+    // safe to inline the implementation if the user didn't declare a non-empty one.
+    // Most complete logic for safety here would be cross-checking all generated constructors
+    // against user declared ones, but given the practical constraints of AutoValue/AutoBuilder,
+    // checking only this edge case should be good enough.
+    Method method = type.getDefaultConstructor();
+    if (method == null || method.getBody().getStatements().isEmpty()) {
+      return true;
+    }
+
+    // Check that the only call is a super call with no arguments.
+    // Don't use Method.isEmpty() since it allows supercalls with arguments.
+    // TODO(b/578549673): Method.isEmpty() should be updated to check the arguments of the
+    // super call.
+    MethodCall superCall = AstUtils.getConstructorInvocation(method);
+    return method.getBody().getStatements().size() == 1
+        && AstUtils.hasSuperCall(method)
+        && superCall.getQualifier() == null
+        && superCall.getArguments().isEmpty();
   }
 
   private static boolean isOptimizableAutoValue(TypeDeclaration typeDeclaration) {
@@ -176,19 +206,20 @@ public class OptimizeAutoValue extends LibraryNormalizationPass {
   }
 
   private static void inlineMembers(Type from, Type to) {
-    // Delete any extra constructors on the @AutoValue class, keeping only the visible no-arg
-    // constructor. Since @AutoValue classes are abstract and we reject subclasses, these other
-    // constructors are never invoked.
+    // Delete any extra constructors on the base class, keeping only the visible no-arg
+    // constructor. Since @AutoValue, @AutoValue.Builder, and @AutoBuilder classes are abstract
+    // and we reject subclasses, these other constructors are never invoked.
     removeExtraConstructors(to);
 
-    // Move all the members to base class except the java.lang.Object methods.
-    // We could also have moved members from all subclasses however @Memoized methods are
-    // overridden hence requires more complicated re-writing.
+    // Move all the members to the base class.
+    // For @AutoValue, we could also have moved members from all subclasses, however @Memoized
+    // methods are overridden and would require more complicated re-writing.
 
     if (!AstUtils.isAnnotatedWithAutoValue(to.getDeclaration())) {
-      // In @AutoValue.Builder, 'from' has a default constructor and optionally copy constructors
-      // (when toBuilder() is present). All of them call super() and must be retargeted to the
-      // builder's superclass directly.
+      // In @AutoValue.Builder and @AutoBuilder, 'from' has a default constructor and optionally a
+      // copy constructor. @AutoValue.Builder emits it when toBuilder() is present; @AutoBuilder
+      // emits it whenever the built type has a getter for every parameter. All of them call
+      // super() and must be retargeted to the builder's superclass directly.
       checkState(from.getDefaultConstructor() != null);
       for (Method constructor : from.getConstructors()) {
         ValueTypeOptimizer.updateSuperCall(constructor, to.getImplicitSuperCallTarget());
@@ -268,7 +299,8 @@ public class OptimizeAutoValue extends LibraryNormalizationPass {
 
     checkState(
         !AstUtils.hasThisCall(defaultCtor),
-        "AutoValue rejects no-arg constructor delegating via this(...).");
+        "Inlinable @AutoValue/@AutoBuilder types cannot have a no-arg constructor delegating"
+            + " via this(...).");
 
     type.getMembers().removeIf(m -> m.isConstructor() && m != defaultCtor);
   }

@@ -4,24 +4,57 @@ const j_l_Object = goog.require('java.lang.Object$impl');
 const $Util = goog.require('nativebootstrap.Util$impl');
 
 let AutoBuilderWithGenerics = goog.forwardDeclare('autobuilder.AutoBuilderWithGenerics$impl');
+let IllegalStateException = goog.forwardDeclare('java.lang.IllegalStateException$impl');
+let Objects = goog.forwardDeclare('java.util.Objects$impl');
+let Exceptions = goog.forwardDeclare('javaemul.internal.Exceptions$impl');
+let $Equality = goog.forwardDeclare('nativebootstrap.Equality$impl');
 
 /**
- * @abstract
  * @template T
  */
 class Builder extends j_l_Object {
  /** @protected @nodts */
  constructor() {
   super();
+  /**@type {?T} @nodts*/
+  this.f_value__autobuilder_AutoBuilder_AutoBuilderWithGenerics_Builder_;
+ }
+ /** @nodts @template T @return {!Builder<T>} */
+ static $create__() {
+  Builder.$clinit();
+  let $instance = new Builder();
+  $instance.$ctor__autobuilder_AutoBuilderWithGenerics_Builder__void();
+  return $instance;
  }
  /** @nodts */
  $ctor__autobuilder_AutoBuilderWithGenerics_Builder__void() {
   this.$ctor__java_lang_Object__void();
  }
- /** @abstract @nodts @return {Builder<T>} */
- m_setValue__java_lang_Object__autobuilder_AutoBuilderWithGenerics_Builder(/** T */ value) {}
- /** @abstract @nodts @return {AutoBuilderWithGenerics<T>} */
- m_build__autobuilder_AutoBuilderWithGenerics() {}
+ /** @nodts @template T @return {!Builder<T>} */
+ static $create__autobuilder_AutoBuilderWithGenerics(/** AutoBuilderWithGenerics<T> */ source) {
+  Builder.$clinit();
+  let $instance = new Builder();
+  $instance.$ctor__autobuilder_AutoBuilderWithGenerics_Builder__autobuilder_AutoBuilderWithGenerics__void(source);
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__autobuilder_AutoBuilderWithGenerics_Builder__autobuilder_AutoBuilderWithGenerics__void(/** AutoBuilderWithGenerics<T> */ source) {
+  this.$ctor__java_lang_Object__void();
+  this.f_value__autobuilder_AutoBuilder_AutoBuilderWithGenerics_Builder_ = source.m_value__java_lang_Object();
+ }
+ /** @nodts @return {Builder<T>} */
+ m_setValue__java_lang_Object__autobuilder_AutoBuilderWithGenerics_Builder(/** T */ value) {
+  Objects.m_requireNonNull__java_lang_Object__java_lang_Object(value);
+  this.f_value__autobuilder_AutoBuilder_AutoBuilderWithGenerics_Builder_ = value;
+  return this;
+ }
+ /** @nodts @return {AutoBuilderWithGenerics<T>} */
+ m_build__autobuilder_AutoBuilderWithGenerics() {
+  if ($Equality.$same(this.f_value__autobuilder_AutoBuilder_AutoBuilderWithGenerics_Builder_, null)) {
+   throw Exceptions.m_toJs__java_lang_Throwable__javaemul_internal_ThrowableUtils_JsObject(IllegalStateException.$create__());
+  }
+  return /**@type {AutoBuilderWithGenerics<?>}*/ (AutoBuilderWithGenerics.$create__java_lang_Object(this.f_value__autobuilder_AutoBuilder_AutoBuilderWithGenerics_Builder_));
+ }
  /** @nodts */
  static $clinit() {
   Builder.$clinit = () =>{};
@@ -34,7 +67,13 @@ class Builder extends j_l_Object {
  }
  
  /** @nodts */
- static $loadModules() {}
+ static $loadModules() {
+  AutoBuilderWithGenerics = goog.module.get('autobuilder.AutoBuilderWithGenerics$impl');
+  IllegalStateException = goog.module.get('java.lang.IllegalStateException$impl');
+  Objects = goog.module.get('java.util.Objects$impl');
+  Exceptions = goog.module.get('javaemul.internal.Exceptions$impl');
+  $Equality = goog.module.get('nativebootstrap.Equality$impl');
+ }
 }
 $Util.$setClassMetadata(Builder, 'autobuilder.AutoBuilderWithGenerics$Builder');
 

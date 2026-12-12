@@ -105,9 +105,9 @@ final class ValueTypeOptimizer {
   /** Updates {@code constructor}'s super() call to target {@code superConstructor}. */
   static void updateSuperCall(Method constructor, MethodDescriptor superConstructor) {
     ExpressionStatement statement = AstUtils.getConstructorInvocationStatement(constructor);
-    // We only inline AutoValue classes that have trivial constructors.
-    // This guarantees their existing super() calls have no custom arguments, making it
-    // safe to blindly retarget them as implicit, parameterless super calls to ValueType().
+    // Only types with trivial constructors are retargeted here, guaranteeing their existing
+    // super() calls have no custom arguments and can safely be retargeted as implicit,
+    // parameterless super calls.
     checkState(
         statement.getExpression() instanceof MethodCall methodCall
             && methodCall.getArguments().isEmpty());

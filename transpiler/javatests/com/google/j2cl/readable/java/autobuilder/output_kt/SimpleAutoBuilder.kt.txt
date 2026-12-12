@@ -22,6 +22,7 @@ import javaemul.lang.*
 import autobuilder.AutoBuilder_EmptyAutoBuilder_Builder
 import autobuilder.AutoBuilder_SimpleAutoBuilder_Builder
 import java.util.Optional
+import javaemul.lang.annotations.WasAutoBuilder
 import kotlin.Boolean
 import kotlin.Double
 import kotlin.Int
@@ -46,6 +47,7 @@ data class SimpleAutoBuilder(
   fun builder(): Builder? = AutoBuilder_SimpleAutoBuilder_Builder()
  }
  
+ @WasAutoBuilder
  abstract class Builder {
   private var intField: Int = 0
   

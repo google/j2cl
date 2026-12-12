@@ -23,6 +23,7 @@ import autobuilder.AutoBuilder_AutoBuilderWithConstructors_DelegatingConstructor
 import autobuilder.AutoBuilder_AutoBuilderWithConstructors_EmptyConstructorBuilder
 import autobuilder.AutoBuilder_AutoBuilderWithConstructors_NonEmptyConstructorBuilder
 import autobuilder.AutoBuilder_AutoBuilderWithConstructors_NonTrivialSuperBuilder
+import javaemul.lang.annotations.WasAutoBuilder
 import kotlin.Array
 import kotlin.Int
 import kotlin.String
@@ -41,6 +42,7 @@ class AutoBuilderWithConstructors {
   internal constructor(unused: Int)
  }
  
+ @WasAutoBuilder
  abstract class EmptyConstructorBuilder {
   protected constructor()
   
@@ -63,6 +65,7 @@ class AutoBuilderWithConstructors {
   }
  }
  
+ @WasAutoBuilder
  abstract class NonEmptyConstructorBuilder {
   @JvmField
   internal val initializedField: Int
@@ -81,6 +84,7 @@ class AutoBuilderWithConstructors {
   }
  }
  
+ @WasAutoBuilder
  abstract class NonTrivialSuperBuilder: SuperWithArg {
   internal constructor(): super(1)
   
@@ -94,6 +98,7 @@ class AutoBuilderWithConstructors {
   }
  }
  
+ @WasAutoBuilder
  abstract class DelegatingConstructorBuilder {
   @JvmField
   internal val initializedField: Int

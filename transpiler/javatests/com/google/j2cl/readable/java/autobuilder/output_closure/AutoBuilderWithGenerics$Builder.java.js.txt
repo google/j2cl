@@ -1,7 +1,11 @@
 goog.module('autobuilder.AutoBuilderWithGenerics.Builder');
 
 goog.require('autobuilder.AutoBuilderWithGenerics');
+goog.require('java.lang.IllegalStateException');
 goog.require('java.lang.Object');
+goog.require('java.util.Objects');
+goog.require('javaemul.internal.Exceptions');
+goog.require('nativebootstrap.Equality');
 goog.require('nativebootstrap.Util');
 
 const Builder = goog.require('autobuilder.AutoBuilderWithGenerics.Builder$impl');

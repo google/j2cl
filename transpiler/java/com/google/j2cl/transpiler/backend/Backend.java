@@ -295,7 +295,7 @@ public enum Backend {
           NormalizeFunctionExpressions::new,
           ConvertLocalFunctionDeclarationToFunctionExpressions::new,
           AddSealedClassMarker::new,
-          // Compute bridge methods before optimizing autovalue, since inlining the autovalue
+          // Compute bridge methods before optimizing AutoValue/AutoBuilder, since inlining the
           // classes requires inlining the bridges as well.
           AddBridgeMethods::new,
           OptimizeKotlinCompanions::new,
