@@ -3,7 +3,8 @@ goog.module('autovalue.AutoValueWithBuilder$impl');
 const ValueType = goog.require('javaemul.internal.ValueType$impl');
 const $Util = goog.require('nativebootstrap.Util$impl');
 
-let Builder = goog.forwardDeclare('autovalue.AutoValueWithBuilder.Builder$impl');
+let AutoValueWithBuilder_Builder = goog.forwardDeclare('autovalue.AutoValueWithBuilder.Builder$impl');
+let Builder = goog.forwardDeclare('autovalue.AutoValue_AutoValueWithBuilder.Builder$impl');
 let Optional = goog.forwardDeclare('java.util.Optional$impl');
 
 class AutoValueWithBuilder extends ValueType {
@@ -67,7 +68,7 @@ class AutoValueWithBuilder extends ValueType {
  m_getOtherOptionalField__java_util_Optional() {
   return this.f_otherOptionalField__autovalue_AutoValue_AutoValueWithBuilder_;
  }
- /** @nodts @return {Builder} */
+ /** @nodts @return {AutoValueWithBuilder_Builder} */
  m_toBuilder__autovalue_AutoValueWithBuilder_Builder() {
   return Builder.$create__autovalue_AutoValueWithBuilder(this);
  }
@@ -84,7 +85,7 @@ class AutoValueWithBuilder extends ValueType {
  
  /** @nodts */
  static $loadModules() {
-  Builder = goog.module.get('autovalue.AutoValueWithBuilder.Builder$impl');
+  Builder = goog.module.get('autovalue.AutoValue_AutoValueWithBuilder.Builder$impl');
  }
 }
 $Util.$setClassMetadata(AutoValueWithBuilder, 'autovalue.AutoValueWithBuilder');

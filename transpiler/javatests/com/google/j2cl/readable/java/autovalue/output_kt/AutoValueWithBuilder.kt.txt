@@ -23,6 +23,7 @@ import java.util.Optional
 import javaemul.lang.annotations.WasAutoValue
 import kotlin.Boolean
 import kotlin.Double
+import kotlin.Int
 import kotlin.String
 import kotlin.Suppress
 import kotlin.jvm.JvmStatic
@@ -46,6 +47,8 @@ abstract class AutoValueWithBuilder {
  
  @javaemul.lang.annotations.WasAutoValue.Builder
  abstract class Builder internal constructor() {
+  private var field: Int = 1
+  
   abstract fun setBooleanField(x: Boolean): Builder?
   
   abstract fun setNullableField(x: Double?): Builder?

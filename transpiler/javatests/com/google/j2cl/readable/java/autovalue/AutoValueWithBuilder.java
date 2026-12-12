@@ -39,6 +39,8 @@ public abstract class AutoValueWithBuilder {
 
   @AutoValue.Builder
   abstract static class Builder {
+    private int field = 1;
+
     public abstract Builder setBooleanField(boolean x);
 
     public abstract Builder setNullableField(Double x);
