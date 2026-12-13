@@ -242,8 +242,7 @@ public class JavacParser {
     Options.instance(context).put("expandJarClassPaths", "false");
 
     try {
-      JavacFileManager fileManager =
-          new JavacFileManager(context, /* register= */ true, StandardCharsets.UTF_8);
+      JavacFileManager fileManager = new FastClassPathFileManager(context, StandardCharsets.UTF_8);
       if (system != null) {
         fileManager.setLocationFromPaths(StandardLocation.SYSTEM_MODULES, ImmutableList.of(system));
         // Clear PLATFORM_CLASS_PATH so javac does not initialize the default host JDK bootclasspath
