@@ -17,7 +17,6 @@ package com.google.j2cl.jre.java.util;
 
 import static org.junit.Assert.assertThrows;
 
-import com.google.j2cl.jre.testing.J2ktIncompatible;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.HashSet;
@@ -742,7 +741,6 @@ public class BitSetTest extends EmulTestBase {
     set.get(2, 2);
   }
 
-  @J2ktIncompatible // TODO(b/595591668): J2KT-native BitSet has a pre-existing shift-wrap bug.
   public void testGetIntIntAcrossWordBoundaries() {
     // Exhaustively verify get(fromIndex, toIndex) across multiple word boundaries,
     // including cases where toIndex has a smaller word offset than fromIndex.
