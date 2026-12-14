@@ -178,7 +178,7 @@ public class JsInteropRestrictionsChecker {
     }
 
     if (!checkWasmRestrictions && optimizeAutoValue) {
-      if (!checkAutoValue(typeDeclaration)) {
+      if (!checkAutoValue(type)) {
         return;
       }
     }
@@ -247,7 +247,8 @@ public class JsInteropRestrictionsChecker {
     return true;
   }
 
-  private boolean checkAutoValue(TypeDeclaration typeDeclaration) {
+  private boolean checkAutoValue(Type type) {
+    TypeDeclaration typeDeclaration = type.getDeclaration();
     TypeDeclaration superType = typeDeclaration.getSuperTypeDeclaration();
     if (superType == null) {
       return true;
@@ -263,9 +264,11 @@ public class JsInteropRestrictionsChecker {
     }
 
     problems.error(
+        type.getSourcePosition(),
         "'%s' cannot extend @AutoValue-related class '%s' when AutoValue optimization is enabled."
             + " (Also see https://errorprone.info/bugpattern/ExtendsAutoValue)",
-        typeDeclaration.getReadableDescription(), superType.getReadableDescription());
+        type.getReadableDescription(),
+        superType.getReadableDescription());
     return false;
   }
 
