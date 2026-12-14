@@ -87,6 +87,8 @@ class GenericClassWithCompanion<T> {
     fun <T> staticGenericFunction(t: T): GenericClassWithCompanion<T> {
       val f: (T) -> T = { it }
       f(t)
+      fun local(x: T): T = x
+      local(t)
       val o =
         object {
           fun get(): T = t
