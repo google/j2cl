@@ -46,7 +46,9 @@ abstract class AutoValueWithBuilder {
  }
  
  @javaemul.lang.annotations.WasAutoValue.Builder
- abstract class Builder internal constructor() {
+ abstract class Builder {
+  internal constructor()
+  
   private var field: Int = 1
   
   abstract fun setBooleanField(x: Boolean): Builder?

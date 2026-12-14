@@ -123,6 +123,7 @@ public class Main {
     abstract static class Builder {
       // Potential collision with AutoBuilder's generated `id` property field.
       private int id;
+      private int initializedField = 42;
 
       int getUserId() {
         return id;

@@ -17,11 +17,14 @@ package com.google.j2cl.transpiler.passes;
 
 import com.google.common.collect.ImmutableList;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
+import com.google.j2cl.transpiler.ast.AstUtils;
 import com.google.j2cl.transpiler.ast.CompilationUnit;
+import com.google.j2cl.transpiler.ast.Field;
 import com.google.j2cl.transpiler.ast.Method;
 import com.google.j2cl.transpiler.ast.MethodDescriptor;
 import com.google.j2cl.transpiler.ast.Node;
 import com.google.j2cl.transpiler.ast.Type;
+import com.google.j2cl.transpiler.ast.TypeDeclaration;
 
 /** Remove constructors which can be implicit. */
 public class OptimizeImplicitConstructors extends NormalizationPass {
@@ -33,6 +36,17 @@ public class OptimizeImplicitConstructors extends NormalizationPass {
           @Override
           public Node rewriteType(Type type) {
             if (type.isInterface()) {
+              return type;
+            }
+
+            // Keep an explicit secondary constructor on @AutoValue.Builder and @AutoBuilder
+            // classes with instance initializers. Otherwise Kotlin synthesizes a primary
+            // constructor and inlines field initializers and init blocks into it, disqualifying
+            // the builder from inlining in OptimizeAutoValue.
+            TypeDeclaration typeDeclaration = type.getDeclaration();
+            if ((AstUtils.isAnnotatedWithAutoValueBuilder(typeDeclaration)
+                    || AstUtils.isAnnotatedWithAutoBuilder(typeDeclaration))
+                && hasInstanceInitializers(type)) {
               return type;
             }
 
@@ -52,7 +66,7 @@ public class OptimizeImplicitConstructors extends NormalizationPass {
               return type;
             }
 
-            if (descriptor.getVisibility() != type.getDeclaration().getVisibility()) {
+            if (descriptor.getVisibility() != typeDeclaration.getVisibility()) {
               if (!type.isEnum()) {
                 return type;
               }
@@ -72,5 +86,10 @@ public class OptimizeImplicitConstructors extends NormalizationPass {
             return type;
           }
         });
+  }
+
+  private static boolean hasInstanceInitializers(Type type) {
+    return type.hasInstanceInitializerBlocks()
+        || type.streamInstanceFields().anyMatch(Field::hasInitializer);
   }
 }

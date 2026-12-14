@@ -271,6 +271,7 @@ public class Main {
   @AutoValue
   abstract static class AutoValueWithBuilderAndClinit {
     private static int field;
+    private int initializedField = 42;
 
     private int getField() {
       return field;

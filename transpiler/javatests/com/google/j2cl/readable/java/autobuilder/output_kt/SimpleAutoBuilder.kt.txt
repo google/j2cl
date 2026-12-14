@@ -49,6 +49,8 @@ data class SimpleAutoBuilder(
  
  @WasAutoBuilder
  abstract class Builder {
+  constructor()
+  
   private var intField: Int = 0
   
   private var emptyBuilder: autobuilder.EmptyAutoBuilder.Builder = AutoBuilder_EmptyAutoBuilder_Builder()
