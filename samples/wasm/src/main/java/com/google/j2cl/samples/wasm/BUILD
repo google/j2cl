@@ -10,6 +10,7 @@
 load(
     "@j2cl//build_defs:rules.bzl",
     "j2cl_application",
+    "j2cl_library",
     "j2wasm_application",
     "j2wasm_library",
 )
@@ -43,6 +44,20 @@ j2wasm_application(
     name = "app",
     entry_points = ["com.google.j2cl.samples.wasm.HelloWorld#getHelloWorld"],
     deps = [":helloworld"],
+)
+
+# Same app built from a j2cl_library. experimental_emulate_j2cl_jsinterop enables
+# experimental_emulate_j2wasm so that the j2cl_library deps are transpiled into Wasm.
+j2cl_library(
+    name = "helloworld_j2cl",
+    srcs = glob(["*.java"]),
+)
+
+j2wasm_application(
+    name = "app_j2cl",
+    entry_points = ["com.google.j2cl.samples.wasm.HelloWorld#getHelloWorld"],
+    experimental_emulate_j2cl_jsinterop = True,
+    deps = [":helloworld_j2cl"],
 )
 
 # Below is an example of the JS wiring of the wasm app

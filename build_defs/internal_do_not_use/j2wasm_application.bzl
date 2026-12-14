@@ -4,7 +4,6 @@ Takes Java source, translates it into Wasm.
 This is an experimental tool and should not be used.
 """
 
-load("@bazel_skylib//rules:common_settings.bzl", "BuildSettingInfo")
 load(":j2cl_common.bzl", "get_bootclasspath", "get_java_toolchain", "get_jdk_system")
 load(":j2cl_js_common.bzl", "J2CL_JS_TOOLCHAIN_ATTRS", "j2cl_js_provider")
 load(":j2wasm_common.bzl", "J2WASM_FEATURE_SET", "J2WASM_TOOLCHAIN_ATTRS", "j2wasm_common")
@@ -99,21 +98,23 @@ def _impl_j2wasm_application(ctx):
     if feature_set == J2WASM_FEATURE_SET.UNSPECIFIED:
         feature_set = j2wasm_common.get_build_setting_feature_set(ctx)
 
-    # Ensure that all the dependencies have an appropriate provider for the feature set.
-    for d in ctx.attr.deps:
-        if J2wasmInfo in d:
-            continue
-        if J2clInfo in d:
-            if not ctx.attr._experimental_emulate_j2wasm[BuildSettingInfo].value:
-                fail("Must enable experimental_emulate_j2wasm when depending on j2cl_library targets")
-            if feature_set != J2WASM_FEATURE_SET.CUSTOM_DESCRIPTORS_JSINTEROP:
-                fail("Must set feature_set = \"%s\" when depending on j2cl_library targets" % (
-                    J2WASM_FEATURE_SET.CUSTOM_DESCRIPTORS_JSINTEROP,
-                ))
-            continue
-        fail("Could not find appropriate provider on %s" % str(d.label))
+    return _j2wasm_application_impl(
+        ctx,
+        feature_set,
+        [d[J2wasmInfo]._private_.feature_set_map[feature_set] for d in ctx.attr.deps],
+    )
 
-    deps = _get_j2cl_infos_for_feature_set(ctx.attr.deps, feature_set)
+def _impl_j2wasm_application_with_j2cl_jsinterop(ctx):
+    if ctx.attr.feature_set != J2WASM_FEATURE_SET.UNSPECIFIED:
+        fail("Changing feature_set unsupported with experimental_emulate_j2cl_jsinterop")
+
+    return _j2wasm_application_impl(
+        ctx,
+        J2WASM_FEATURE_SET.CUSTOM_DESCRIPTORS_JSINTEROP,
+        [d[J2clInfo] for d in ctx.attr.deps],
+    )
+
+def _j2wasm_application_impl(ctx, feature_set, deps):
     classpath = _get_all_classjars(deps).to_list()
     jdk_system = get_jdk_system(get_java_toolchain(ctx), [])
 
@@ -314,12 +315,6 @@ def _impl_j2wasm_application(ctx):
         ),
     ]
 
-def _get_j2cl_infos_for_feature_set(deps, feature_set):
-    return [
-        d[J2wasmInfo]._private_.feature_set_map[feature_set] if J2wasmInfo in d else d[J2clInfo]
-        for d in deps
-    ]
-
 def _get_transitive_modules(j2cl_infos):
     return depset(transitive = [d._private_.transitive_modules for d in j2cl_infos], order = "postorder")
 
@@ -359,7 +354,7 @@ def _remap_symbol_map(ctx, transpile_out, binaryen_symbolmap):
     )
 
 _J2WASM_APP_ATTRS = {
-    "deps": attr.label_list(providers = [[J2wasmInfo], [J2clInfo]]),
+    "deps": attr.label_list(providers = [J2wasmInfo]),
     "entry_points": attr.string_list(),
     "binaryen_args": attr.string_list(),
     "transpiler_args": attr.string_list(),
@@ -393,20 +388,50 @@ _J2WASM_APP_ATTRS = {
 _J2WASM_APP_ATTRS.update(J2CL_JS_TOOLCHAIN_ATTRS)
 _J2WASM_APP_ATTRS.update(J2WASM_TOOLCHAIN_ATTRS)
 
+_J2WASM_APP_OUTPUTS = {
+    "wat": "%{name}.wat",
+    "wasm": "%{name}.wasm",
+    "srcmap": "%{name}.wasm.map",
+    "jsimports": "%{name}.imports.js.txt",
+    "symbolmap": "%{name}.symbols",
+}
+
 _j2wasm_application = rule(
     implementation = _impl_j2wasm_application,
     attrs = _J2WASM_APP_ATTRS,
     fragments = ["js"],
-    outputs = {
-        "wat": "%{name}.wat",
-        "wasm": "%{name}.wasm",
-        "srcmap": "%{name}.wasm.map",
-        "jsimports": "%{name}.imports.js.txt",
-        "symbolmap": "%{name}.symbols",
-    },
+    outputs = _J2WASM_APP_OUTPUTS,
 )
 
-def j2wasm_application(name, defines = dict(), **kwargs):
+# Configures the application (and transitively its deps) with experimental_emulate_j2wasm enabled
+# so that j2cl_library deps are transpiled to Wasm.
+_emulate_j2wasm_transition = transition(
+    implementation = lambda *_: {"//build_defs/internal_do_not_use:experimental_emulate_j2wasm": True},
+    inputs = [],
+    outputs = ["//build_defs/internal_do_not_use:experimental_emulate_j2wasm"],
+)
+
+_j2wasm_application_with_j2cl_jsinterop = rule(
+    implementation = _impl_j2wasm_application_with_j2cl_jsinterop,
+    attrs = dict(_J2WASM_APP_ATTRS, deps = attr.label_list(providers = [J2clInfo])),
+    cfg = _emulate_j2wasm_transition,
+    fragments = ["js"],
+    outputs = _J2WASM_APP_OUTPUTS,
+)
+
+def j2wasm_application(name, defines = dict(), experimental_emulate_j2cl_jsinterop = False, **kwargs):
+    """Defines a J2Wasm application (`name`) and its development version (`name_dev`).
+
+    Args:
+      name: Target name.
+      defines: Defines passed to the application.
+      experimental_emulate_j2cl_jsinterop: If True, allows the application to depend on j2cl_library
+        targets (instead of j2wasm_library targets), using the custom_descriptors_jsinterop
+        feature set.
+      **kwargs: Other application attributes.
+    """
+    app_rule = _j2wasm_application_with_j2cl_jsinterop if experimental_emulate_j2cl_jsinterop else _j2wasm_application
+
     default_defines = {
         "J2WASM_DEBUG": "TRUE",
         "jre.strictFpToString": "DISABLED",
@@ -447,7 +472,7 @@ def j2wasm_application(name, defines = dict(), **kwargs):
         "--dae2",
     ]
 
-    _j2wasm_application(
+    app_rule(
         name = name,
         binaryen_args = [
             # Stage 1
@@ -557,7 +582,7 @@ def j2wasm_application(name, defines = dict(), **kwargs):
         defines = ["%s=%s" % (k, v) for (k, v) in optimized_defines.items()],
         **kwargs
     )
-    _j2wasm_application(
+    app_rule(
         name = name + "_dev",
         binaryen_args = [
             "--debuginfo",
