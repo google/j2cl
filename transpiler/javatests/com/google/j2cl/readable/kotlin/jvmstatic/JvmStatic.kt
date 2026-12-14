@@ -83,9 +83,6 @@ class GenericClassWithCompanion<T> {
   @JvmField var field: T? = null
 
   companion object {
-    // TODO(b/349215941): References to `T` in the body of this @JvmStatic function do not
-    // resolve to the function's own type parameter `T`; they end up typed as `?` or as the
-    // class's `T`.
     @JvmStatic
     fun <T> staticGenericFunction(t: T): GenericClassWithCompanion<T> {
       val f: (T) -> T = { it }

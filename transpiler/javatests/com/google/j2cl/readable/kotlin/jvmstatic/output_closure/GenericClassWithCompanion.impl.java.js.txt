@@ -32,14 +32,14 @@ class GenericClassWithCompanion extends j_l_Object {
  /** @nodts @template T_1 @return {!GenericClassWithCompanion<T_1>} */
  static m_staticGenericFunction__java_lang_Object__jvmstatic_GenericClassWithCompanion(/** T_1 */ t) {
   GenericClassWithCompanion.$clinit();
-  let f = Function1.$adapt(/**  @return {T}*/ ((/** T */ it) =>{
+  let f = /**@type {!Function1<T_1, T_1>}*/ (Function1.$adapt(/**  @return {T_1}*/ ((/** T_1 */ it) =>{
    return it;
-  }));
+  })));
   f.m_invoke__java_lang_Object__java_lang_Object(t);
-  let o = /**@type {!$1<?>}*/ ($1.$create__java_lang_Object(t));
+  let o = /**@type {!$1<T_1>}*/ ($1.$create__java_lang_Object(t));
   o.m_get__java_lang_Object();
-  (/**@type {!$1Local<?>}*/ ($1Local.$create__java_lang_Object(t))).m_getValue__java_lang_Object();
-  let instance = /**@type {!GenericClassWithCompanion<?>}*/ (GenericClassWithCompanion.$create__());
+  (/**@type {!$1Local<T_1>}*/ ($1Local.$create__java_lang_Object(t))).m_getValue__java_lang_Object();
+  let instance = /**@type {!GenericClassWithCompanion<T_1>}*/ (GenericClassWithCompanion.$create__());
   instance.f_field__jvmstatic_GenericClassWithCompanion = t;
   return instance;
  }

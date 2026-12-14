@@ -16,9 +16,14 @@
 package com.google.j2cl.transpiler.passes;
 
 import static com.google.common.base.Preconditions.checkState;
+import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.collect.MoreCollectors.onlyElement;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterables;
+import com.google.common.collect.Maps;
+import com.google.common.collect.Streams;
 import com.google.j2cl.common.visitor.NestedTypeTraversal;
 import com.google.j2cl.transpiler.ast.AbstractRewriter;
 import com.google.j2cl.transpiler.ast.AbstractVisitor;
@@ -42,8 +47,11 @@ import com.google.j2cl.transpiler.ast.Statement;
 import com.google.j2cl.transpiler.ast.SuperReference;
 import com.google.j2cl.transpiler.ast.ThisOrSuperReference;
 import com.google.j2cl.transpiler.ast.Type;
+import com.google.j2cl.transpiler.ast.TypeDescriptor;
+import com.google.j2cl.transpiler.ast.TypeVariable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import javax.annotation.Nullable;
 
 /**
@@ -271,8 +279,10 @@ public class OptimizeKotlinCompanions extends NormalizationPass {
                 .getMembers()
                 .removeIf(m -> m.getDescriptor().equals(staticMethodDescriptor));
 
-            enclosingType.addMember(
-                method.toBuilder().setMethodDescriptor(staticMethodDescriptor).build());
+            Method staticMethod =
+                method.toBuilder().setMethodDescriptor(staticMethodDescriptor).build();
+            remapMethodTypeParameters(staticMethod, method.getDescriptor());
+            enclosingType.addMember(staticMethod);
 
             // If the companion method is a custom `$isInstance` method, we do not want to create
             // a forwarding method on the companion to avoid conflicting with the static
@@ -289,6 +299,54 @@ public class OptimizeKotlinCompanions extends NormalizationPass {
                 method.getDescriptor(),
                 staticMethodDescriptor,
                 method.getJsDocDescription());
+          }
+        });
+  }
+
+  /**
+   * Rewrites references to the type parameters of {@code originalMethodDescriptor} in {@code
+   * method} to the corresponding type parameters of {@code method}.
+   *
+   * <p>The static method that kotlinc creates for a JvmStatic companion method declares its own
+   * copies of the companion method type parameters. When the companion method body is moved to that
+   * static method, the type variables referenced in the body must be remapped, otherwise they are
+   * out of scope.
+   */
+  private static void remapMethodTypeParameters(
+      Method method, MethodDescriptor originalMethodDescriptor) {
+    ImmutableList<TypeVariable> originalTypeParameters =
+        originalMethodDescriptor.getTypeParameterTypeDescriptors();
+    ImmutableList<TypeVariable> typeParameters =
+        method.getDescriptor().getTypeParameterTypeDescriptors();
+    if (originalTypeParameters.equals(typeParameters)) {
+      // Non-JvmStatic companion methods are moved using a static descriptor derived from the
+      // companion method descriptor, so they keep the same type parameters.
+      return;
+    }
+    checkState(originalTypeParameters.size() == typeParameters.size());
+
+    ImmutableMap<TypeVariable, TypeDescriptor> typeParameterMapping =
+        Streams.zip(originalTypeParameters.stream(), typeParameters.stream(), Maps::immutableEntry)
+            .collect(toImmutableMap(Map.Entry::getKey, Map.Entry::getValue));
+
+    method.accept(
+        // Local and anonymous classes declared in the method declare the type parameters of the
+        // enclosing method as their own type parameters, so their bodies are consistent and must
+        // not be rewritten. Only their uses within the method are remapped.
+        new AbstractRewriter(NestedTypeTraversal.SKIP) {
+          @Override
+          public TypeDescriptor rewriteTypeDescriptor(TypeDescriptor typeDescriptor) {
+            return typeDescriptor.specializeTypeVariables(typeParameterMapping);
+          }
+
+          @Override
+          public MethodDescriptor rewriteMethodDescriptor(MethodDescriptor methodDescriptor) {
+            return methodDescriptor.specializeTypeVariables(typeParameterMapping);
+          }
+
+          @Override
+          public FieldDescriptor rewriteFieldDescriptor(FieldDescriptor fieldDescriptor) {
+            return fieldDescriptor.specializeTypeVariables(typeParameterMapping);
           }
         });
   }
