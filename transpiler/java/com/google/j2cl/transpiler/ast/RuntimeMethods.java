@@ -271,6 +271,18 @@ public final class RuntimeMethods {
     return MethodCall.builderFrom(toPrimitiveLong).setArguments(expression).build();
   }
 
+  /** Creates a call to {@code WasmArray.Of<Type>.fromJs(jsArray)} to convert a JS array to Wasm. */
+  public static MethodCall createWasmArrayFromJsMethodCall(
+      ArrayTypeDescriptor arrayTypeDescriptor, Expression jsArray) {
+    // Native JS arrays are already represented as JS arrays.
+    checkArgument(!arrayTypeDescriptor.isNativeJsArray());
+    return MethodCall.builderFrom(
+            TypeDescriptors.getWasmArrayType(arrayTypeDescriptor)
+                .getMethodDescriptorByName("fromJs"))
+        .setArguments(jsArray)
+        .build();
+  }
+
   /** Creates a call to {@code WasmArray.Of<Type>.toJs(array)} to convert a Wasm array to JS. */
   public static MethodCall createWasmArrayToJsMethodCall(Expression array) {
     var arrayTypeDescriptor = (ArrayTypeDescriptor) array.getTypeDescriptor();

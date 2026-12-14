@@ -179,6 +179,32 @@
       return jsArray;
     }
 
+    /**
+     * Converts a JS array to a Wasm array, e.g. to receive the varargs of a JsFunction called from
+     * JS.
+     *
+     * <p>Static, for the same reasons as {@link #toJs}.
+     */
+    static %ARRAY_TYPE_NAME% fromJs(WasmExtern jsArray) {
+      if (jsArray == null) {
+        return null;
+      }
+      int length = WasmExtern.getArrayLength(jsArray);
+      %ARRAY_TYPE_NAME% array = newWithLength(length);
+      %TYPE_NAME%[] elements = array.elements;
+      for (int i = 0; i < length; i++) {
+        elements[i] = getJsArrayAt(jsArray, i);
+      }
+      return array;
+    }
+
+    // Loads an element from a JS array; references and longs are converted from JS as they cross
+    // the boundary. This is the counterpart of the WasmArray.setJsArrayAt overloads, but it is
+    // declared for each array type since methods cannot be overloaded on their return type.
+    @JsMethod(namespace = "j2wasm.ArrayUtils", name = "getArrayAt")
+    private static native %TYPE_NAME% getJsArrayAt(WasmExtern jsArray, int index);
+
+
     @JsMethod // Keep JsInteropRestrictionsChecker happy.
     @Wasm("array.copy $%TYPE_NAME%.array $%TYPE_NAME%.array ")
     private static native void copy(Object dest, int destOfs, Object src, int srcOfs, int len);

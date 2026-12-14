@@ -1191,7 +1191,7 @@
  (result i32)
  (block
   (call $$clinit__void_<once>_@jsfunction.Main.JsFunctionVarargs )
-  (return (call_ref $function.int__arrayOf_int__int (ref.as_non_null (local.get $$instance)) (local.get $i) (ref.cast (ref null $javaemul.internal.WasmArray.OfInt) (any.convert_extern (local.get $numbers))) (ref.cast (ref $function.int__arrayOf_int__int) (struct.get $javaemul.internal.JsFunctionAdaptor $wasmFuncref@javaemul.internal.JsFunctionAdaptor (local.get $$instance)))))
+  (return (call_ref $function.int__arrayOf_int__int (ref.as_non_null (local.get $$instance)) (local.get $i) (call $m_fromJs__javaemul_internal_WasmExtern__javaemul_internal_WasmArray_OfInt@javaemul.internal.WasmArray.OfInt (local.get $numbers)) (ref.cast (ref $function.int__arrayOf_int__int) (struct.get $javaemul.internal.JsFunctionAdaptor $wasmFuncref@javaemul.internal.JsFunctionAdaptor (local.get $$instance)))))
  )
 )
 
@@ -1304,7 +1304,7 @@
  (result (ref null extern))
  (block
   (call $$clinit__void_<once>_@jsfunction.Main.ElementalJsFunction )
-  (return (call $m_toJs__java_lang_Object__javaemul_internal_WasmExtern@java.lang.Object (call_ref $function.arrayOf_java_lang_Object__java_lang_Object (ref.as_non_null (local.get $$instance)) (ref.cast (ref null $javaemul.internal.WasmArray.OfObject) (any.convert_extern (local.get $args))) (ref.cast (ref $function.arrayOf_java_lang_Object__java_lang_Object) (struct.get $javaemul.internal.JsFunctionAdaptor $wasmFuncref@javaemul.internal.JsFunctionAdaptor (local.get $$instance))))))
+  (return (call $m_toJs__java_lang_Object__javaemul_internal_WasmExtern@java.lang.Object (call_ref $function.arrayOf_java_lang_Object__java_lang_Object (ref.as_non_null (local.get $$instance)) (call $m_fromJs__javaemul_internal_WasmExtern__javaemul_internal_WasmArray_OfObject@javaemul.internal.WasmArray.OfObject (local.get $args)) (ref.cast (ref $function.arrayOf_java_lang_Object__java_lang_Object) (struct.get $javaemul.internal.JsFunctionAdaptor $wasmFuncref@javaemul.internal.JsFunctionAdaptor (local.get $$instance))))))
  )
 )
 
@@ -1359,7 +1359,7 @@
  (result i32)
  (block
   (call $$clinit__void_<once>_@jsfunction.Main.JsFunctionVarargsGenerics )
-  (return (call_ref $function.int__arrayOf_java_lang_Object__int (ref.as_non_null (local.get $$instance)) (local.get $i) (ref.cast (ref null $javaemul.internal.WasmArray.OfObject) (any.convert_extern (local.get $numbers))) (ref.cast (ref $function.int__arrayOf_java_lang_Object__int) (struct.get $javaemul.internal.JsFunctionAdaptor $wasmFuncref@javaemul.internal.JsFunctionAdaptor (local.get $$instance)))))
+  (return (call_ref $function.int__arrayOf_java_lang_Object__int (ref.as_non_null (local.get $$instance)) (local.get $i) (call $m_fromJs__javaemul_internal_WasmExtern__javaemul_internal_WasmArray_OfObject@javaemul.internal.WasmArray.OfObject (local.get $numbers)) (ref.cast (ref $function.int__arrayOf_java_lang_Object__int) (struct.get $javaemul.internal.JsFunctionAdaptor $wasmFuncref@javaemul.internal.JsFunctionAdaptor (local.get $$instance)))))
  )
 )
 
@@ -5027,7 +5027,7 @@
 (func $$ctor__void_$p_jsfunction_Main_$LambdaImplementor$9@jsfunction.Main.$LambdaImplementor$9
  (param $this (ref null $jsfunction.Main.$LambdaImplementor$9))
  (block
-  (call $$ctor__javaemul_internal_WasmFuncref__javaemul_internal_WasmFuncref__void_$p_javaemul_internal_JsFunctionAdaptor@javaemul.internal.JsFunctionAdaptor (ref.as_non_null (local.get $this))(ref.func $m_m__int__arrayOf_int__int@jsfunction.Main.$LambdaImplementor$9) (ref.func $js_export_m_m__int__arrayOf_int__int@jsfunction.Main.JsFunctionVarargs) )
+  (call $$ctor__javaemul_internal_WasmFuncref__javaemul_internal_WasmFuncref__int__void_$p_javaemul_internal_JsFunctionAdaptor@javaemul.internal.JsFunctionAdaptor (ref.as_non_null (local.get $this))(ref.func $m_m__int__arrayOf_int__int@jsfunction.Main.$LambdaImplementor$9) (ref.func $js_export_m_m__int__arrayOf_int__int@jsfunction.Main.JsFunctionVarargs) (i32.const 1))
  )
 )
 
@@ -5111,7 +5111,7 @@
 (func $$ctor__void_$p_jsfunction_Main_$LambdaImplementor$10@jsfunction.Main.$LambdaImplementor$10
  (param $this (ref null $jsfunction.Main.$LambdaImplementor$10))
  (block
-  (call $$ctor__javaemul_internal_WasmFuncref__javaemul_internal_WasmFuncref__void_$p_javaemul_internal_JsFunctionAdaptor@javaemul.internal.JsFunctionAdaptor (ref.as_non_null (local.get $this))(ref.func $m_m__int__arrayOf_int__int@jsfunction.Main.$LambdaImplementor$10) (ref.func $js_export_m_m__int__arrayOf_int__int@jsfunction.Main.JsFunctionVarargs) )
+  (call $$ctor__javaemul_internal_WasmFuncref__javaemul_internal_WasmFuncref__int__void_$p_javaemul_internal_JsFunctionAdaptor@javaemul.internal.JsFunctionAdaptor (ref.as_non_null (local.get $this))(ref.func $m_m__int__arrayOf_int__int@jsfunction.Main.$LambdaImplementor$10) (ref.func $js_export_m_m__int__arrayOf_int__int@jsfunction.Main.JsFunctionVarargs) (i32.const 1))
  )
 )
 

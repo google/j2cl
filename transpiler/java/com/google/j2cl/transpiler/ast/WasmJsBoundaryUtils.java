@@ -24,6 +24,7 @@ import com.google.j2cl.common.SourcePosition;
 import com.google.j2cl.transpiler.ast.MethodDescriptor.ParameterDescriptor;
 import java.util.List;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 
 /** Utility for generating Wasm/JS boundary bridges and type conversions. */
 public class WasmJsBoundaryUtils {
@@ -126,8 +127,7 @@ public class WasmJsBoundaryUtils {
       MethodDescriptor.MethodOrigin origin) {
     MethodDescriptor abiDescriptor = methodDescriptor.getAbiDescriptor();
     List<Expression> convertedArguments =
-        convertAllToInternal(
-            arguments.stream(), abiDescriptor.getParameterTypeDescriptors(), origin);
+        convertAllToInternal(arguments.stream(), abiDescriptor.getParameterDescriptors(), origin);
 
     if (methodDescriptor.isConstructor()) {
       checkState(
@@ -240,7 +240,7 @@ public class WasmJsBoundaryUtils {
     List<Expression> convertedArguments =
         convertAllToInternal(
             parameters.stream().skip(1).map(Variable::createReference),
-            functionalMethod.getParameterTypeDescriptors(),
+            functionalMethod.getParameterDescriptors(),
             bridgeMethodDescriptor.getOrigin());
 
     WasmFuncrefCall wasmFuncrefCall =
@@ -366,10 +366,8 @@ public class WasmJsBoundaryUtils {
     //
     // The type of the parameter determines whether a conversion might be needed, and the type of
     // the argument whether it is actually performed.
-    if (parameterDescriptor.isVarargs()
-        && parameterDescriptor.getTypeDescriptor().toRawTypeDescriptor()
-            instanceof ArrayTypeDescriptor arrayTypeDescriptor
-        && !arrayTypeDescriptor.isNativeJsArray()) {
+    ArrayTypeDescriptor arrayTypeDescriptor = getNonNativeVarargsArrayType(parameterDescriptor);
+    if (arrayTypeDescriptor != null) {
       // Avoid conversion if the argument is already a JS array (including WasmExtern from
       // NormalizeArrayCreationsWasm) or null.
       return expression instanceof NullLiteral || expression.getRuntimeTypeDescriptor().isNative()
@@ -424,14 +422,30 @@ public class WasmJsBoundaryUtils {
   /** Converts the given list of expressions that was received from JS to a Wasm Java type. */
   private static List<Expression> convertAllToInternal(
       Stream<Expression> expressions,
-      List<TypeDescriptor> typeDescriptors,
+      List<ParameterDescriptor> parameterDescriptors,
       MethodDescriptor.MethodOrigin origin) {
     return Streams.zip(
             expressions,
-            typeDescriptors.stream(),
-            (expression, typeDescriptor) ->
-                convertToInternal(expression, typeDescriptor, origin.isWasmJsExport()))
+            parameterDescriptors.stream(),
+            (expression, parameterDescriptor) ->
+                convertToInternal(expression, parameterDescriptor, origin))
         .collect(toImmutableList());
+  }
+
+  /** Converts the given argument received from JS for the given parameter to a Wasm Java type. */
+  private static Expression convertToInternal(
+      Expression expression,
+      ParameterDescriptor parameterDescriptor,
+      MethodDescriptor.MethodOrigin origin) {
+    // Only JsFunctions are exposed to JS through a function that collects the varargs into a JS
+    // array (see `bindVarargsJsFunction` in the JsInterop runtime). All other exports receive the
+    // varargs array as is.
+    ArrayTypeDescriptor arrayTypeDescriptor = getNonNativeVarargsArrayType(parameterDescriptor);
+    if (arrayTypeDescriptor != null && origin.isWasmJsFunctionExport()) {
+      return RuntimeMethods.createWasmArrayFromJsMethodCall(arrayTypeDescriptor, expression);
+    }
+    return convertToInternal(
+        expression, parameterDescriptor.getTypeDescriptor(), origin.isWasmJsExport());
   }
 
   /** Converts the given expression that was received from JS to a Wasm Java type. */
@@ -477,6 +491,31 @@ public class WasmJsBoundaryUtils {
         && !typeDescriptor.isPrimitive()
         // Wasm funcrefs are passed as-is for JRE internals.
         && !TypeDescriptors.isWasmFuncref(typeDescriptor);
+  }
+
+  /**
+   * Returns the type of the given parameter if it is a varargs parameter whose array might need to
+   * be converted to cross the Wasm/JS boundary, or {@code null} otherwise.
+   *
+   * <p>A varargs array crosses the boundary as a JS array that is spread or collected in JS:
+   *
+   * <ul>
+   *   <li>arrays of native types (e.g. {@code NativeType...}) already are JS arrays and are passed
+   *       as is by the regular conversions;
+   *   <li>arrays of all other types that can cross the boundary (e.g. {@code int...}, {@code
+   *       String...}, {@code Object...}) are Wasm arrays that need to be copied to or from a JS
+   *       array.
+   * </ul>
+   */
+  @Nullable
+  private static ArrayTypeDescriptor getNonNativeVarargsArrayType(
+      ParameterDescriptor parameterDescriptor) {
+    return parameterDescriptor.isVarargs()
+            && parameterDescriptor.getTypeDescriptor().toRawTypeDescriptor()
+                instanceof ArrayTypeDescriptor arrayTypeDescriptor
+            && !arrayTypeDescriptor.isNativeJsArray()
+        ? arrayTypeDescriptor
+        : null;
   }
 
   private WasmJsBoundaryUtils() {}

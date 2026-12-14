@@ -19,11 +19,15 @@ import com.google.common.collect.ImmutableList;
 import com.google.j2cl.common.SourcePosition;
 import com.google.j2cl.transpiler.ast.AstUtils;
 import com.google.j2cl.transpiler.ast.DeclaredTypeDescriptor;
+import com.google.j2cl.transpiler.ast.Expression;
 import com.google.j2cl.transpiler.ast.Method;
 import com.google.j2cl.transpiler.ast.MethodCall;
 import com.google.j2cl.transpiler.ast.MethodDescriptor;
+import com.google.j2cl.transpiler.ast.NumberLiteral;
+import com.google.j2cl.transpiler.ast.PrimitiveTypes;
 import com.google.j2cl.transpiler.ast.Statement;
 import com.google.j2cl.transpiler.ast.Type;
+import com.google.j2cl.transpiler.ast.TypeDescriptor;
 import com.google.j2cl.transpiler.ast.TypeDescriptors;
 import com.google.j2cl.transpiler.ast.WasmJsBoundaryUtils;
 
@@ -95,22 +99,36 @@ public class AddJsFunctionCommonAdaptorSuperType extends NormalizationPass {
       SourcePosition sourcePosition,
       DeclaredTypeDescriptor implementorTypeDescriptor,
       DeclaredTypeDescriptor jsFunctionTypeDescriptor) {
+    var functionalMethod =
+        jsFunctionTypeDescriptor.getJsFunctionMethodDescriptor().getDeclarationDescriptor();
+    var parameterTypes =
+        ImmutableList.<TypeDescriptor>builder()
+            .add(TypeDescriptors.get().javaemulInternalWasmFuncref)
+            .add(TypeDescriptors.get().javaemulInternalWasmFuncref);
+    var arguments =
+        ImmutableList.<Expression>builder()
+            .add(
+                AstUtils.createWasmFuncrefExpression(
+                    sourcePosition,
+                    getWasmFunctionPointerTarget(
+                        implementorTypeDescriptor, jsFunctionTypeDescriptor),
+                    jsFunctionTypeDescriptor.getSingleAbstractMethodDescriptor()))
+            .add(
+                AstUtils.createWasmFuncrefExpression(
+                    sourcePosition,
+                    WasmJsBoundaryUtils.getJsFunctionBridgeDescriptor(jsFunctionTypeDescriptor),
+                    jsFunctionTypeDescriptor.getSingleAbstractMethodDescriptor()));
+    if (functionalMethod.isVarargs()) {
+      parameterTypes.add(PrimitiveTypes.INT);
+      arguments.add(NumberLiteral.fromInt(functionalMethod.getParameterDescriptors().size() - 1));
+    }
     return MethodCall.builderFrom(
             TypeDescriptors.get()
                 .javaemulInternalJsFunctionAdaptor
                 .getMethodDescriptor(
                     MethodDescriptor.CONSTRUCTOR_METHOD_NAME,
-                    TypeDescriptors.get().javaemulInternalWasmFuncref,
-                    TypeDescriptors.get().javaemulInternalWasmFuncref))
-        .setArguments(
-            AstUtils.createWasmFuncrefExpression(
-                sourcePosition,
-                getWasmFunctionPointerTarget(implementorTypeDescriptor, jsFunctionTypeDescriptor),
-                jsFunctionTypeDescriptor.getSingleAbstractMethodDescriptor()),
-            AstUtils.createWasmFuncrefExpression(
-                sourcePosition,
-                WasmJsBoundaryUtils.getJsFunctionBridgeDescriptor(jsFunctionTypeDescriptor),
-                jsFunctionTypeDescriptor.getSingleAbstractMethodDescriptor()))
+                    parameterTypes.build().toArray(new TypeDescriptor[0])))
+        .setArguments(arguments.build())
         .build()
         .makeStatement(sourcePosition);
   }

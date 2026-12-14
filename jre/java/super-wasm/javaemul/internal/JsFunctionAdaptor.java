@@ -34,6 +34,17 @@ public class JsFunctionAdaptor {
     this.wasmExportBridgeFuncref = wasmExportBridgeFuncref;
   }
 
+  public JsFunctionAdaptor(
+      WasmFuncref wasmFuncref, WasmFuncref wasmExportBridgeFuncref, int varargsParamIndex) {
+    this.wasmFuncref = wasmFuncref;
+    // Eagerly bind the export bridge to the adaptor. This avoids storing the index of the varargs
+    // parameter on every JsFunctionAdaptor to bind lazily in toJs(), which is a reasonable
+    // trade-off since varargs JsFunctions are mainly used for JS interop.
+    this.jsFuncref =
+        bindVarargsJsFunction(
+            wasmExportBridgeFuncref, WasmExtern.convertToExtern(this), varargsParamIndex);
+  }
+
   /** Converts this JsFunction to a JavaScript function reference. */
   public static WasmExtern toJs(JsFunctionAdaptor adaptor) {
     if (adaptor == null) {
@@ -62,6 +73,10 @@ public class JsFunctionAdaptor {
 
   @JsMethod(namespace = "j2wasm.JsInteropRuntime", name = "bindJsFunction")
   private static native WasmExtern bindJsFunction(WasmFuncref wasmFuncref, WasmExtern adaptor);
+
+  @JsMethod(namespace = "j2wasm.JsInteropRuntime", name = "bindVarargsJsFunction")
+  private static native WasmExtern bindVarargsJsFunction(
+      WasmFuncref wasmFuncref, WasmExtern adaptor, int varargsParamIndex);
 
   @JsMethod(namespace = "j2wasm.JsInteropRuntime", name = "getAdaptor")
   private static native WasmExtern getAdaptor(WasmExtern funcref);

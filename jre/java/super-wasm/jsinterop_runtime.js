@@ -119,6 +119,40 @@ function bindJsFunction(fn, adapter) {
 }
 
 /**
+ * Packs the arguments of a call to a varargs function the way Wasm expects
+ * them, i.e. with the varargs collected into an array.
+ *
+ * @param {!Array<*>} args The arguments of the call.
+ * @param {number} varargsParamIndex The index of the varargs parameter.
+ * @return {!Array<*>}
+ */
+function packVarargs(args, varargsParamIndex) {
+  const varargs = args.splice(varargsParamIndex);
+  // If parameters preceding the varargs were omitted, this leaves holes that
+  // are passed as `undefined`, which is what JavaScript passes for them.
+  args[varargsParamIndex] = varargs;
+  return args;
+}
+
+/**
+ * To be called by Wasm to expose a varargs function to JS.
+ *
+ * Unlike in `bindJsFunction`, the function exposed to JS is not `fn` itself
+ * since `fn` expects the varargs as an array.
+ *
+ * @param {function(!Object, ...?): ?} fn The Wasm export bridge function.
+ * @param {!Object} adapter The JsFunction adaptor.
+ * @param {number} varargsParamIndex The index of the varargs parameter of the
+ *     JsFunction.
+ * @return {function(...?): ?}
+ */
+function bindVarargsJsFunction(fn, adapter, varargsParamIndex) {
+  const f = (...args) => fn(adapter, ...packVarargs(args, varargsParamIndex));
+  f['__j2wasm$adaptor'] = adapter;
+  return f;
+}
+
+/**
  * Gets the JsFunction adaptor for the given function.
  *
  * @param {function(...?): ?} fn
@@ -166,6 +200,7 @@ function typeOf(x) {
 
 exports = {
   bindJsFunction,
+  bindVarargsJsFunction,
   getAdaptor,
   setAdaptor,
   constructorProxy,

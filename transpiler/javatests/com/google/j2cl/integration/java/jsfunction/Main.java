@@ -207,6 +207,9 @@ public class Main {
   public static class NativeRegExp {
     public NativeRegExp(String regEx) {}
 
+    @JsProperty
+    public native String getSource();
+
     public native boolean test(String s);
   }
 
@@ -690,6 +693,26 @@ public class Main {
     String apply(NativeRegExp first, NativeRegExp... items);
   }
 
+  private static String joinSources(NativeRegExp... items) {
+    String result = "";
+    for (int i = 0; i < items.length; i++) {
+      if (i > 0) {
+        result += ",";
+      }
+      result += items[i].getSource();
+    }
+    return result;
+  }
+
+  static final class JsFunctionNativeVarargsImpl implements JsFunctionNativeVarargsWithPrefix {
+    private final String prefix = "impl:";
+
+    @Override
+    public String apply(NativeRegExp first, NativeRegExp... items) {
+      return prefix + (first == null ? "null" : first.getSource()) + ":" + joinSources(items);
+    }
+  }
+
   @JsFunction
   interface JsFunctionStringVarargs {
     String join(String... items);
@@ -713,6 +736,7 @@ public class Main {
     NativeRegExp b = new NativeRegExp("b");
     NativeRegExp c = new NativeRegExp("c");
 
+    // Native varargs: Wasm -> JS
     JsFunctionNativeVarargs jsVarargs = createVarargsFunction();
     assertEquals("", jsVarargs.apply());
     assertEquals("a,b,c", jsVarargs.apply(a, b, c));
@@ -723,18 +747,73 @@ public class Main {
     assertEquals("a:b,c", jsVarargsWithPrefix.apply(a, b, c));
     assertEquals("a:b,c", jsVarargsWithPrefix.apply(a, new NativeRegExp[] {b, c}));
 
+    // Native varargs: JS -> Wasm
+    JsFunctionNativeVarargs javaVarargs = items -> joinSources(items);
+    assertEquals("", callAsFunctionNoArgument(javaVarargs));
+    assertEquals("a,b,c", callAsFunction(javaVarargs, a, b, c));
+
+    JsFunctionNativeVarargsWithPrefix javaVarargsWithPrefix = new JsFunctionNativeVarargsImpl();
+    assertEquals("impl:null:", callAsFunctionNoArgument(javaVarargsWithPrefix));
+    assertEquals("impl:a:", callAsFunction(javaVarargsWithPrefix, a));
+    assertEquals("impl:a:b,c", callAsFunction(javaVarargsWithPrefix, a, b, c));
+
+    Object roundTripped = passThroughAsObject(javaVarargsWithPrefix);
+    assertSame(javaVarargsWithPrefix, roundTripped);
+    assertTrue(isSameInJs(javaVarargsWithPrefix, roundTripped));
+
+    // Int varargs
     JsFunctionWithVarargs jsIntVarargs = createIntVarargsFunction();
     assertEquals(10, jsIntVarargs.f(10));
     assertEquals(16, jsIntVarargs.f(10, 1, 2, 3));
     assertEquals(19, jsIntVarargs.f(10, new int[] {4, 5}));
 
+    JsFunctionWithVarargs javaIntVarargs =
+        (n, numbers) -> {
+          int sum = n;
+          for (int v : numbers) {
+            sum += v;
+          }
+          return sum;
+        };
+    assertEquals(10, callIntVarargs(javaIntVarargs, 10));
+    assertEquals(16, callIntVarargs(javaIntVarargs, 10, 1, 2, 3));
+
+    // String varargs
     JsFunctionStringVarargs jsStringVarargs = createStringVarargsFunction();
     assertEquals("", jsStringVarargs.join());
     assertEquals("x,null,y", jsStringVarargs.join("x", null, "y"));
 
+    JsFunctionStringVarargs javaStringVarargs =
+        items -> {
+          String result = "";
+          for (int i = 0; i < items.length; i++) {
+            if (i > 0) {
+              result += ",";
+            }
+            result += items[i] == null ? "null" : items[i];
+          }
+          return result;
+        };
+    assertEquals("", callAsFunctionNoArgument(javaStringVarargs));
+    assertEquals("a,null,null,b", callWithNullAndUndefined(javaStringVarargs, "a", "b"));
+
+    // Object varargs
     JsFunctionObjectVarargs jsObjectVarargs = createObjectVarargsFunction();
     assertEquals("0", jsObjectVarargs.describe());
     assertEquals("3:hi,2,null", jsObjectVarargs.describe("hi", 2.0, null));
+
+    JsFunctionObjectVarargs javaObjectVarargs =
+        items -> {
+          String result = items.length + ":";
+          for (int i = 0; i < items.length; i++) {
+            if (i > 0) {
+              result += ",";
+            }
+            result += items[i] == null ? "null" : items[i].toString();
+          }
+          return result;
+        };
+    assertEquals("4:hi,null,null,2.5", callWithNullAndUndefined(javaObjectVarargs, "hi", 2.5));
   }
 
   private static void testJsFunctionCalls_autoboxing() {
@@ -1015,6 +1094,9 @@ public class Main {
   @JsMethod(namespace = "jsfunction.helper")
   public static native int callAsFunction(Object fn, int arg);
 
+  @JsMethod(namespace = "jsfunction.helper")
+  public static native String callAsFunction(Object fn, NativeRegExp... args);
+
   @JsMethod(namespace = "jsfunction.helper", name = "callAsFunction")
   public static native int callMyJsFunction(MyJsFunctionInterface fn, int arg);
 
@@ -1043,7 +1125,7 @@ public class Main {
   public static native MyOtherJsFunctionInterface crossCastFromJs(MyJsFunctionInterface fn);
 
   @JsMethod(namespace = "jsfunction.helper")
-  public static native boolean isSameInJs(MyJsFunctionInterface fn1, MyJsFunctionInterface fn2);
+  public static native boolean isSameInJs(Object fn1, Object fn2);
 
   @JsMethod(namespace = "jsfunction.helper")
   public static native MyJsFunctionInterface getNullFunction();
@@ -1083,6 +1165,12 @@ public class Main {
 
   @JsMethod(namespace = "jsfunction.helper")
   public static native JsFunctionObjectVarargs createObjectVarargsFunction();
+
+  @JsMethod(namespace = "jsfunction.helper", name = "callAsFunction")
+  public static native int callIntVarargs(JsFunctionWithVarargs fn, int... args);
+
+  @JsMethod(namespace = "jsfunction.helper")
+  public static native String callWithNullAndUndefined(Object fn, Object first, Object last);
 
   @JsMethod(namespace = "jsfunction.helper")
   public static native Object createObject();

@@ -36,12 +36,12 @@ exports.callAsFunctionNoArgument = function(fn) {
 
 /**
  * @param {?} fn
- * @param {?} arg
+ * @param {...*} args
  * @return {?}
  * @public
  */
-exports.callAsFunction = function(fn, arg) {
-  return (/** @type {Function} */ (fn))(arg);
+exports.callAsFunction = function(fn, ...args) {
+  return (/** @type {!Function} */ (fn))(...args);
 };
 
 /**
@@ -222,4 +222,15 @@ exports.createObjectVarargsFunction = function() {
       (items.length === 0 ?
            '' :
            ':' + items.map((v) => v == null ? 'null' : String(v)).join(','));
+};
+
+/**
+ * @param {?} fn
+ * @param {*} first
+ * @param {*} last
+ * @return {*}
+ * @public
+ */
+exports.callWithNullAndUndefined = function(fn, first, last) {
+  return (/** @type {!Function} */ (fn))(first, null, undefined, last);
 };
