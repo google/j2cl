@@ -817,7 +817,13 @@ public class CompilationUnitBuilder extends AbstractCompilationUnitBuilder {
   // Return best guess for the position of a declaration node's name.
   @Nullable
   private SourcePosition getNamePosition(String name, JCTree node) {
-    int start = node.getPreferredPosition();
+    // For enum constants, javac creates a synthetic type node positioned at the constant's
+    // identifier, whereas the declaration itself points before annotations. Using `getType()`
+    // looks incidental, but javac has done this since at least JDK 11 and sourcemap tests cover it.
+    int start =
+        node instanceof JCVariableDecl variableDecl && variableDecl.sym.isEnum()
+            ? variableDecl.getType().getPreferredPosition()
+            : node.getPreferredPosition();
     if (start == -1) {
       return null;
     }
