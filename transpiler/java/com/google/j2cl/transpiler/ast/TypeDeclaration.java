@@ -536,7 +536,7 @@ public abstract class TypeDeclaration
         .setClassComponents(synthesizeInnerClassComponents(OVERLAY_IMPLEMENTATION_CLASS_SUFFIX))
         .setVisibility(Visibility.PUBLIC)
         .setOrigin(Origin.OVERLAY_CLASS)
-        .setKind(getKind())
+        .setKind(Kind.CLASS)
         .build();
   }
 

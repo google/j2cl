@@ -368,26 +368,17 @@
 (global $$class-initialized@jsfunction.Main.Function.$Overlay (mut i32)
  (i32.const 0)
 )
-(global $$class@jsfunction.Main.Function.$Overlay (mut (ref null $java.lang.Class))
- (ref.null $java.lang.Class)
-)
 (global $FIELD@jsfunction.Main.JsFunctionInterface.$Overlay (mut (ref null $java.lang.Object))
  (ref.null $java.lang.Object)
 )
 (global $$class-initialized@jsfunction.Main.JsFunctionInterface.$Overlay (mut i32)
  (i32.const 0)
 )
-(global $$class@jsfunction.Main.JsFunctionInterface.$Overlay (mut (ref null $java.lang.Class))
- (ref.null $java.lang.Class)
-)
 (global $FIELD@jsfunction.Main.JsFunctionWithOnlyStaticOverlayField.$Overlay (mut (ref null $java.lang.Object))
  (ref.null $java.lang.Object)
 )
 (global $$class-initialized@jsfunction.Main.JsFunctionWithOnlyStaticOverlayField.$Overlay (mut i32)
  (i32.const 0)
-)
-(global $$class@jsfunction.Main.JsFunctionWithOnlyStaticOverlayField.$Overlay (mut (ref null $java.lang.Class))
- (ref.null $java.lang.Class)
 )
 (global $$class-initialized@jsfunction.Main.TestJsFunctionInJsOverlayCapturingOuter.$Overlay (mut i32)
  (i32.const 0)
@@ -1741,20 +1732,6 @@
  )
 )
 
-;;; Class<T> $Overlay.$getClassMetadata()
-(func $$getClassMetadata__java_lang_Class_<once>_@jsfunction.Main.Function.$Overlay
- (result (ref null $java.lang.Class))
- (block
-  (if (i32.eqz (ref.is_null (global.get $$class@jsfunction.Main.Function.$Overlay)))
-   (then
-    (return (global.get $$class@jsfunction.Main.Function.$Overlay))
-   )
-  )
-  (global.set $$class@jsfunction.Main.Function.$Overlay (call $m_createForInterface__java_lang_String__java_lang_Class@java.lang.Class (call $$getString_|jsfunction.M...|__java_lang_String_<once>_@jsfunction.Main.Function.$Overlay.$StringLiterals )))
-  (return (global.get $$class@jsfunction.Main.Function.$Overlay))
- )
-)
-
 ;;; int $Overlay.overlayMethod__$devirt(JsFunctionInterface $thisArg)
 (func $m_overlayMethod__$devirt__jsfunction_Main_JsFunctionInterface__int@jsfunction.Main.JsFunctionInterface.$Overlay
  (param $$thisArg (ref null $javaemul.internal.JsFunctionAdaptor))
@@ -1787,20 +1764,6 @@
  )
 )
 
-;;; Class<T> $Overlay.$getClassMetadata()
-(func $$getClassMetadata__java_lang_Class_<once>_@jsfunction.Main.JsFunctionInterface.$Overlay
- (result (ref null $java.lang.Class))
- (block
-  (if (i32.eqz (ref.is_null (global.get $$class@jsfunction.Main.JsFunctionInterface.$Overlay)))
-   (then
-    (return (global.get $$class@jsfunction.Main.JsFunctionInterface.$Overlay))
-   )
-  )
-  (global.set $$class@jsfunction.Main.JsFunctionInterface.$Overlay (call $m_createForInterface__java_lang_String__java_lang_Class@java.lang.Class (call $$getString_|jsfunction.M...|__java_lang_String_<once>_@jsfunction.Main.JsFunctionInterface.$Overlay.$StringLiterals )))
-  (return (global.get $$class@jsfunction.Main.JsFunctionInterface.$Overlay))
- )
-)
-
 ;;; void $Overlay.$clinit()
 (func $$clinit__void_<once>_@jsfunction.Main.JsFunctionWithOnlyStaticOverlayField.$Overlay
  (block
@@ -1811,20 +1774,6 @@
   )
   (global.set $$class-initialized@jsfunction.Main.JsFunctionWithOnlyStaticOverlayField.$Overlay (i32.const 1))
   (global.set $FIELD@jsfunction.Main.JsFunctionWithOnlyStaticOverlayField.$Overlay (call $$create__@java.lang.Object ))
- )
-)
-
-;;; Class<T> $Overlay.$getClassMetadata()
-(func $$getClassMetadata__java_lang_Class_<once>_@jsfunction.Main.JsFunctionWithOnlyStaticOverlayField.$Overlay
- (result (ref null $java.lang.Class))
- (block
-  (if (i32.eqz (ref.is_null (global.get $$class@jsfunction.Main.JsFunctionWithOnlyStaticOverlayField.$Overlay)))
-   (then
-    (return (global.get $$class@jsfunction.Main.JsFunctionWithOnlyStaticOverlayField.$Overlay))
-   )
-  )
-  (global.set $$class@jsfunction.Main.JsFunctionWithOnlyStaticOverlayField.$Overlay (call $m_createForInterface__java_lang_String__java_lang_Class@java.lang.Class (call $$getString_|jsfunction.M...|__java_lang_String_<once>_@jsfunction.Main.JsFunctionWithOnlyStaticOverlayField.$Overlay.$StringLiterals )))
-  (return (global.get $$class@jsfunction.Main.JsFunctionWithOnlyStaticOverlayField.$Overlay))
  )
 )
 
@@ -1876,7 +1825,7 @@
     (return (global.get $$class@jsfunction.Main.TestJsFunctionInJsOverlayCapturingOuter.$Overlay))
    )
   )
-  (global.set $$class@jsfunction.Main.TestJsFunctionInJsOverlayCapturingOuter.$Overlay (call $m_createForClass__java_lang_String__java_lang_Class__java_lang_Class@java.lang.Class (call $$getString_|jsfunction.M...|__java_lang_String_<once>_@jsfunction.Main.TestJsFunctionInJsOverlayCapturingOuter.$Overlay.$StringLiterals )(ref.null $java.lang.Class)))
+  (global.set $$class@jsfunction.Main.TestJsFunctionInJsOverlayCapturingOuter.$Overlay (call $m_createForClass__java_lang_String__java_lang_Class__java_lang_Class@java.lang.Class (call $$getString_|Array|__java_lang_String_<once>_@jsfunction.Main.TestJsFunctionInJsOverlayCapturingOuter.$Overlay.$StringLiterals )(ref.null $java.lang.Class)))
   (return (global.get $$class@jsfunction.Main.TestJsFunctionInJsOverlayCapturingOuter.$Overlay))
  )
 )
@@ -1902,7 +1851,7 @@
     (return (global.get $$class@jsfunction.Main.NativeRegExp.$Overlay))
    )
   )
-  (global.set $$class@jsfunction.Main.NativeRegExp.$Overlay (call $m_createForClass__java_lang_String__java_lang_Class__java_lang_Class@java.lang.Class (call $$getString_|jsfunction.M...|__java_lang_String_<once>_@jsfunction.Main.NativeRegExp.$Overlay.$StringLiterals )(ref.null $java.lang.Class)))
+  (global.set $$class@jsfunction.Main.NativeRegExp.$Overlay (call $m_createForClass__java_lang_String__java_lang_Class__java_lang_Class@java.lang.Class (call $$getString_|RegExp|__java_lang_String_<once>_@jsfunction.Main.NativeRegExp.$Overlay.$StringLiterals )(ref.null $java.lang.Class)))
   (return (global.get $$class@jsfunction.Main.NativeRegExp.$Overlay))
  )
 )

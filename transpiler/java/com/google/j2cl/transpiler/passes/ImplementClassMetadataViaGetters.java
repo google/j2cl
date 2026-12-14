@@ -32,6 +32,7 @@ import com.google.j2cl.transpiler.ast.PrimitiveTypes;
 import com.google.j2cl.transpiler.ast.ReturnStatement;
 import com.google.j2cl.transpiler.ast.StringLiteral;
 import com.google.j2cl.transpiler.ast.Type;
+import com.google.j2cl.transpiler.ast.TypeDeclaration;
 import com.google.j2cl.transpiler.ast.TypeDeclaration.Origin;
 import com.google.j2cl.transpiler.ast.TypeDescriptor;
 import com.google.j2cl.transpiler.ast.TypeDescriptors;
@@ -48,7 +49,11 @@ public class ImplementClassMetadataViaGetters extends NormalizationPass {
   }
 
   private void synthesizeLazyGetClassGetter(Type type) {
-    if (type.isNative()) {
+    // Only synthesize the getter in the type where the metadata for the underlying type is stored,
+    // e.g. overlays of JsFunction interfaces do not hold the metadata.
+    if (!type.getUnderlyingTypeDeclaration()
+        .getMetadataTypeDeclaration()
+        .equals(type.getDeclaration())) {
       return;
     }
     createClassLiteralMethod(type);
@@ -136,11 +141,7 @@ public class ImplementClassMetadataViaGetters extends NormalizationPass {
           .setArguments(NumberLiteral.fromInt(arrayTypeDescriptor.getDimensions()))
           .build();
     }
-    if (typeDescriptor instanceof DeclaredTypeDescriptor) {
-      return getClassLiteralMethodCall(
-          typeDescriptor.getMetadataTypeDeclaration().toRawTypeDescriptor());
-    }
-    return getClassLiteralMethodCall(typeDescriptor);
+    return getClassLiteralMethodCall(typeDescriptor.toRawTypeDescriptor());
   }
 
   private Expression getClassLiteralMethodCall(TypeDescriptor typeDescriptor) {
@@ -148,19 +149,25 @@ public class ImplementClassMetadataViaGetters extends NormalizationPass {
         .build();
   }
 
-  /** Creates the lazy getter for the class literal of {@code type}. */
+  /**
+   * Creates the lazy getter for the class literal of the type described by {@code type}.
+   *
+   * <p>Note that {@code type} is where the metadata is stored, which might be different from the
+   * type the metadata describes, e.g. overlays store the metadata for the types they overlay.
+   */
   private void createClassLiteralMethod(Type type) {
-    DeclaredTypeDescriptor typeDescriptor = type.getTypeDescriptor();
+    DeclaredTypeDescriptor describedTypeDescriptor =
+        type.getUnderlyingTypeDeclaration().toDescriptor();
 
     type.synthesizeLazilyInitializedField(
         "$class",
-        getClassObjectCreationExpression(typeDescriptor),
-        getLazyClassMetadataGetterMethodDescriptor(typeDescriptor));
+        getClassObjectCreationExpression(describedTypeDescriptor),
+        getLazyClassMetadataGetterMethodDescriptor(describedTypeDescriptor));
 
     // If it is a boxed type generate also the getter for the corresponding primitive type literal.
-    if (TypeDescriptors.isBoxedType(typeDescriptor)
-        || TypeDescriptors.isJavaLangVoid(typeDescriptor)) {
-      PrimitiveTypeDescriptor primitiveTypeDescriptor = typeDescriptor.toUnboxedType();
+    if (TypeDescriptors.isBoxedType(describedTypeDescriptor)
+        || TypeDescriptors.isJavaLangVoid(describedTypeDescriptor)) {
+      PrimitiveTypeDescriptor primitiveTypeDescriptor = describedTypeDescriptor.toUnboxedType();
       type.synthesizeLazilyInitializedField(
           "$primitiveClass",
           getClassObjectCreationExpression(primitiveTypeDescriptor),
@@ -179,25 +186,34 @@ public class ImplementClassMetadataViaGetters extends NormalizationPass {
     }
 
     DeclaredTypeDescriptor declaredTypeDescriptor = (DeclaredTypeDescriptor) typeDescriptor;
+    StringLiteral name = new StringLiteral(getClassName(declaredTypeDescriptor));
     if (declaredTypeDescriptor.isClass()) {
       DeclaredTypeDescriptor superTypeDescriptor = declaredTypeDescriptor.getSuperTypeDescriptor();
+      // Class literals for native types are not supported (b/283369109), so the superclass of a
+      // native type, as well as native superclasses, are not recorded.
       Expression superClassExpression =
-          superTypeDescriptor == null
+          declaredTypeDescriptor.isNative()
+                  || superTypeDescriptor == null
+                  || superTypeDescriptor.isNative()
               ? TypeDescriptors.get().javaLangClass.getDefaultValue()
-              : getClassLiteralMethodCall(superTypeDescriptor);
-      return getClassObjectCreationExpression(
-          "createForClass",
-          new StringLiteral(declaredTypeDescriptor.getQualifiedBinaryName()),
-          superClassExpression);
+              : getClassLiteralMethodCall(superTypeDescriptor.toRawTypeDescriptor());
+      return getClassObjectCreationExpression("createForClass", name, superClassExpression);
     } else if (declaredTypeDescriptor.isInterface()) {
-      return getClassObjectCreationExpression(
-          "createForInterface", new StringLiteral(declaredTypeDescriptor.getQualifiedBinaryName()));
+      return getClassObjectCreationExpression("createForInterface", name);
     } else if (declaredTypeDescriptor.isEnum()) {
-      return getClassObjectCreationExpression(
-          "createForEnum", new StringLiteral(declaredTypeDescriptor.getQualifiedBinaryName()));
+      return getClassObjectCreationExpression("createForEnum", name);
     } else {
       throw new IllegalStateException("Unexpected type: " + typeDescriptor);
     }
+  }
+
+  private static String getClassName(DeclaredTypeDescriptor typeDescriptor) {
+    TypeDeclaration typeDeclaration = typeDescriptor.getTypeDeclaration();
+    // For native types the qualified JavaScript name is more useful to identify the type, in
+    // particular for debugging. This is consistent with the Closure backend.
+    return typeDeclaration.isNative()
+        ? typeDeclaration.getQualifiedJsName()
+        : typeDeclaration.getQualifiedBinaryName();
   }
 
   /** Creates expression that instantiates the class object for {@code typeDescriptor}. */
@@ -220,16 +236,20 @@ public class ImplementClassMetadataViaGetters extends NormalizationPass {
     return getLazyClassMetadataGetterMethodDescriptor(
         typeDescriptor.toBoxedType(), "$getClassMetadataForPrimitive");
   }
+
   /**
-   * Returns the descriptor for the getter of the class metadata for {@code
-   * enclosingTypeDescriptor}.
+   * Returns the descriptor for the getter of the class metadata of {@code typeDescriptor}.
+   *
+   * <p>The getter is a member of the type where the metadata is stored, which might be different
+   * from the type the metadata describes (see {@link TypeDescriptor#getMetadataTypeDeclaration}).
    */
   private static MethodDescriptor getLazyClassMetadataGetterMethodDescriptor(
-      DeclaredTypeDescriptor enclosingTypeDescriptor, String name) {
+      DeclaredTypeDescriptor typeDescriptor, String name) {
     return MethodDescriptor.builder()
         .setName(name)
         .setReturnTypeDescriptor(TypeDescriptors.get().javaLangClass)
-        .setEnclosingTypeDescriptor(enclosingTypeDescriptor)
+        .setEnclosingTypeDescriptor(
+            typeDescriptor.getMetadataTypeDeclaration().toRawTypeDescriptor())
         .setOrigin(MethodOrigin.SYNTHETIC_CLASS_LITERAL_GETTER)
         .setStatic(true)
         .build();
