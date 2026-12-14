@@ -1,0 +1,68 @@
+goog.module('jvmstatic.GenericClassWithCompanion$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let $1 = goog.forwardDeclare('jvmstatic.GenericClassWithCompanion.Companion.$1$impl');
+let $1Local = goog.forwardDeclare('jvmstatic.GenericClassWithCompanion.Companion.$1Local$impl');
+let Function1 = goog.forwardDeclare('kotlin.jvm.functions.Function1$impl');
+
+/**
+ * @final
+ * @template T
+ */
+class GenericClassWithCompanion extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {?T} @nodts*/
+  this.f_field__jvmstatic_GenericClassWithCompanion;
+ }
+ /** @nodts @template T @return {!GenericClassWithCompanion<T>} */
+ static $create__() {
+  GenericClassWithCompanion.$clinit();
+  let $instance = new GenericClassWithCompanion();
+  $instance.$ctor__jvmstatic_GenericClassWithCompanion__void();
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__jvmstatic_GenericClassWithCompanion__void() {
+  this.$ctor__java_lang_Object__void();
+ }
+ /** @nodts @template T_1 @return {!GenericClassWithCompanion<T_1>} */
+ static m_staticGenericFunction__java_lang_Object__jvmstatic_GenericClassWithCompanion(/** T_1 */ t) {
+  GenericClassWithCompanion.$clinit();
+  let f = Function1.$adapt(/**  @return {T}*/ ((/** T */ it) =>{
+   return it;
+  }));
+  f.m_invoke__java_lang_Object__java_lang_Object(t);
+  let o = /**@type {!$1<?>}*/ ($1.$create__java_lang_Object(t));
+  o.m_get__java_lang_Object();
+  (/**@type {!$1Local<?>}*/ ($1Local.$create__java_lang_Object(t))).m_getValue__java_lang_Object();
+  let instance = /**@type {!GenericClassWithCompanion<?>}*/ (GenericClassWithCompanion.$create__());
+  instance.f_field__jvmstatic_GenericClassWithCompanion = t;
+  return instance;
+ }
+ /** @nodts */
+ static $clinit() {
+  GenericClassWithCompanion.$clinit = () =>{};
+  GenericClassWithCompanion.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof GenericClassWithCompanion;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  $1 = goog.module.get('jvmstatic.GenericClassWithCompanion.Companion.$1$impl');
+  $1Local = goog.module.get('jvmstatic.GenericClassWithCompanion.Companion.$1Local$impl');
+  Function1 = goog.module.get('kotlin.jvm.functions.Function1$impl');
+ }
+}
+$Util.$setClassMetadata(GenericClassWithCompanion, 'jvmstatic.GenericClassWithCompanion');
+
+exports = GenericClassWithCompanion;
+
+//# sourceMappingURL=GenericClassWithCompanion.js.map

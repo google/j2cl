@@ -1,0 +1,51 @@
+goog.module('jvmstatic.GenericClassWithCompanion.Companion.$1Local$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+/**
+ * @final
+ * @template T
+ */
+class $1Local extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {T} @nodts*/
+  this.f_value__jvmstatic_GenericClassWithCompanion_Companion_1Local_;
+ }
+ /** @nodts @template T @return {!$1Local<T>} */
+ static $create__java_lang_Object(/** T */ value) {
+  $1Local.$clinit();
+  let $instance = new $1Local();
+  $instance.$ctor__jvmstatic_GenericClassWithCompanion_Companion_1Local__java_lang_Object__void(value);
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__jvmstatic_GenericClassWithCompanion_Companion_1Local__java_lang_Object__void(/** T */ value) {
+  this.$ctor__java_lang_Object__void();
+  this.f_value__jvmstatic_GenericClassWithCompanion_Companion_1Local_ = value;
+ }
+ /** @final @nodts @return {T} */
+ m_getValue__java_lang_Object() {
+  return this.f_value__jvmstatic_GenericClassWithCompanion_Companion_1Local_;
+ }
+ /** @nodts */
+ static $clinit() {
+  $1Local.$clinit = () =>{};
+  $1Local.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof $1Local;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata($1Local, 'jvmstatic.GenericClassWithCompanion$Companion$1Local');
+
+exports = $1Local;
+
+//# sourceMappingURL=GenericClassWithCompanion$Companion$1Local.js.map
