@@ -26,7 +26,6 @@ import com.google.j2cl.transpiler.backend.kotlin.ast.Keywords
 import com.google.j2cl.transpiler.backend.kotlin.common.inBackTicks
 import com.google.j2cl.transpiler.backend.kotlin.source.Source
 import com.google.j2cl.transpiler.backend.kotlin.source.orEmpty
-import java.lang.Boolean.getBoolean
 
 /**
  * Sources for member descriptors.
@@ -69,7 +68,7 @@ internal data class MemberDescriptorSources(val nameSources: NameSources) {
 
   fun nativeThrowsAnnotationSource(methodDescriptor: MethodDescriptor): Source =
     methodDescriptor.j2ktInfo
-      .takeIf { it.isThrows && SHOULD_INCLUDE_NATIVE_THROWS }
+      .takeIf { it.isThrows }
       ?.let {
         KotlinSource.annotation(
           annotationName(
@@ -102,10 +101,6 @@ internal data class MemberDescriptorSources(val nameSources: NameSources) {
       .orEmpty()
 
   companion object {
-    // TODO(b/316324154): Remove when no longer necessary
-    val SHOULD_INCLUDE_NATIVE_THROWS: Boolean =
-      !getBoolean("com.google.j2cl.transpiler.backend.kotlin.isNativeThrowsDisabled")
-
     val FieldDescriptor.enumValueDeclarationNameSource: Source
       get() =
         name!!.let {
