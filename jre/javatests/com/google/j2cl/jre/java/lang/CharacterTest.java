@@ -407,6 +407,27 @@ public class CharacterTest extends TestCase {
       '\u2500' // BOX DRAWINGS LIGHT HORIZONTAL.
     };
 
+    char[] nearMissCounterExamples = {
+      '\u0008', // BACKSPACE.
+      '\u000E', // SHIFT OUT.
+      '\u001B', // ESCAPE.
+      '!', // EXCLAMATION MARK.
+      '\u009F', // APPLICATION PROGRAM COMMAND.
+      '\u00A1', // INVERTED EXCLAMATION MARK.
+      '\u167F', // CANADIAN SYLLABICS BLACKFOOT W.
+      '\u1681', // OGHAM LETTER BEITH.
+      '\u1FFF', // UNASSIGNED.
+      '\u200B', // ZERO WIDTH SPACE.
+      '\u2027', // HYPHENATION POINT.
+      '\u202A', // LEFT-TO-RIGHT EMBEDDING.
+      '\u202E', // RIGHT-TO-LEFT OVERRIDE.
+      '\u2030', // PER MILLE SIGN.
+      '\u205E', // VERTICAL FOUR DOTS.
+      '\u2060', // WORD JOINER.
+      '\u2FFF', // IDEOGRAPHIC DESCRIPTION CHARACTER ROTATION.
+      '\u3001' // IDEOGRAPHIC COMMA.
+    };
+
     int[] supplementaryCounterExamples = {
       0x2070E, // UNICODE HAN CHARACTER 'to castrate a fowl, a capon'.
       0x20731, // UNICODE HAN CHARACTER 'to peel, pare'.
@@ -440,6 +461,12 @@ public class CharacterTest extends TestCase {
 
     // Behave appropriately on other characters, like the alphabet.
     for (char c : typicalCounterExamples) {
+      assertFalse(Character.isSpaceChar(c));
+      assertFalse(Character.isSpaceChar((int) c));
+    }
+
+    // Code points adjacent to the matched characters must not match.
+    for (char c : nearMissCounterExamples) {
       assertFalse(Character.isSpaceChar(c));
       assertFalse(Character.isSpaceChar((int) c));
     }
@@ -500,6 +527,27 @@ public class CharacterTest extends TestCase {
       '\u2500' // BOX DRAWINGS LIGHT HORIZONTAL.
     };
 
+    char[] nearMissCounterExamples = {
+      '\u0008', // BACKSPACE.
+      '\u000E', // SHIFT OUT.
+      '\u001B', // ESCAPE.
+      '!', // EXCLAMATION MARK.
+      '\u009F', // APPLICATION PROGRAM COMMAND.
+      '\u00A1', // INVERTED EXCLAMATION MARK.
+      '\u167F', // CANADIAN SYLLABICS BLACKFOOT W.
+      '\u1681', // OGHAM LETTER BEITH.
+      '\u1FFF', // UNASSIGNED.
+      '\u200B', // ZERO WIDTH SPACE.
+      '\u2027', // HYPHENATION POINT.
+      '\u202A', // LEFT-TO-RIGHT EMBEDDING.
+      '\u202E', // RIGHT-TO-LEFT OVERRIDE.
+      '\u2030', // PER MILLE SIGN.
+      '\u205E', // VERTICAL FOUR DOTS.
+      '\u2060', // WORD JOINER.
+      '\u2FFF', // IDEOGRAPHIC DESCRIPTION CHARACTER ROTATION.
+      '\u3001' // IDEOGRAPHIC COMMA.
+    };
+
     int[] supplementaryCounterExamples = {
       0x2070E, // UNICODE HAN CHARACTER 'to castrate a fowl, a capon'.
       0x20731, // UNICODE HAN CHARACTER 'to peel, pare'.
@@ -533,6 +581,12 @@ public class CharacterTest extends TestCase {
 
     // Behave appropriately on other characters, like the alphabet.
     for (char c : typicalCounterExamples) {
+      assertFalse(Character.isWhitespace(c));
+      assertFalse(Character.isWhitespace((int) c));
+    }
+
+    // Code points adjacent to the matched characters must not match.
+    for (char c : nearMissCounterExamples) {
       assertFalse(Character.isWhitespace(c));
       assertFalse(Character.isWhitespace((int) c));
     }

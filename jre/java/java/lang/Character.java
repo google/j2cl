@@ -19,7 +19,6 @@ import static javaemul.internal.InternalPreconditions.checkArgument;
 
 import java.io.Serializable;
 import javaemul.internal.NativeRegExp;
-import javaemul.internal.StringUtil;
 import javaemul.internal.annotations.HasNoSideEffects;
 
 /**
@@ -308,19 +307,40 @@ public final class Character implements Comparable<Character>, Serializable {
   }
 
   public static boolean isWhitespace(char ch) {
-    return StringUtil.isWhitespace(String.valueOf(ch));
+    return isWhitespace((int) ch);
   }
 
   public static boolean isWhitespace(int codePoint) {
-    return isValidCodePoint(codePoint) && StringUtil.isWhitespace(String.fromCodePoint(codePoint));
+    if (codePoint <= ' ') {
+      return codePoint == ' '
+          || (codePoint >= '\t' && codePoint <= '\r')
+          || (codePoint >= 0x1C && codePoint <= 0x1F);
+    }
+    // Unlike the JDK, U+180E and U+FEFF are treated as whitespace to preserve the behavior of the
+    // original regex-based implementation.
+    return codePoint >= 0x1680
+        && (codePoint == 0x180E || codePoint == 0xFEFF || isBreakingSpaceChar(codePoint));
   }
 
   public static boolean isSpaceChar(char ch) {
-    return StringUtil.isSpace(String.valueOf(ch));
+    return isSpaceChar((int) ch);
   }
 
   public static boolean isSpaceChar(int codePoint) {
-    return isValidCodePoint(codePoint) && StringUtil.isSpace(String.fromCodePoint(codePoint));
+    return codePoint == ' '
+        || codePoint == 0x00A0
+        || (codePoint >= 0x1680
+            && (codePoint == 0x2007 || codePoint == 0x202F || isBreakingSpaceChar(codePoint)));
+  }
+
+  /** Space, line and paragraph separators at or above U+1680 that are not non-breaking. */
+  private static boolean isBreakingSpaceChar(int codePoint) {
+    return (codePoint >= 0x2000 && codePoint <= 0x200A && codePoint != 0x2007)
+        || codePoint == 0x1680
+        || codePoint == 0x2028
+        || codePoint == 0x2029
+        || codePoint == 0x205F
+        || codePoint == 0x3000;
   }
 
   public static boolean isSupplementaryCodePoint(int codePoint) {

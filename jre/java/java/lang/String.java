@@ -418,7 +418,7 @@ public final class String implements Comparable<String>, CharSequence, Serializa
   }
 
   public boolean isBlank() {
-    return isEmpty() || StringUtil.isWhitespace(this);
+    return StringUtil.isBlank(this);
   }
 
   public int lastIndexOf(int codePoint) {
@@ -701,7 +701,7 @@ public final class String implements Comparable<String>, CharSequence, Serializa
   }
 
   public String strip() {
-    return stripLeading().stripTrailing();
+    return StringUtil.strip(this);
   }
 
   public String stripLeading() {

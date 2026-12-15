@@ -18,83 +18,53 @@ package javaemul.internal;
 /** Utility methods for operating with Strings. */
 public final class StringUtil {
 
-  private static final String whitespaceRegexStr =
-      "[\\u1680\\u180E\\u2000-\\u2006\\u2008-\\u200A\\u2028\\u2029\\u205F\\u3000\\uFEFF"
-          + "\\t-\\r \\x1C-\\x1F]";
-
-  private static NativeRegExp whitespaceRegex;
-
-  public static boolean isWhitespace(String str) {
-    if (whitespaceRegex == null) {
-      // The regex would just be /\s/, but browsers handle non-breaking spaces inconsistently. Also,
-      // the Java definition includes separators.
-      whitespaceRegex = new NativeRegExp("^(" + whitespaceRegexStr + ")+$");
-    }
-    return whitespaceRegex.test(str);
+  public static boolean isBlank(String str) {
+    return countLeadingWhitespace(str) == str.length();
   }
 
-  private static NativeRegExp leadingWhitespaceRegex;
-
-  private static NativeRegExp getLeadingWhitespaceRegex() {
-    if (leadingWhitespaceRegex == null) {
-      leadingWhitespaceRegex = new NativeRegExp("^(" + whitespaceRegexStr + ")+");
-    }
-    return leadingWhitespaceRegex;
-  }
-
+  // Note: The scanning loops below test for whitespace in the loop body instead of in the loop
+  // condition (`while (i < length && Character.isWhitespace(...))`), as V8 optimizes the latter
+  // loop shape poorly in J2Wasm (long scans run 2-3x slower).
   public static int countLeadingWhitespace(String str) {
-    NativeRegExp.Match match = getLeadingWhitespaceRegex().exec(str);
-    if (match == null) {
-      return 0;
+    int length = str.length();
+    int i = 0;
+    while (i < length) {
+      if (!Character.isWhitespace(str.charAt(i))) {
+        break;
+      }
+      i++;
     }
-    return match.getAt(0).length();
+    return i;
   }
 
-  private static NativeRegExp trailingWhitespaceRegex;
-
-  private static NativeRegExp getTrailingWhitespaceRegex() {
-    if (trailingWhitespaceRegex == null) {
-      trailingWhitespaceRegex = new NativeRegExp("(" + whitespaceRegexStr + ")+$");
+  public static String strip(String str) {
+    int length = str.length();
+    int start = countLeadingWhitespace(str);
+    int end = length;
+    while (end > start) {
+      if (!Character.isWhitespace(str.charAt(end - 1))) {
+        break;
+      }
+      end--;
     }
-    return trailingWhitespaceRegex;
-  }
-
-  public static int countTrailingWhitespace(String str) {
-    NativeRegExp.Match match = getTrailingWhitespaceRegex().exec(str);
-    if (match == null) {
-      return 0;
-    }
-    return match.getAt(0).length();
+    return start > 0 || end < length ? str.substring(start, end) : str;
   }
 
   public static String stripLeading(String str) {
-    return str.nativeReplace(getLeadingWhitespaceRegex(), "");
+    int start = countLeadingWhitespace(str);
+    return start > 0 ? str.substring(start) : str;
   }
 
   public static String stripTrailing(String str) {
-    return str.nativeReplace(getTrailingWhitespaceRegex(), "");
-  }
-
-  private static final String spaceRegexStr =
-      "[\\u0020\\u00A0\\u1680\\u2000-\\u200A\\u202F\\u2028\\u2029\\u205F\\u3000]";
-
-  private static NativeRegExp spaceRegex;
-
-  public static boolean isSpace(String str) {
-    if (spaceRegex == null) {
-      spaceRegex = new NativeRegExp("^(" + spaceRegexStr + ")+$");
+    int length = str.length();
+    int end = length;
+    while (end > 0) {
+      if (!Character.isWhitespace(str.charAt(end - 1))) {
+        break;
+      }
+      end--;
     }
-    return spaceRegex.test(str);
-  }
-
-  private static NativeRegExp whitespaceOrSpaceRegex;
-
-  public static boolean isWhitespaceOrSpace(String str) {
-    if (whitespaceOrSpaceRegex == null) {
-      whitespaceOrSpaceRegex =
-          new NativeRegExp("^(" + whitespaceRegexStr + "|" + spaceRegexStr + ")+$");
-    }
-    return whitespaceOrSpaceRegex.test(str);
+    return end < length ? str.substring(0, end) : str;
   }
 
   public static String replace(String str, char from, char to, boolean ignoreCase) {

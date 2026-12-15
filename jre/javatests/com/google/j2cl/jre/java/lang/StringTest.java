@@ -1272,6 +1272,20 @@ public class StringTest extends TestCase {
     assertEquals("\0abc\0", "\0abc\0".stripLeading());
   }
 
+  public void testStripLargeWhitespace() {
+    String largeWhitespace = " \t\n".repeat(1_700_000);
+    assertTrue(largeWhitespace.isBlank());
+    assertEquals("", largeWhitespace.strip());
+    assertEquals("", largeWhitespace.stripLeading());
+    assertEquals("", largeWhitespace.stripTrailing());
+
+    String withInternalWhitespace = "a" + largeWhitespace + "b";
+    assertFalse(withInternalWhitespace.isBlank());
+    assertEquals(withInternalWhitespace, withInternalWhitespace.strip());
+    assertEquals(withInternalWhitespace, (withInternalWhitespace + " \t").stripTrailing());
+    assertEquals(withInternalWhitespace, (" \t" + withInternalWhitespace).stripLeading());
+  }
+
   public void testStripIndent() {
     // empty string
     assertEquals("", "".stripIndent());
