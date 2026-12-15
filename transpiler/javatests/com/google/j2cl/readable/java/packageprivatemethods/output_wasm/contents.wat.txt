@@ -5,6 +5,12 @@
 (global $$class@packageprivatemethods.package1.Child (mut (ref null $java.lang.Class))
  (ref.null $java.lang.Class)
 )
+(global $$class-initialized@packageprivatemethods.package1.ChildOfSubParent (mut i32)
+ (i32.const 0)
+)
+(global $$class@packageprivatemethods.package1.ChildOfSubParent (mut (ref null $java.lang.Class))
+ (ref.null $java.lang.Class)
+)
 (global $$class-initialized@packageprivatemethods.package1.Interface (mut i32)
  (i32.const 0)
 )
@@ -33,6 +39,18 @@
  (i32.const 0)
 )
 (global $$class@packageprivatemethods.package2.SubChild (mut (ref null $java.lang.Class))
+ (ref.null $java.lang.Class)
+)
+(global $$class-initialized@packageprivatemethods.package2.SubChildOfSubParent (mut i32)
+ (i32.const 0)
+)
+(global $$class@packageprivatemethods.package2.SubChildOfSubParent (mut (ref null $java.lang.Class))
+ (ref.null $java.lang.Class)
+)
+(global $$class-initialized@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild (mut i32)
+ (i32.const 0)
+)
+(global $$class@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild (mut (ref null $java.lang.Class))
  (ref.null $java.lang.Class)
 )
 (global $$class-initialized@packageprivatemethods.package2.SubParent (mut i32)
@@ -595,6 +613,82 @@
 )
 (elem declare func $$getClassImpl__java_lang_Class@packageprivatemethods.package2.SubParent)
 
+;;; void ChildOfSubParent.$ctor()
+(func $$ctor__void_$p_packageprivatemethods_package1_ChildOfSubParent@packageprivatemethods.package1.ChildOfSubParent
+ (param $this (ref null $packageprivatemethods.package1.ChildOfSubParent))
+ (block
+  (call $$ctor__void_$p_packageprivatemethods_package2_SubParent@packageprivatemethods.package2.SubParent (ref.as_non_null (local.get $this)))
+ )
+)
+
+;;; int ChildOfSubParent.overrideInParentExposedInChild(int a)
+(func $m_overrideInParentExposedInChild__int__int@packageprivatemethods.package1.ChildOfSubParent
+ (type $function.m_overrideInParentExposedInChild__int__int)
+ (param $this.untyped (ref $java.lang.Object))
+ (param $a i32)
+ (result i32)
+ (local $this (ref null $packageprivatemethods.package1.ChildOfSubParent))
+ (local.set $this (ref.cast (ref $packageprivatemethods.package1.ChildOfSubParent) (local.get $this.untyped)))
+ (block
+  (return (i32.add (local.get $a) (i32.const 1)))
+ )
+)
+(elem declare func $m_overrideInParentExposedInChild__int__int@packageprivatemethods.package1.ChildOfSubParent)
+
+;;; int ChildOfSubParent.overrideInParentExposedInChild(int a)
+(func $m_overrideInParentExposedInChild__int__int_$pp_packageprivatemethods_package1@packageprivatemethods.package1.ChildOfSubParent
+ (type $function.m_overrideInParentExposedInChild__int__int_$pp_packageprivatemethods_package1)
+ (param $this.untyped (ref $java.lang.Object))
+ (param $a i32)
+ (result i32)
+ (local $this (ref null $packageprivatemethods.package1.ChildOfSubParent))
+ (local.set $this (ref.cast (ref $packageprivatemethods.package1.ChildOfSubParent) (local.get $this.untyped)))
+ (block
+  (return (call_ref $function.m_overrideInParentExposedInChild__int__int (ref.as_non_null (local.get $this))(local.get $a)(struct.get $packageprivatemethods.package1.ChildOfSubParent.vtable $m_overrideInParentExposedInChild__int__int (struct.get $packageprivatemethods.package1.ChildOfSubParent $vtable(local.get $this)))))
+ )
+)
+(elem declare func $m_overrideInParentExposedInChild__int__int_$pp_packageprivatemethods_package1@packageprivatemethods.package1.ChildOfSubParent)
+
+;;; void ChildOfSubParent.$clinit()
+(func $$clinit__void_<once>_@packageprivatemethods.package1.ChildOfSubParent
+ (block
+  (if (global.get $$class-initialized@packageprivatemethods.package1.ChildOfSubParent)
+   (then
+    (return )
+   )
+  )
+  (global.set $$class-initialized@packageprivatemethods.package1.ChildOfSubParent (i32.const 1))
+  (call $$clinit__void_<once>_@packageprivatemethods.package2.SubParent )
+ )
+)
+
+;;; Class<T> ChildOfSubParent.$getClassMetadata()
+(func $$getClassMetadata__java_lang_Class_<once>_@packageprivatemethods.package1.ChildOfSubParent
+ (result (ref null $java.lang.Class))
+ (block
+  (if (i32.eqz (ref.is_null (global.get $$class@packageprivatemethods.package1.ChildOfSubParent)))
+   (then
+    (return (global.get $$class@packageprivatemethods.package1.ChildOfSubParent))
+   )
+  )
+  (global.set $$class@packageprivatemethods.package1.ChildOfSubParent (call $m_createForClass__java_lang_String__java_lang_Class__java_lang_Class@java.lang.Class (call $$getString_|packagepriva...|__java_lang_String_<once>_@packageprivatemethods.package1.ChildOfSubParent.$StringLiterals )(call $$getClassMetadata__java_lang_Class_<once>_@packageprivatemethods.package2.SubParent )))
+  (return (global.get $$class@packageprivatemethods.package1.ChildOfSubParent))
+ )
+)
+
+;;; Class<?> ChildOfSubParent.$getClassImpl()
+(func $$getClassImpl__java_lang_Class@packageprivatemethods.package1.ChildOfSubParent
+ (type $function.$getClassImpl__java_lang_Class)
+ (param $this.untyped (ref $java.lang.Object))
+ (result (ref null $java.lang.Class))
+ (local $this (ref null $packageprivatemethods.package1.ChildOfSubParent))
+ (local.set $this (ref.cast (ref $packageprivatemethods.package1.ChildOfSubParent) (local.get $this.untyped)))
+ (block
+  (return (call $$getClassMetadata__java_lang_Class_<once>_@packageprivatemethods.package1.ChildOfSubParent ))
+ )
+)
+(elem declare func $$getClassImpl__java_lang_Class@packageprivatemethods.package1.ChildOfSubParent)
+
 ;;; SubChild SubChild.$create()
 (func $$create__@packageprivatemethods.package2.SubChild
  (result (ref null $packageprivatemethods.package2.SubChild))
@@ -668,3 +762,141 @@
  )
 )
 (elem declare func $$getClassImpl__java_lang_Class@packageprivatemethods.package2.SubChild)
+
+;;; void SubChildOfSubParent.$ctor()
+(func $$ctor__void_$p_packageprivatemethods_package2_SubChildOfSubParent@packageprivatemethods.package2.SubChildOfSubParent
+ (param $this (ref null $packageprivatemethods.package2.SubChildOfSubParent))
+ (block
+  (call $$ctor__void_$p_packageprivatemethods_package1_ChildOfSubParent@packageprivatemethods.package1.ChildOfSubParent (ref.as_non_null (local.get $this)))
+ )
+)
+
+;;; int SubChildOfSubParent.overrideInParentExposedInChild(int a)
+(func $m_overrideInParentExposedInChild__int__int@packageprivatemethods.package2.SubChildOfSubParent
+ (type $function.m_overrideInParentExposedInChild__int__int)
+ (param $this.untyped (ref $java.lang.Object))
+ (param $a i32)
+ (result i32)
+ (local $this (ref null $packageprivatemethods.package2.SubChildOfSubParent))
+ (local.set $this (ref.cast (ref $packageprivatemethods.package2.SubChildOfSubParent) (local.get $this.untyped)))
+ (block
+  (return (i32.add (local.get $a) (i32.const 2)))
+ )
+)
+(elem declare func $m_overrideInParentExposedInChild__int__int@packageprivatemethods.package2.SubChildOfSubParent)
+
+;;; int SubChildOfSubParent.overrideInParentExposedInChild(int a)
+(func $m_overrideInParentExposedInChild__int__int_$pp_packageprivatemethods_package2@packageprivatemethods.package2.SubChildOfSubParent
+ (type $function.m_overrideInParentExposedInChild__int__int_$pp_packageprivatemethods_package2)
+ (param $this.untyped (ref $java.lang.Object))
+ (param $a i32)
+ (result i32)
+ (local $this (ref null $packageprivatemethods.package2.SubChildOfSubParent))
+ (local.set $this (ref.cast (ref $packageprivatemethods.package2.SubChildOfSubParent) (local.get $this.untyped)))
+ (block
+  (return (call_ref $function.m_overrideInParentExposedInChild__int__int (ref.as_non_null (local.get $this))(local.get $a)(struct.get $packageprivatemethods.package2.SubChildOfSubParent.vtable $m_overrideInParentExposedInChild__int__int (struct.get $packageprivatemethods.package2.SubChildOfSubParent $vtable(local.get $this)))))
+ )
+)
+(elem declare func $m_overrideInParentExposedInChild__int__int_$pp_packageprivatemethods_package2@packageprivatemethods.package2.SubChildOfSubParent)
+
+;;; void SubChildOfSubParent.$clinit()
+(func $$clinit__void_<once>_@packageprivatemethods.package2.SubChildOfSubParent
+ (block
+  (if (global.get $$class-initialized@packageprivatemethods.package2.SubChildOfSubParent)
+   (then
+    (return )
+   )
+  )
+  (global.set $$class-initialized@packageprivatemethods.package2.SubChildOfSubParent (i32.const 1))
+  (call $$clinit__void_<once>_@packageprivatemethods.package1.ChildOfSubParent )
+ )
+)
+
+;;; Class<T> SubChildOfSubParent.$getClassMetadata()
+(func $$getClassMetadata__java_lang_Class_<once>_@packageprivatemethods.package2.SubChildOfSubParent
+ (result (ref null $java.lang.Class))
+ (block
+  (if (i32.eqz (ref.is_null (global.get $$class@packageprivatemethods.package2.SubChildOfSubParent)))
+   (then
+    (return (global.get $$class@packageprivatemethods.package2.SubChildOfSubParent))
+   )
+  )
+  (global.set $$class@packageprivatemethods.package2.SubChildOfSubParent (call $m_createForClass__java_lang_String__java_lang_Class__java_lang_Class@java.lang.Class (call $$getString_|packagepriva...|__java_lang_String_<once>_@packageprivatemethods.package2.SubChildOfSubParent.$StringLiterals )(call $$getClassMetadata__java_lang_Class_<once>_@packageprivatemethods.package1.ChildOfSubParent )))
+  (return (global.get $$class@packageprivatemethods.package2.SubChildOfSubParent))
+ )
+)
+
+;;; Class<?> SubChildOfSubParent.$getClassImpl()
+(func $$getClassImpl__java_lang_Class@packageprivatemethods.package2.SubChildOfSubParent
+ (type $function.$getClassImpl__java_lang_Class)
+ (param $this.untyped (ref $java.lang.Object))
+ (result (ref null $java.lang.Class))
+ (local $this (ref null $packageprivatemethods.package2.SubChildOfSubParent))
+ (local.set $this (ref.cast (ref $packageprivatemethods.package2.SubChildOfSubParent) (local.get $this.untyped)))
+ (block
+  (return (call $$getClassMetadata__java_lang_Class_<once>_@packageprivatemethods.package2.SubChildOfSubParent ))
+ )
+)
+(elem declare func $$getClassImpl__java_lang_Class@packageprivatemethods.package2.SubChildOfSubParent)
+
+;;; void SubSubChild.$ctor()
+(func $$ctor__void_$p_packageprivatemethods_package2_SubChildOfSubParent_SubSubChild@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild
+ (param $this (ref null $packageprivatemethods.package2.SubChildOfSubParent.SubSubChild))
+ (block
+  (call $$ctor__void_$p_packageprivatemethods_package2_SubChildOfSubParent@packageprivatemethods.package2.SubChildOfSubParent (ref.as_non_null (local.get $this)))
+ )
+)
+
+;;; int SubSubChild.overrideInParentExposedInChild(int a)
+(func $m_overrideInParentExposedInChild__int__int@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild
+ (type $function.m_overrideInParentExposedInChild__int__int)
+ (param $this.untyped (ref $java.lang.Object))
+ (param $a i32)
+ (result i32)
+ (local $this (ref null $packageprivatemethods.package2.SubChildOfSubParent.SubSubChild))
+ (local.set $this (ref.cast (ref $packageprivatemethods.package2.SubChildOfSubParent.SubSubChild) (local.get $this.untyped)))
+ (block
+  (return (i32.add (local.get $a) (i32.const 3)))
+ )
+)
+(elem declare func $m_overrideInParentExposedInChild__int__int@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild)
+
+;;; void SubSubChild.$clinit()
+(func $$clinit__void_<once>_@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild
+ (block
+  (if (global.get $$class-initialized@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild)
+   (then
+    (return )
+   )
+  )
+  (global.set $$class-initialized@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild (i32.const 1))
+  (call $$clinit__void_<once>_@packageprivatemethods.package2.SubChildOfSubParent )
+ )
+)
+
+;;; Class<T> SubSubChild.$getClassMetadata()
+(func $$getClassMetadata__java_lang_Class_<once>_@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild
+ (result (ref null $java.lang.Class))
+ (block
+  (if (i32.eqz (ref.is_null (global.get $$class@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild)))
+   (then
+    (return (global.get $$class@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild))
+   )
+  )
+  (global.set $$class@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild (call $m_createForClass__java_lang_String__java_lang_Class__java_lang_Class@java.lang.Class (call $$getString_|packagepriva...|__java_lang_String_<once>_@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild.$StringLiterals )(call $$getClassMetadata__java_lang_Class_<once>_@packageprivatemethods.package2.SubChildOfSubParent )))
+  (return (global.get $$class@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild))
+ )
+)
+
+;;; Class<?> SubSubChild.$getClassImpl()
+(func $$getClassImpl__java_lang_Class@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild
+ (type $function.$getClassImpl__java_lang_Class)
+ (param $this.untyped (ref $java.lang.Object))
+ (result (ref null $java.lang.Class))
+ (local $this (ref null $packageprivatemethods.package2.SubChildOfSubParent.SubSubChild))
+ (local.set $this (ref.cast (ref $packageprivatemethods.package2.SubChildOfSubParent.SubSubChild) (local.get $this.untyped)))
+ (block
+  (return (call $$getClassMetadata__java_lang_Class_<once>_@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild ))
+ )
+)
+(elem declare func $$getClassImpl__java_lang_Class@packageprivatemethods.package2.SubChildOfSubParent.SubSubChild)

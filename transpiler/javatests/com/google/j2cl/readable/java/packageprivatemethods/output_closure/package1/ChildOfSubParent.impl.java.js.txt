@@ -1,0 +1,45 @@
+goog.module('packageprivatemethods.package1.ChildOfSubParent$impl');
+
+const $Util = goog.require('nativebootstrap.Util$impl');
+const SubParent = goog.require('packageprivatemethods.package2.SubParent$impl');
+
+/**
+ * @abstract
+ */
+class ChildOfSubParent extends SubParent {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts */
+ $ctor__packageprivatemethods_package1_ChildOfSubParent__void() {
+  this.$ctor__packageprivatemethods_package2_SubParent__void();
+ }
+ /** @nodts @return {number} */
+ m_overrideInParentExposedInChild__int__int(/** number */ a) {
+  return a + 1 | 0;
+ }
+ //Bridge method.
+ /** @final @override @nodts @return {number} */
+ m_overrideInParentExposedInChild__int__int_$pp_packageprivatemethods_package1(/** number */ a) {
+  return this.m_overrideInParentExposedInChild__int__int(a);
+ }
+ /** @nodts */
+ static $clinit() {
+  ChildOfSubParent.$clinit = () =>{};
+  ChildOfSubParent.$loadModules();
+  SubParent.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof ChildOfSubParent;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(ChildOfSubParent, 'packageprivatemethods.package1.ChildOfSubParent');
+
+exports = ChildOfSubParent;
+
+//# sourceMappingURL=ChildOfSubParent.js.map

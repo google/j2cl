@@ -1,0 +1,40 @@
+goog.module('packageprivatemethods.package2.SubChildOfSubParent.SubSubChild$impl');
+
+const $Util = goog.require('nativebootstrap.Util$impl');
+const SubChildOfSubParent = goog.require('packageprivatemethods.package2.SubChildOfSubParent$impl');
+
+/**
+ * @abstract
+ */
+class SubSubChild extends SubChildOfSubParent {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts */
+ $ctor__packageprivatemethods_package2_SubChildOfSubParent_SubSubChild__void() {
+  this.$ctor__packageprivatemethods_package2_SubChildOfSubParent__void();
+ }
+ /** @override @nodts @return {number} */
+ m_overrideInParentExposedInChild__int__int(/** number */ a) {
+  return a + 3 | 0;
+ }
+ /** @nodts */
+ static $clinit() {
+  SubSubChild.$clinit = () =>{};
+  SubSubChild.$loadModules();
+  SubChildOfSubParent.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof SubSubChild;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(SubSubChild, 'packageprivatemethods.package2.SubChildOfSubParent$SubSubChild');
+
+exports = SubSubChild;
+
+//# sourceMappingURL=SubChildOfSubParent$SubSubChild.js.map
