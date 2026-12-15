@@ -74,6 +74,7 @@ public class OptionalDoubleTest extends EmulTestBase {
     empty.ifPresent(null); // should not fail as per JavaDoc
 
     assertThrows(NullPointerException.class, () -> empty.orElseThrow(null));
+    assertThrows(NullPointerException.class, () -> empty.orElseThrow(() -> null));
 
     // non-empty case
     assertThrows(NullPointerException.class, () -> present.ifPresent(null));
@@ -143,13 +144,7 @@ public class OptionalDoubleTest extends EmulTestBase {
   }
 
   public void testOrElseThrow() {
-    if (isWasm()) {
-      // TODO(b/183769034): Re-enable when NPE on dereference is supported
-      return;
-    }
-
-    assertThrows(NullPointerException.class, () -> empty.orElseThrow(() -> null));
-
+    // empty case
     assertThrows(IllegalStateException.class, () -> empty.orElseThrow(IllegalStateException::new));
 
     // non-empty case
