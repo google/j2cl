@@ -34,3 +34,11 @@ fun testJsTypeEnumUsage() {
   val explicitMember = JavaJsTypeEnum.EXPLICIT_MEMBER
   val ignoredMember = JavaJsTypeEnum.IGNORED_MEMBER
 }
+
+// A generic Kotlin class referenced from Java must keep its type arguments.
+fun testGenericKotlinClassFromJava() {
+  // TODO(b/519674658): Remove the cast once the type argument is no longer dropped.
+  // val box: IntermediateKotlinBox<String> = JavaBoxFactory.createBox()
+  val box: IntermediateKotlinBox<String> =
+    JavaBoxFactory.createBox() as IntermediateKotlinBox<String>
+}

@@ -13,7 +13,10 @@ j2cl_library(
     name = "java",
     srcs = glob(
         ["*.java"],
-        exclude = ["JavaIntSetExtendingIntermediateKotlinIntSet.java"],
+        exclude = [
+            "JavaBoxFactory.java",
+            "JavaIntSetExtendingIntermediateKotlinIntSet.java",
+        ],
     ),
     deps = ["//third_party:jsinterop-annotations-j2cl"],
 )
@@ -21,6 +24,7 @@ j2cl_library(
 j2cl_library(
     name = "intermediate_kotlin",
     srcs = [
+        "IntermediateKotlinBox.kt",
         "IntermediateKotlinIntSet.kt",
     ],
     deps = [":java"],
@@ -29,6 +33,7 @@ j2cl_library(
 j2cl_library(
     name = "intermediate_java",
     srcs = [
+        "JavaBoxFactory.java",
         "JavaIntSetExtendingIntermediateKotlinIntSet.java",
     ],
     deps = [":intermediate_kotlin"],
@@ -37,10 +42,14 @@ j2cl_library(
 readable_example(
     srcs = glob(
         ["*.kt"],
-        exclude = ["IntermediateKotlinIntSet.kt"],
+        exclude = [
+            "IntermediateKotlinBox.kt",
+            "IntermediateKotlinIntSet.kt",
+        ],
     ),
     deps = [
         ":intermediate_java",
+        ":intermediate_kotlin",
         ":java",
     ],
 )

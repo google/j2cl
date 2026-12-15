@@ -3,6 +3,9 @@ goog.module('kotlinjavainterop.KotlinCallerKt$impl');
 const j_l_Object = goog.require('java.lang.Object$impl');
 const $Util = goog.require('nativebootstrap.Util$impl');
 
+let InternalPreconditions = goog.forwardDeclare('javaemul.internal.InternalPreconditions$impl');
+let IntermediateKotlinBox = goog.forwardDeclare('kotlinjavainterop.IntermediateKotlinBox$impl');
+let JavaBoxFactory = goog.forwardDeclare('kotlinjavainterop.JavaBoxFactory$impl');
 let JavaJsTypeEnum = goog.forwardDeclare('kotlinjavainterop.JavaJsTypeEnum$impl');
 let JavaRecord = goog.forwardDeclare('kotlinjavainterop.JavaRecord$impl');
 
@@ -48,6 +51,11 @@ class KotlinCallerKt extends j_l_Object {
   let ignoredMember = JavaJsTypeEnum.f_IGNORED_MEMBER__kotlinjavainterop_JavaJsTypeEnum;
  }
  /** @nodts */
+ static m_testGenericKotlinClassFromJava__void() {
+  KotlinCallerKt.$clinit();
+  let box = /**@type {!IntermediateKotlinBox<string>}*/ (InternalPreconditions.m_checkNotNull__java_lang_Object__java_lang_Object(JavaBoxFactory.m_createBox__kotlinjavainterop_IntermediateKotlinBox()));
+ }
+ /** @nodts */
  static $clinit() {
   KotlinCallerKt.$clinit = () =>{};
   KotlinCallerKt.$loadModules();
@@ -60,6 +68,8 @@ class KotlinCallerKt extends j_l_Object {
  
  /** @nodts */
  static $loadModules() {
+  InternalPreconditions = goog.module.get('javaemul.internal.InternalPreconditions$impl');
+  JavaBoxFactory = goog.module.get('kotlinjavainterop.JavaBoxFactory$impl');
   JavaJsTypeEnum = goog.module.get('kotlinjavainterop.JavaJsTypeEnum$impl');
   JavaRecord = goog.module.get('kotlinjavainterop.JavaRecord$impl');
  }
