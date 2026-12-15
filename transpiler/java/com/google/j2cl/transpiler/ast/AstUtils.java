@@ -1365,10 +1365,14 @@ public final class AstUtils {
       return false;
     }
 
-    // The method overrides a non-package private method in a super class, no bridge is actually
-    // needed even if there are package-private overridden methods up in the hierarchy.
+    // If the method overrides a public or protected method in a superclass in the same package, any
+    // package-private method in this package is already exposed by a supertype, so this method is
+    // not the one exposing it.
     if (methodDescriptor.getJavaOverriddenMethodDescriptors().stream()
         .filter(md -> !md.getEnclosingTypeDescriptor().isInterface())
+        .filter(md ->
+            md.getEnclosingTypeDescriptor()
+                .isInSamePackage(methodDescriptor.getEnclosingTypeDescriptor()))
         .anyMatch(md -> md.getVisibility().isPublicOrProtected())) {
       return false;
     }

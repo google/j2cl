@@ -1141,6 +1141,14 @@ public abstract class MethodDescriptor extends MemberDescriptor {
    * <p>This includes both real and accidental overrides.
    */
   public boolean isOverride(MethodDescriptor that) {
+    // In Java source a package-private method cannot override a public or protected method, so
+    // this guard specifically handles synthetic package-private visibility bridges
+    // (MethodOrigin.GENERALIZING_BRIDGE synthesized by AddVisibilityMethodBridgesJ2kt) in
+    // subclasses where a supertype already exposed that signature.
+    if (getVisibility().isPackagePrivate() && !that.getVisibility().isPackagePrivate()) {
+      return false;
+    }
+
     // To override a package private method one must reside in the same package.
     if (that.getVisibility().isPackagePrivate()
         && !getEnclosingTypeDescriptor().isInSamePackage(that.getEnclosingTypeDescriptor())) {

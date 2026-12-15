@@ -41,11 +41,13 @@ public class AddVisibilityMethodBridgesJ2kt extends NormalizationPass {
     for (Method method : type.getMethods()) {
       MethodDescriptor methodDescriptor = method.getDescriptor();
       if (AstUtils.needsVisibilityBridge(methodDescriptor)) {
-        // This is the case of a package private method that became public or protected in this
-        // class and it only needs to be considered override if at the same time the class
-        // implements an interface which this method overrides.
+        // Even when needsVisibilityBridge is true, this method can still override a public or
+        // protected method from an interface or from a superclass in a different package. In those
+        // cases Kotlin already has an open supertype method, so it must remain a Kotlin override.
+        // Only when it solely overrides package-private methods (which are mangled in Kotlin) is
+        // it not a Kotlin override.
         if (methodDescriptor.getJavaOverriddenMethodDescriptors().stream()
-            .noneMatch(it -> it.getEnclosingTypeDescriptor().isInterface())) {
+            .allMatch(it -> it.getVisibility().isPackagePrivate())) {
           method.setForcedJavaOverride(false);
         }
 

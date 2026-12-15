@@ -26,6 +26,8 @@ import packageprivatemethods.package1.ChildOfSubParent
 abstract class SubChildOfSubParent: ChildOfSubParent() {
  override fun overrideInParentExposedInChild(a: Int): Int = a + 2
  
+ override fun overrideInParentExposedInChild_pp_packageprivatemethods_package2(a: Int): Int = this.overrideInParentExposedInChild(a)
+ 
  abstract class SubSubChild: SubChildOfSubParent() {
   override fun overrideInParentExposedInChild(a: Int): Int = a + 3
  }
