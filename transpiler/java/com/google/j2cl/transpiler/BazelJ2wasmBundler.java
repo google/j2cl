@@ -88,13 +88,13 @@ final class BazelJ2wasmBundler extends BazelWorker {
   private static final int CACHE_SIZE =
       Integer.parseInt(System.getProperty("j2cl.bundler.cachesize", "5000"));
 
-  // Module contents can be large and are only read once per bundling, hence they are cached with
-  // soft values so that they can be evicted on memory pressure.
+  // Module contents and summaries can be large and are only read once per bundling, hence they are
+  // cached with soft values so that they can be evicted on memory pressure.
   private static final FileCache<String> moduleContentsCache =
       FileCache.createWithSoftValues(BazelJ2wasmBundler::readModule, CACHE_SIZE);
 
   private static final FileCache<Summary> summaryCache =
-      new FileCache<>(BazelJ2wasmBundler::readSummary, CACHE_SIZE);
+      FileCache.createWithSoftValues(BazelJ2wasmBundler::readSummary, CACHE_SIZE);
 
   @Argument(required = true, usage = "The list of modular output directories", multiValued = true)
   List<Path> inputs = null;
@@ -135,6 +135,9 @@ final class BazelJ2wasmBundler extends BazelWorker {
       hidden = true)
   boolean enableCustomDescriptorsJsInterop = false;
 
+  /** The summaries of all the modules, in input order. */
+  private ImmutableList<Summary> summaries;
+
   @Override
   protected void run() {
     // Create an environment to initialize the well known type descriptors to be able to synthesize
@@ -142,16 +145,17 @@ final class BazelJ2wasmBundler extends BazelWorker {
     try (var unused =
         JavacParser.createEnvironment(
             classpaths, system, SupportedAnnotations.COMMON_ANNOTATIONS::contains, problems)) {
+      summaries = readSummaries();
       emitModuleFile();
       emitJsImportsFile();
     }
   }
 
   private void emitModuleFile() {
-    var typeGraph = new TypeGraph(getSummaries());
+    var typeGraph = new TypeGraph(summaries.stream());
 
     var referencedSystemProperties =
-        getSummaries()
+        summaries.stream()
             .flatMap(s -> s.getSystemPropertiesList().stream())
             .collect(
                 toImmutableMap(
@@ -445,7 +449,7 @@ final class BazelJ2wasmBundler extends BazelWorker {
 
   private ImmutableMap<String, String> getDedupedSnippets(
       Function<Summary, Collection<SharedSnippet>> snippetGetter) {
-    return getSummaries()
+    return summaries.stream()
         .flatMap(s -> snippetGetter.apply(s).stream())
         .collect(toImmutableMap(SharedSnippet::getKey, SharedSnippet::getSnippet, (i1, i2) -> i1));
   }
@@ -466,18 +470,17 @@ final class BazelJ2wasmBundler extends BazelWorker {
     var stringLiteralGetterCreator = new StringLiteralGettersCreator();
 
     // Synthesize the getters and forwarding methods for the string literals in the code.
-    getSummaries()
+    summaries.stream()
         .flatMap(s -> s.getStringLiteralsList().stream())
-        .forEach(
-            s ->
-                // Get descriptor for the getter and synthesize the method logic if it is the
-                // first time it was found.
-                synthesizeStringLiteralGetter(
-                    stringLiteralHolder,
-                    stringLiteralGetterCreator,
-                    s.getEnclosingTypeName(),
-                    s.getMethodName(),
-                    unescapeWtf16(s.getContent())));
+        .forEach(s ->
+            // Get descriptor for the getter and synthesize the method logic if it is the
+            // first time it was found.
+            synthesizeStringLiteralGetter(
+                stringLiteralHolder,
+                stringLiteralGetterCreator,
+                s.getEnclosingTypeName(),
+                s.getMethodName(),
+                unescapeWtf16(s.getContent())));
 
     // Synthesize the getters and forwarding methods for the string literals that are values of
     // system properties.
@@ -897,7 +900,7 @@ final class BazelJ2wasmBundler extends BazelWorker {
 
   private void emitJsImportsFile() {
     var requiredModules =
-        getSummaries()
+        summaries.stream()
             .flatMap(s -> s.getJsImportRequiresList().stream())
             .distinct()
             .collect(toImmutableList());
@@ -914,11 +917,18 @@ final class BazelJ2wasmBundler extends BazelWorker {
         problems);
   }
 
-  private Stream<Summary> getSummaries() {
+  /**
+   * Reads the summaries of all the modules.
+   *
+   * <p>Summaries are only softly cached, so they are read once per bundling rather than on every
+   * pass over them.
+   */
+  private ImmutableList<Summary> readSummaries() {
     return inputs.stream()
         .map(d -> format("%s/summary.binpb", d))
         .filter(n -> new File(n).exists())
-        .map(summaryCache::get);
+        .map(summaryCache::get)
+        .collect(toImmutableList());
   }
 
   /**
