@@ -30,6 +30,7 @@ import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.j2cl.common.Problems;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -505,10 +506,24 @@ public class TranspilerTester {
   public static class TranspileResult {
     private final Problems problems;
     private final Path outputPath;
+    private final Path tempDir;
 
-    public TranspileResult(Problems problems, Path outputPath) {
+    private TranspileResult(Problems problems, Path outputPath, Path tempDir) {
       this.problems = problems;
       this.outputPath = outputPath;
+      this.tempDir = tempDir;
+    }
+
+    /** Deletes the temporary directory created for this transpilation. */
+    public void deleteTempFiles() {
+      if (!Files.exists(tempDir)) {
+        return;
+      }
+      try {
+        MoreFiles.deleteRecursively(tempDir);
+      } catch (IOException e) {
+        throw new UncheckedIOException(e);
+      }
     }
 
     public Problems getProblems() {
@@ -776,6 +791,7 @@ public class TranspilerTester {
     try {
       Path tempDir = Files.createTempDirectory(temporaryDirectoryPrefix);
 
+      Path outputPath = this.outputPath;
       if (outputPath == null) {
         outputPath = tempDir.resolve("output");
         Files.createDirectories(outputPath);
@@ -785,7 +801,7 @@ public class TranspilerTester {
           ImmutableList.<String>builder()
               // Output dir
               .add("-d", outputPath.toAbsolutePath().toString())
-              .add("-libraryinfooutput", Files.createTempFile("libraryinfo", ".bin").toString());
+              .add("-libraryinfooutput", tempDir.resolve("libraryinfo.bin").toString());
 
       if (!filesByPath.isEmpty()) {
         // 1. Create an input directory
@@ -820,7 +836,8 @@ public class TranspilerTester {
 
       return new TranspileResult(
           transpile(commandLineArgsBuilder.build(), assertDelayedCancelChecks, cancelDelayMs),
-          outputPath);
+          outputPath,
+          tempDir);
     } catch (IOException e) {
       throw new AssertionError(e);
     }

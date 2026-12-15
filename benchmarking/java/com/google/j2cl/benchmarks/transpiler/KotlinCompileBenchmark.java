@@ -17,30 +17,15 @@ package com.google.j2cl.benchmarks.transpiler;
 
 import static com.google.j2cl.transpiler.TranspilerTester.newTesterWithKotlinDefaults;
 
-import com.google.j2cl.benchmarking.framework.AbstractBenchmark;
-import com.google.j2cl.transpiler.TranspilerTester.TranspileResult;
+import com.google.j2cl.transpiler.TranspilerTester;
 
 /** Benchmark for the compiler itself. */
-public class KotlinCompileBenchmark extends AbstractBenchmark {
+public class KotlinCompileBenchmark extends AbstractTranspilerBenchmark {
 
   @Override
-  public boolean isLongRunning() {
-    return true;
-  }
-
-  @Override
-  public Object run() {
-    try {
-      return compile();
-    } catch (Exception e) {
-      throw new RuntimeException(e);
-    }
-  }
-
-  private static TranspileResult compile() throws Exception {
+  protected TranspilerTester createTester() {
     return newTesterWithKotlinDefaults()
         .addSourcePathArg(
-            "samples/box2d/src/main/kotlin/auto_converted/libbox2d_library-j2cl-src.jar")
-        .assertTranspileSucceeds();
+            "samples/box2d/src/main/kotlin/auto_converted/libbox2d_library-j2cl-src.jar");
   }
 }

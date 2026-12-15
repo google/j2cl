@@ -17,30 +17,15 @@ package com.google.j2cl.benchmarks.transpiler;
 
 import static com.google.j2cl.transpiler.TranspilerTester.newTesterWithWasmDefaults;
 
-import com.google.j2cl.benchmarking.framework.AbstractBenchmark;
-import com.google.j2cl.transpiler.TranspilerTester.TranspileResult;
+import com.google.j2cl.transpiler.TranspilerTester;
 
 /** Benchmark for the compiler itself. */
-public class JavacWasmCompileBenchmark extends AbstractBenchmark {
+public class JavacWasmCompileBenchmark extends AbstractTranspilerBenchmark {
 
   @Override
-  public boolean isLongRunning() {
-    return true;
-  }
-
-  @Override
-  public Object run() {
-    try {
-      return compile();
-    } catch (Exception e) {
-      throw new RuntimeException(e);
-    }
-  }
-
-  private static TranspileResult compile() throws Exception {
+  protected TranspilerTester createTester() {
     return newTesterWithWasmDefaults()
         .addNullableAnnotation()
-        .addSourcePathArg("samples/box2d/src/main/java/libbox2d_library-j2cl-src.jar")
-        .assertTranspileSucceeds();
+        .addSourcePathArg("samples/box2d/src/main/java/libbox2d_library-j2cl-src.jar");
   }
 }

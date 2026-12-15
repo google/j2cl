@@ -494,4 +494,18 @@ public class CommandLineInvocationTest extends TestCase {
         .assertTranspileFails()
         .assertErrorsContainsSnippets("package dep does not exist");
   }
+
+  public void testDeleteTempFilesLeavesNoTemporaryFiles() {
+    var tempDir = Path.of(System.getProperty("java.io.tmpdir")).toFile();
+    int tempFileCount = tempDir.list().length;
+
+    var result =
+        newTesterWithDefaults()
+            .addCompilationUnit("test.Foo", "public class Foo {}")
+            .assertTranspileSucceeds()
+            .assertOutputFilesExist("test/Foo.impl.java.js");
+    result.deleteTempFiles();
+
+    assertEquals(tempFileCount, tempDir.list().length);
+  }
 }

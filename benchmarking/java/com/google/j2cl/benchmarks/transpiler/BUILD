@@ -1,8 +1,19 @@
 load("//benchmarking/java/com/google/j2cl/benchmarking:benchmarks.bzl", "benchmark", "gen_benchmark_suite")
+load("@rules_java//java:defs.bzl", "java_library")
 
 package(
     default_applicable_licenses = ["//:j2cl_license"],
     licenses = ["reciprocal"],
+)
+
+java_library(
+    name = "transpiler_benchmark_base",
+    testonly = 1,
+    srcs = ["AbstractTranspilerBenchmark.java"],
+    deps = [
+        "//benchmarking/java/com/google/j2cl/benchmarking/framework",
+        "//transpiler/javatests/com/google/j2cl/transpiler:tester_lib_public",
+    ],
 )
 
 benchmark(
@@ -18,6 +29,7 @@ benchmark(
         "guitar",
     ],
     deps = [
+        ":transpiler_benchmark_base",
         "//transpiler/javatests/com/google/j2cl/transpiler:tester_lib_public",
     ],
 )
@@ -35,6 +47,7 @@ benchmark(
         "guitar",
     ],
     deps = [
+        ":transpiler_benchmark_base",
         "//transpiler/javatests/com/google/j2cl/transpiler:tester_lib_public",
     ],
 )
