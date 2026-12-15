@@ -16,7 +16,6 @@
 package com.google.j2cl.transpiler.frontend.kotlin
 
 import com.google.j2cl.transpiler.frontend.common.PackageInfo
-import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
 
 /**
@@ -25,19 +24,42 @@ import com.intellij.openapi.vfs.VirtualFile
  */
 internal class PackageInfoCache(private val classpath: List<VirtualFile>) {
 
-  private val packageInfoByName: Map<String, PackageInfo?> = buildMap {
-    for (cp in classpath) {
-      @Suppress("CheckReturnValue")
-      VfsUtilCore.iterateChildrenRecursively(cp, null) {
-        if (it.name == "package-info.class") {
-          val packageInfo = PackageInfo.read(it.inputStream)
-          put(packageInfo.packageName, packageInfo)
-        }
-        true
+  // Packages without a package-info.class map to PackageInfo.DEFAULT so that misses are cached too.
+  private val packageInfoByName = HashMap<String, PackageInfo>()
+
+  // Caches the classpath directories of each queried package and its parent packages (similar to
+  // kotlinc's JvmDependenciesIndex), so shared prefixes such as com.google are resolved once
+  // instead of re-walking all classpath roots on every lookup.
+  private val dirsByPackage = HashMap<String, List<VirtualFile>>()
+
+  internal fun getJsNamespace(packageName: String): String? =
+    packageInfoByName
+      .getOrPut(packageName) { findPackageInfo(packageName) ?: PackageInfo.DEFAULT }
+      .jsNamespace
+
+  private fun findPackageInfo(packageName: String): PackageInfo? {
+    // package-info.class lives directly in its package directory. As in javac, the first match in
+    // classpath order wins.
+    for (dir in getPackageDirs(packageName)) {
+      val file = dir.findChild("package-info.class") ?: continue
+      if (!file.isDirectory) {
+        return file.inputStream.use { PackageInfo.read(it) }
+      }
+    }
+    return null
+  }
+
+  private fun getPackageDirs(packageName: String): List<VirtualFile> {
+    if (packageName.isEmpty()) {
+      return classpath
+    }
+    return dirsByPackage.getOrPut(packageName) {
+      val lastDot = packageName.lastIndexOf('.')
+      val parentPackageName = if (lastDot < 0) "" else packageName.substring(0, lastDot)
+      val simpleName = packageName.substring(lastDot + 1)
+      getPackageDirs(parentPackageName).mapNotNull { dir ->
+        dir.findChild(simpleName)?.takeIf { it.isDirectory }
       }
     }
   }
-
-  internal fun getJsNamespace(packageName: String): String? =
-    packageInfoByName[packageName]?.jsNamespace
 }
