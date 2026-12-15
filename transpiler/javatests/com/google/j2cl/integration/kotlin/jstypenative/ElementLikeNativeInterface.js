@@ -11,22 +11,16 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
-goog.module('nativejstypes.Bar');
-
-class Bar {
-  constructor(a, b) {
-    /** @public {number} */
-    this.x = a;
-    /** @public {number} */
-    this.y = b;
-  }
-
-  product() { return this.x * this.y; }
-};
+goog.module('jstypenative.ElementLikeNativeInterface');
 
 /**
- * @public {number}
+ * @interface
  */
-Bar.f = 10;
+class ElementLikeNativeInterface {
+  /**
+   * @returns {?string}
+   */
+  get tagName() {}
+}
 
-exports = Bar;
+exports = ElementLikeNativeInterface;

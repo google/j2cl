@@ -1,4 +1,4 @@
-// Copyright 2026 Google Inc.
+// Copyright 2017 Google Inc.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -11,13 +11,22 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+goog.module('jstypenative.Bar');
 
-goog.module('nativejstypes.helper');
+class Bar {
+  constructor(a, b) {
+    /** @public {number} */
+    this.x = a;
+    /** @public {number} */
+    this.y = b;
+  }
+
+  product() { return this.x * this.y; }
+};
 
 /**
- * @return {*}
- * @public
+ * @public {number}
  */
-exports.createNativeButton = function() {
-  return document.createElement('button');
-};
+Bar.f = 10;
+
+exports = Bar;

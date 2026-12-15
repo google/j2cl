@@ -20,6 +20,7 @@ import static com.google.j2cl.integration.testing.Asserts.assertFalse;
 import static com.google.j2cl.integration.testing.Asserts.assertNotEquals;
 import static com.google.j2cl.integration.testing.Asserts.assertNotNull;
 import static com.google.j2cl.integration.testing.Asserts.assertThrows;
+import static com.google.j2cl.integration.testing.Asserts.assertThrowsClassCastException;
 import static com.google.j2cl.integration.testing.Asserts.assertTrue;
 import static com.google.j2cl.integration.testing.TestUtils.isWasm;
 
@@ -42,8 +43,15 @@ public class Main {
     testEquals();
     testObjectMethodDispatch();
     testEqualityOptimization();
+    testNativeEquality();
+    testNativeJsTypeWithNamespace();
+    testNativeJsTypeWithoutNamespace();
+    testGlobalNativeJsType();
     testNativeJsTypeWithStaticInitializer();
     testNativeInnerClass();
+    testCasts();
+    testStar();
+    testWildcard();
     testSpecialNativeInstanceOf();
     testVariableExternCollision();
     testAliasExternCollision();
@@ -112,29 +120,6 @@ public class Main {
     assertEquals(MyNativeJsType.class, nativeObject2.getClass());
 
     assertEquals(MyNativeJsType[].class, createNativeArray().getClass());
-  }
-
-  @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Object")
-  static final class AnotherFinalNativeObject implements MyNativeJsTypeInterface {}
-
-  private static boolean same(Object thisObject, Object thatObject) {
-    return thisObject == thatObject;
-  }
-
-  private static void testEqualityOptimization() {
-    // TODO(b/568071684): Optimize boxing for == comparisons for JS and Java types in Wasm.
-    if (isWasm()) {
-      return;
-    }
-    // Makes sure that == does not get optimized away due to static class incompatibility.
-
-    FinalNativeObject finalNativeObject = new FinalNativeObject();
-
-    AnotherFinalNativeObject anotherFinalNativeObject =
-        (AnotherFinalNativeObject) (Object) finalNativeObject;
-    // DeadCodeElimination could optimize statically to false due to type incompatibility, which
-    // could happen if both variables were marked as exact.
-    assertTrue(same(anotherFinalNativeObject, finalNativeObject));
   }
 
   @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "?")
@@ -319,6 +304,90 @@ public class Main {
   @JsMethod(namespace = "jstypenative.helper")
   private static native Object createNativeArray();
 
+  @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Object")
+  static final class AnotherFinalNativeObject implements MyNativeJsTypeInterface {}
+
+  private static boolean same(Object thisObject, Object thatObject) {
+    return thisObject == thatObject;
+  }
+
+  private static void testEqualityOptimization() {
+    // TODO(b/568071684): Optimize boxing for == comparisons for JS and Java types in Wasm.
+    if (isWasm()) {
+      return;
+    }
+    // Makes sure that == does not get optimized away due to static class incompatibility.
+
+    FinalNativeObject finalNativeObject = new FinalNativeObject();
+
+    AnotherFinalNativeObject anotherFinalNativeObject =
+        (AnotherFinalNativeObject) (Object) finalNativeObject;
+    // DeadCodeElimination could optimize statically to false due to type incompatibility, which
+    // could happen if both variables were marked as exact.
+    assertTrue(same(anotherFinalNativeObject, finalNativeObject));
+  }
+
+  private static void testNativeEquality() {
+    NativeNumber n1 = new NativeNumber(1.0);
+    NativeNumber n2 = new NativeNumber(1.0);
+    assertTrue(n1 == n1);
+    assertTrue(n1 != n2);
+    assertTrue(n1 != null);
+
+    NativeNumber n3 = getUndefinedAsNativeNumber();
+    assertTrue(n3 == null);
+    assertTrue(n3 != n1);
+
+    Object o1 = n1;
+    Object o2 = n2;
+    assertTrue(n1 == o1);
+    assertTrue(o1 == n1);
+    assertTrue(n1 != o2);
+    assertTrue(o2 != n1);
+    assertTrue(n3 == (Object) null);
+    assertTrue(n1 != new Object());
+
+    // Comparisons involving a native type use JavaScript semantics.
+    Wildcard hello = (Wildcard) (Object) "hello";
+    assertTrue(hello == (Object) "hello");
+    Wildcard onePointFive = (Wildcard) (Object) 1.5;
+    assertTrue(onePointFive == (Object) 1.5);
+    Wildcard trueValue = (Wildcard) (Object) true;
+    assertTrue(trueValue == (Object) true);
+
+    // In Wasm, each conversion of a native object to Object creates a new wrapper instance
+    // (b/540448377), and == between two Object references compares the wrappers rather than
+    // unwrapping to the underlying JS objects.
+    // assertTrue((Object) n1 == o1);
+  }
+
+  @JsProperty(namespace = JsPackage.GLOBAL, name = "undefined")
+  private static native NativeNumber getUndefinedAsNativeNumber();
+
+  private static void testNativeJsTypeWithNamespace() {
+    Foo foo = new Foo();
+    assertTrue(foo.sum() == 42);
+    foo.x = 50;
+    foo.y = 5;
+    assertTrue(foo.sum() == 55);
+  }
+
+  private static void testNativeJsTypeWithoutNamespace() {
+    Bar bar = new Bar(6, 7);
+    assertTrue(bar.product() == 42);
+    bar.x = 50;
+    bar.y = 5;
+    assertTrue(bar.product() == 250);
+    Bar.f = 10;
+    assertTrue(Bar.f == 10);
+  }
+
+  private static void testGlobalNativeJsType() {
+    NativeNumber number22 = new NativeNumber(2.2);
+    Double number10base2 = NativeNumber.parseInt("10", 2);
+    assertTrue(number22.toFixed().equals(number10base2.toString()));
+  }
+
   @JsType(isNative = true, namespace = "jstypenative")
   static class NativeJsTypeWithStaticInitializationAndFieldAccess {
     @JsOverlay public static Object object = new Integer(3);
@@ -361,6 +430,132 @@ public class Main {
     assertEquals(1, clinitCalled);
   }
 
+  @JsType(isNative = true, namespace = "jstypenative", name = "MyNativeJsType")
+  static class MyNativeJsTypeWithInner {
+    @JsType(isNative = true)
+    static class Inner {
+      public int n;
+
+      public Inner(int n) {}
+    }
+  }
+
+  // This is implemented in MyNativeJsType.js on purpose to make sure that the reference to
+  // the enclosing module is considered a Java type and all the scheme to avoid dependency
+  // cycles is correct.
+  @JsType(isNative = true, namespace = "jstypenative", name = "MyNativeJsType.Inner")
+  static class MyNativeJsTypeInner {
+    public MyNativeJsTypeInner(int n) {}
+
+    @JsProperty
+    public native int getN();
+  }
+
+  // TODO(b/540455028): Cannot do instanceof against native JsType in Wasm.
+  @Wasm("nop")
+  private static void testNativeInnerClass() {
+    MyNativeJsTypeWithInner.Inner object = new MyNativeJsTypeWithInner.Inner(3);
+    assertTrue(object instanceof MyNativeJsTypeWithInner.Inner);
+    assertTrue((Object) object instanceof MyNativeJsTypeInner);
+    assertEquals(3, object.n);
+    object = (MyNativeJsTypeWithInner.Inner) (Object) new MyNativeJsTypeInner(4);
+    assertEquals(4, object.n);
+  }
+
+  @JsType(namespace = JsPackage.GLOBAL, name = "HTMLElement", isNative = true)
+  static class HTMLElementConcreteNativeJsType {}
+
+  @JsType(namespace = JsPackage.GLOBAL, name = "HTMLElement", isNative = true)
+  static class HTMLElementAnotherConcreteNativeJsType {}
+
+  private static <
+          NI extends MyNativeJsTypeInterface,
+          NC extends HTMLElementConcreteNativeJsType,
+          M extends Main,
+          IT extends Main & MyNativeJsTypeInterface>
+      void testCasts() {
+    Object myClass;
+    assertNotNull(myClass = (ElementLikeNativeInterface) createFoo());
+    assertNotNull(myClass = (MyNativeJsTypeInterface) createFoo());
+    assertNotNull(myClass = (NI) createFoo());
+    assertNotNull(myClass = (HTMLElementConcreteNativeJsType) createNativeButton());
+    assertNotNull(myClass = (NC) createNativeButton());
+
+    assertThrowsClassCastException(() -> {
+      Object unused = (HTMLElementConcreteNativeJsType) createFoo();
+    });
+
+    // Test cross cast for native types
+    Object nativeButton1 = (HTMLElementConcreteNativeJsType) createNativeButton();
+    Object nativeButton2 = (HTMLElementAnotherConcreteNativeJsType) nativeButton1;
+
+    Main main = new Main();
+    MyNativeJsTypeInterface nativeMain = (MyNativeJsTypeInterface) main;
+    assertTrue((Main) nativeMain == main);
+    assertTrue((M) nativeMain == main);
+    assertTrue(nativeMain == main);
+    assertTrue(passThrough(nativeMain) == main);
+    // TODO(b/570233536): Uncomment when == and != with native declared types are handled in Wasm.
+    // assertTrue(passThroughWithNativeBound((IT) main) == main);
+    // assertTrue(passThroughWithNativeBound((IT) main) != new Main());
+    NI genericNativeMain = (NI) main;
+    assertTrue((Main) genericNativeMain == main);
+    assertTrue((M) genericNativeMain == main);
+    assertTrue(genericNativeMain == main);
+    assertTrue(passThrough(genericNativeMain) == main);
+
+    Foo foo = passThrough(new Foo());
+    assertTrue(foo.sum() == 42);
+    Foo[] foos = passThrough(new Foo[] {new Foo()});
+    assertTrue(foos[0].sum() == 42);
+
+    /*
+     * If the optimizations are turned on, it is possible for the compiler to dead-strip the
+     * variables since they are not used. Therefore the casts could potentially be stripped.
+     */
+    assertNotNull(myClass);
+    assertNotNull(nativeButton1);
+    assertNotNull(nativeButton2);
+  }
+
+  private static <T> T passThrough(T t) {
+    return t;
+  }
+
+  // Returns an expression with a native declared type and a potentially non-native inferred type.
+  private static <T extends MyNativeJsTypeInterface> T passThroughWithNativeBound(T t) {
+    return t;
+  }
+
+  private static Object createFoo() {
+    return new Foo();
+  }
+
+  @JsMethod(namespace = "jstypenative.helper")
+  private static native Object createNativeButton();
+
+  @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "*")
+  interface Star {}
+
+  private static void testStar() {
+    Star star = (Star) new Object();
+    assertNotNull(star);
+
+    star = (Star) (Object) Double.valueOf(3.0);
+    assertNotNull(star);
+  }
+
+  @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "?")
+  interface Wildcard {}
+
+  private static void testWildcard() {
+    Wildcard wildcard = (Wildcard) new Object();
+    assertNotNull(wildcard);
+
+    wildcard = (Wildcard) (Object) Double.valueOf(3.0);
+    assertNotNull(wildcard);
+  }
+
   @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Function")
   static class NativeFunction {}
 
@@ -371,7 +566,13 @@ public class Main {
   static class NativeArray {}
 
   @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Number")
-  static class NativeNumber {}
+  static class NativeNumber {
+    public NativeNumber(double n) {}
+
+    public static native double parseInt(String string, int base);
+
+    public native String toFixed();
+  }
 
   @JsMethod(namespace = "jstypenative.helper")
   private static native Object createNumber();
@@ -533,38 +734,6 @@ public class Main {
 
   @JsProperty(namespace = JsPackage.GLOBAL, name = "Float32Array.BYTES_PER_ELEMENT")
   private static native Object getFloat32ArrayBytesPerElement();
-
-  @JsType(isNative = true, namespace = "jstypenative", name = "MyNativeJsType")
-  static class MyNativeJsTypeWithInner {
-    @JsType(isNative = true)
-    static class Inner {
-      public int n;
-
-      public Inner(int n) {}
-    }
-  }
-
-  // This is implemented in MyNativeJsType.js on purpose to make sure that the reference to
-  // the enclosing module is considered a Java type and all the scheme to avoid dependency
-  // cycles is correct.
-  @JsType(isNative = true, namespace = "jstypenative", name = "MyNativeJsType.Inner")
-  static class MyNativeJsTypeInner {
-    public MyNativeJsTypeInner(int n) {}
-
-    @JsProperty
-    public native int getN();
-  }
-
-  // TODO(b/540455028): Cannot do instanceof against native JsType in Wasm.
-  @Wasm("nop")
-  private static void testNativeInnerClass() {
-    MyNativeJsTypeWithInner.Inner object = new MyNativeJsTypeWithInner.Inner(3);
-    assertTrue(object instanceof MyNativeJsTypeWithInner.Inner);
-    assertTrue((Object) object instanceof MyNativeJsTypeInner);
-    assertEquals(3, object.n);
-    object = (MyNativeJsTypeWithInner.Inner) (Object) new MyNativeJsTypeInner(4);
-    assertEquals(4, object.n);
-  }
 
   private static void testNotNullAssertion() {
     switchOnNativeObject(new NativeObject());

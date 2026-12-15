@@ -13,17 +13,20 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package nativejstypes;
+package jstypenative;
 
 import jsinterop.annotations.JsType;
 
 /**
- * Native JsType with "namespace" and "name".
+ * Native JsType without "namespace" or "name".
  */
-@JsType(namespace = "com.acme", name = "MyFoo", isNative = true)
-public class Foo {
+@JsType(isNative = true)
+public class Bar {
   public int x;
   public int y;
+  public static int f;
 
-  public native int sum();
+  public Bar(int x, int y) {};
+
+  public native int product();
 }

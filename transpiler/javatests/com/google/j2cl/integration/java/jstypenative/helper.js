@@ -100,3 +100,10 @@ exports.createNativeObjectWithEqualsAndHashCode = function(a, b) {
 exports.createNativeObjectWithoutEqualsAndHashCode = function(a, b) {
   return {a: a, b: b};
 };
+
+/**
+ * @return {*}
+ */
+exports.createNativeButton = function() {
+  return document.createElement('button');
+};

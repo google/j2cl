@@ -13,15 +13,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package nativejstypes
+package jstypenative
 
 import jsinterop.annotations.JsType
 
-/** Native JsType with "namespace" and "name". */
-@JsType(namespace = "com.acme", name = "MyFoo", isNative = true)
-class Foo {
+/** Native JsType without "namespace" or "name". */
+@JsType(isNative = true)
+class Bar(x: Int, y: Int) {
   @JvmField var x: Int = 0
   @JvmField var y: Int = 0
 
-  external fun sum(): Int
+  companion object {
+    @JvmField var f: Int = 0
+  }
+
+  external fun product(): Int
 }

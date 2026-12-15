@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 Google Inc.
+ * Copyright 2017 Google Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,18 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package nativejstypes;
-
-import static jsinterop.annotations.JsPackage.GLOBAL;
+package jstypenative;
 
 import jsinterop.annotations.JsType;
 
-/** Native js types with global namespace. */
-@JsType(namespace = GLOBAL, isNative = true)
-public class Number {
-  public Number(double n) {}
+/**
+ * Native JsType with "namespace" and "name".
+ */
+@JsType(namespace = "com.acme", name = "MyFoo", isNative = true)
+public class Foo {
+  public int x;
+  public int y;
 
-  public static native double parseInt(String string, int base);
-
-  public native String toFixed();
+  public native int sum();
 }

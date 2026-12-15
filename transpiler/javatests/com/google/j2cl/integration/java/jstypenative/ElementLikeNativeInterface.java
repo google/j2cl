@@ -13,13 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package nativejstypes;
+package jstypenative;
 
 import jsinterop.annotations.JsProperty;
 import jsinterop.annotations.JsType;
 
 /** An interface that represent part of HTML element's contract. */
-@JsType(isNative = true, namespace = "test.foo")
+@JsType(isNative = true, namespace = "jstypenative")
 public interface ElementLikeNativeInterface {
   @JsProperty
   String getTagName();

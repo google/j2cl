@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 Google Inc.
+ * Copyright 2017 Google Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,17 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package nativejstypes
+package jstypenative
 
-import jsinterop.annotations.JsPackage.GLOBAL
+import jsinterop.annotations.JsProperty
 import jsinterop.annotations.JsType
 
-/** Native js types with global namespace. */
-@JsType(namespace = GLOBAL, isNative = true)
-class Number(n: Double) {
-  companion object {
-    @JvmStatic external fun parseInt(string: String, base: Int): Double
-  }
-
-  external fun toFixed(): String
+/** An interface that represent part of HTML element's contract. */
+@JsType(isNative = true, namespace = "jstypenative")
+interface ElementLikeNativeInterface {
+  @JsProperty fun getTagName(): String
 }

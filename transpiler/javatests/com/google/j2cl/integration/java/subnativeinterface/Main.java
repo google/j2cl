@@ -21,6 +21,7 @@ import static com.google.j2cl.integration.testing.Asserts.assertTrue;
 
 import jsinterop.annotations.JsMethod;
 import jsinterop.annotations.JsOverlay;
+import jsinterop.annotations.JsPackage;
 import jsinterop.annotations.JsProperty;
 import jsinterop.annotations.JsType;
 
@@ -339,6 +340,11 @@ public class Main {
     }
   }
 
+  @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "?")
+  interface NativeFunctionalInterface<T> {
+    int f(T t);
+  }
+
   private static void testGenericImplementation() {
     assertEcho(new StringEcho(), "hello", "StringEcho: hello");
     assertEcho(new ConcreteStringEcho(), "hello", "ConcreteStringEcho: hello");
@@ -350,6 +356,8 @@ public class Main {
     assertEcho(new AccidentalGenericEchoWithOtherInterface(), "hello", "hello");
     assertEcho(s -> "lambda: " + s, "hello", "lambda: hello");
     assertEcho(String::toUpperCase, "hello", "HELLO");
+    NativeFunctionalInterface<String> nativeFunctionalInterface = s -> 10;
+    assertEquals(10, nativeFunctionalInterface.f(""));
     assertEquals(
         "NativeEcho: hello",
         ((MyNativeInterface) callEcho(new NativeEcho(), createJsImpl("hello"))).getName());

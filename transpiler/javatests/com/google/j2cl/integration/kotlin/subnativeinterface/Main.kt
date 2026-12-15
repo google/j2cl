@@ -20,6 +20,7 @@ import com.google.j2cl.integration.testing.Asserts.assertSame
 import com.google.j2cl.integration.testing.Asserts.assertTrue
 import jsinterop.annotations.JsMethod
 import jsinterop.annotations.JsOverlay
+import jsinterop.annotations.JsPackage
 import jsinterop.annotations.JsProperty
 import jsinterop.annotations.JsType
 
@@ -260,6 +261,11 @@ internal class NativeEcho : MyNativeGenericInterface<MyNativeInterface> {
     createJsImpl("NativeEcho: " + t.getName())
 }
 
+@JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "?")
+internal fun interface NativeFunctionalInterface<T> {
+  fun f(t: T): Int
+}
+
 private fun testGenericImplementation() {
   assertEcho(StringEcho(), "hello", "StringEcho: hello")
   assertEcho(ConcreteStringEcho(), "hello", "ConcreteStringEcho: hello")
@@ -271,6 +277,8 @@ private fun testGenericImplementation() {
   assertEcho(AccidentalGenericEchoWithOtherInterface(), "hello", "hello")
   assertEcho(MyNativeGenericInterface<String> { "lambda: $it" }, "hello", "lambda: hello")
   assertEcho(MyNativeGenericInterface(String::uppercase), "hello", "HELLO")
+  val nativeFunctionalInterface = NativeFunctionalInterface<String> { 10 }
+  assertEquals(10, nativeFunctionalInterface.f(""))
   assertEquals(
     "NativeEcho: hello",
     (callEcho(NativeEcho(), createJsImpl("hello")) as MyNativeInterface).getName(),
