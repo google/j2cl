@@ -24,6 +24,7 @@ import static jstypevarargs.Main.Varargs.f1;
 import static jstypevarargs.Main.Varargs.f2;
 import static jstypevarargs.Main.Varargs.sumAndMultiply;
 
+import javaemul.internal.annotations.Wasm;
 import jsinterop.annotations.JsFunction;
 import jsinterop.annotations.JsMethod;
 import jsinterop.annotations.JsType;
@@ -440,19 +441,28 @@ public class Main {
     assertEquals("array:2", describeNativeArrayArgs(two));
     // An array of native arrays is the varargs array.
     assertEquals("array:1,array:2", describeNativeArrayArgs(new NativeObj[][] {one, two}));
-    // A native array passed to a varargs of objects is the varargs array, unless it is not the
-    // only argument or is not statically an array.
-    assertEquals("value,value", describeObjectArgs(two));
-    assertEquals("value,value", describeObjectArgs(new NativeObj[2]));
-    assertEquals("", describeObjectArgs(new NativeObj[] {}));
-    assertEquals("array:1", describeObjectArgs(new NativeObj[1][1]));
+    // A native array passed to a varargs of objects is an element when it is not the only argument
+    // or is not statically an array.
     assertEquals("array:2,value", describeObjectArgs(two, o));
     assertEquals("array:2", describeObjectArgs((Object) two));
     // The same applies when the component type is a type variable.
     assertEquals("array:1,array:2", Main.<NativeObj[]>describeGenericArgs(one, two));
     assertEquals("array:2", Main.<NativeObj[]>describeGenericArgs(two));
-    assertEquals("value,value", Main.<NativeObj>describeGenericArgs(two));
     assertEquals("", Main.<NativeObj>describeGenericArgs());
+    testNativeArrayAsObjectVarargs();
+  }
+
+  // Passing a native JsType array as a Java Object[] / T[] varargs array is disallowed in Wasm.
+  @Wasm("nop")
+  private static void testNativeArrayAsObjectVarargs() {
+    NativeObj o = new NativeObj();
+    NativeObj[] two = {o, o};
+    assertEquals("value,value", describeObjectArgs(two));
+    assertEquals("value,value", describeObjectArgs(new NativeObj[2]));
+    assertEquals("", describeObjectArgs(new NativeObj[] {}));
+    assertEquals("array:1", describeObjectArgs(new NativeObj[1][1]));
+    assertEquals("value,value", Main.<NativeObj>describeGenericArgs(two));
+    assertEquals(2, countNativeObjects(new NativeObj[] {new NativeObj(), new NativeObj()}));
   }
 
   @JsMethod(namespace = "jstypevarargs.helper")
@@ -502,8 +512,6 @@ public class Main {
     assertEquals(2, countNativeTrues(true, false, true));
     assertEquals("a,null,b", joinNativeStrings("a", null, "b"));
     assertEquals(4, countNativeObjects("x", 1.0, new Varargs(5), null));
-    // A native array passed as the varargs array is passed as is.
-    assertEquals(2, countNativeObjects(new NativeObj[] {new NativeObj(), new NativeObj()}));
     // Narrow primitives are widened, preserving the sign of bytes and shorts but not of chars.
     assertEquals(-1, sumNativeBytes((byte) 1, (byte) -2));
     assertEquals(-1, sumNativeShorts((short) 1000, (short) -1001));

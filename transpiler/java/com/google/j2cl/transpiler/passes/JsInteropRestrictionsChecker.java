@@ -821,7 +821,7 @@ public class JsInteropRestrictionsChecker {
                   Expression qualifierExpression) {
                 // Members accessed on JsEnum values are checked in checkJsEnumMethodCalls.
                 if (!(qualifierExpression instanceof NullLiteral)
-                    && isDisallowedJsEnumArrayConversion(
+                    && isDisallowedArrayConversion(
                         runtimeTypeDescriptor, qualifierExpression.getTypeDescriptor())) {
                   problems.error(
                       getSourcePosition(),
@@ -884,9 +884,10 @@ public class JsInteropRestrictionsChecker {
     checkPatternMatching(
         type,
         (toTypeDescriptor, fromTypeDescriptor, sourcePosition) -> {
-          if (AstUtils.isNonNativeJsEnumArray(toTypeDescriptor)) {
-            // Pattern matching against JsEnum arrays is already rejected, no need to check for more
-            // errors.
+          if (AstUtils.isNonNativeJsEnumArray(toTypeDescriptor)
+              || (checkWasmRestrictions && toTypeDescriptor.isNativeJsArray())) {
+            // Pattern matching against JsEnum arrays (and native JsType arrays in Wasm) is already
+            // rejected, no need to check for more errors.
             return;
           }
           // The type of the pattern is both the inferred and the runtime target of the conversion.
@@ -920,13 +921,20 @@ public class JsInteropRestrictionsChecker {
           fromTypeDescriptor.getReadableDescription(),
           conversion,
           inferredToTypeDescriptor.getReadableDescription());
-    } else if (isDisallowedJsEnumArrayConversion(runtimeToTypeDescriptor, fromTypeDescriptor)) {
+    } else if (isDisallowedArrayConversion(runtimeToTypeDescriptor, fromTypeDescriptor)) {
       problems.error(
           sourcePosition,
           "%s cannot be %s %s.",
           capitalize(getReadableDescriptionWithPrefix(fromTypeDescriptor)),
           conversion,
           getReadableDescriptionWithPrefix(runtimeToTypeDescriptor));
+    } else if (isDisallowedArrayConversion(inferredToTypeDescriptor, fromTypeDescriptor)) {
+      problems.error(
+          sourcePosition,
+          "%s cannot be %s %s.",
+          capitalize(getReadableDescriptionWithPrefix(fromTypeDescriptor)),
+          conversion,
+          getReadableDescriptionWithPrefix(inferredToTypeDescriptor));
     }
   }
 
@@ -939,10 +947,10 @@ public class JsInteropRestrictionsChecker {
             // `EnumSet<MyJsEnum>` or `<T extends Enum<T>> T valueOf(Class<T>, String)`.
             ((declaredTypeDescriptor.isTypeVariable() || declaredTypeDescriptor.isIntersection())
                     && isDisallowedJsEnumConversion(declaredTypeDescriptor, inferredTypeDescriptor))
-                // JsEnum arrays cannot be used in most type parameters since generic code would
-                // see their unboxed values, e.g. `List<MyJsEnum[]>`.
-                || (!AstUtils.isNonNativeJsEnumArray(declaredTypeDescriptor)
-                    && AstUtils.isNonNativeJsEnumArray(inferredTypeDescriptor)),
+                // Arrays whose runtime representation differs from the declared type cannot be
+                // specialized (e.g. `List<MyJsEnum[]>` or `T[]` specialized to a native JS array in
+                // Wasm).
+                || isDisallowedArrayConversion(declaredTypeDescriptor, inferredTypeDescriptor),
         /* disallowedTypeDescription= */ "type");
   }
 
@@ -1004,8 +1012,10 @@ public class JsInteropRestrictionsChecker {
     }
 
     if (!fromTypeDescriptor.isJsEnum()) {
-      return hasDisallowedJsEnumTypeArgument(
-          toTypeDescriptor, fromTypeDescriptor, seenTypeVariables);
+      return hasDisallowedTypeArgument(
+          toTypeDescriptor,
+          fromTypeDescriptor,
+          (to, from) -> isDisallowedJsEnumConversion(to, from, seenTypeVariables));
     }
 
     TypeDescriptor targetRawTypeDescriptor = toTypeDescriptor.toRawTypeDescriptor();
@@ -1031,14 +1041,14 @@ public class JsInteropRestrictionsChecker {
 
   /**
    * Returns true if assigning a value of type {@code fromTypeDescriptor} to {@code
-   * toTypeDescriptor} would let JsEnums flow through wildcards into types they cannot be assigned
-   * to, e.g. assigning {@code ArrayList<MyJsEnum>} to {@code List<? extends Enum<?>>} or {@code
-   * Comparator<Enum<?>>} to {@code Comparator<? super MyJsEnum>}.
+   * toTypeDescriptor} would let values flow through wildcards into types disallowed by {@code
+   * isDisallowedConversion}, e.g. assigning {@code ArrayList<MyJsEnum>} to {@code List<? extends
+   * Enum<?>>} or {@code Comparator<Enum<?>>} to {@code Comparator<? super MyJsEnum>}.
    */
-  private static boolean hasDisallowedJsEnumTypeArgument(
+  private static boolean hasDisallowedTypeArgument(
       TypeDescriptor toTypeDescriptor,
       TypeDescriptor fromTypeDescriptor,
-      ImmutableSet<TypeVariable> seenTypeVariables) {
+      BiPredicate<TypeDescriptor, TypeDescriptor> isDisallowedConversion) {
     if (!(toTypeDescriptor instanceof DeclaredTypeDescriptor toDeclaredTypeDescriptor)) {
       return false;
     }
@@ -1054,7 +1064,7 @@ public class JsInteropRestrictionsChecker {
                   toSupertype.getTypeArgumentDescriptors().stream(),
                   fromSupertype.getTypeArgumentDescriptors().stream(),
                   (toArg, fromArg) ->
-                      isDisallowedJsEnumTypeArgument(toArg, fromArg, seenTypeVariables))
+                      isDisallowedTypeArgument(toArg, fromArg, isDisallowedConversion))
               .anyMatch(Boolean::booleanValue)) {
         return true;
       }
@@ -1062,10 +1072,10 @@ public class JsInteropRestrictionsChecker {
     return false;
   }
 
-  private static boolean isDisallowedJsEnumTypeArgument(
+  private static boolean isDisallowedTypeArgument(
       TypeDescriptor toTypeArgument,
       TypeDescriptor fromTypeArgument,
-      ImmutableSet<TypeVariable> seenTypeVariables) {
+      BiPredicate<TypeDescriptor, TypeDescriptor> isDisallowedConversion) {
     // Values only flow between different type arguments through wildcards. Unbounded wildcards are
     // skipped since they only imply the bound of the type parameter, which is checked where the
     // type is parameterized.
@@ -1077,11 +1087,32 @@ public class JsInteropRestrictionsChecker {
     TypeDescriptor lowerBound = wildcard.getLowerBoundTypeDescriptor();
     if (lowerBound != null) {
       // `? super L`: values of type L flow into the type argument.
-      return isDisallowedJsEnumConversion(fromTypeArgument, lowerBound, seenTypeVariables);
+      return isDisallowedConversion.test(fromTypeArgument, lowerBound);
     }
     // `? extends U`: values of the type argument flow into U.
-    return isDisallowedJsEnumConversion(
-        wildcard.getUpperBoundTypeDescriptor(), fromTypeArgument, seenTypeVariables);
+    return isDisallowedConversion.test(wildcard.getUpperBoundTypeDescriptor(), fromTypeArgument);
+  }
+
+  private boolean isDisallowedArrayConversion(
+      TypeDescriptor toTypeDescriptor, TypeDescriptor fromTypeDescriptor) {
+    return isDisallowedJsEnumArrayConversion(toTypeDescriptor, fromTypeDescriptor)
+        || isDisallowedNativeJsArrayConversion(toTypeDescriptor, fromTypeDescriptor);
+  }
+
+  private boolean isDisallowedNativeJsArrayConversion(
+      TypeDescriptor toTypeDescriptor, TypeDescriptor fromTypeDescriptor) {
+    if (!checkWasmRestrictions) {
+      return false;
+    }
+    // In Wasm, native JS arrays are JS Array objects (externref), whereas Java arrays are Wasm GC
+    // structs (WasmArray), so conversions between them are not valid.
+    TypeDescriptor rawTo = toTypeDescriptor.toRawTypeDescriptor();
+    TypeDescriptor rawFrom = fromTypeDescriptor.toRawTypeDescriptor();
+    if (rawTo.isArray() && rawFrom.isArray()) {
+      return rawTo.isNativeJsArray() != rawFrom.isNativeJsArray();
+    }
+    return hasDisallowedTypeArgument(
+        toTypeDescriptor, fromTypeDescriptor, this::isDisallowedNativeJsArrayConversion);
   }
 
   private static boolean isDisallowedJsEnumArrayConversion(
@@ -1295,13 +1326,16 @@ public class JsInteropRestrictionsChecker {
       MethodDescriptor overriddenDeclarationDescriptor,
       SourcePosition sourcePosition,
       String location) {
-    String disallowedType =
-        isDisallowedJsEnumConversion(inferredTo, inferredFrom)
-            ? "JsEnum"
-            : (isDisallowedJsEnumArrayConversion(declaredTo, declaredFrom)
-                    || isDisallowedJsEnumArrayConversion(inferredTo, inferredFrom))
-                ? "JsEnum array"
-                : null;
+    String disallowedType = null;
+    if (isDisallowedJsEnumConversion(inferredTo, inferredFrom)) {
+      disallowedType = "JsEnum";
+    } else if (isDisallowedJsEnumArrayConversion(declaredTo, declaredFrom)
+        || isDisallowedJsEnumArrayConversion(inferredTo, inferredFrom)) {
+      disallowedType = "JsEnum array";
+    } else if (isDisallowedNativeJsArrayConversion(declaredTo, declaredFrom)
+        || isDisallowedNativeJsArrayConversion(inferredTo, inferredFrom)) {
+      disallowedType = "native JsType array";
+    }
     if (disallowedType != null) {
       problems.error(
           sourcePosition,
@@ -3595,12 +3629,25 @@ public class JsInteropRestrictionsChecker {
           descriptor.getTypeDeclaration().getTypeParameterDescriptors();
       Map<TypeVariable, TypeDescriptor> typeArgumentParameterization =
           descriptor.getParameterization();
+      List<TypeDescriptor> declaredTypeArguments =
+          declaredTypeDescriptor instanceof DeclaredTypeDescriptor declared
+                  && declared.hasTypeArguments()
+                  && declared.getTypeDeclaration().equals(descriptor.getTypeDeclaration())
+              ? declared.getTypeArgumentDescriptors()
+              : null;
       for (int typeArgIndex = 0; typeArgIndex < inferredTypeArguments.size(); typeArgIndex++) {
+        TypeDescriptor inferredTypeArgument = inferredTypeArguments.get(typeArgIndex);
         if (hasDisallowedType(
-            inferredTypeArguments.get(typeArgIndex),
-            typeParameters.get(typeArgIndex),
-            typeArgumentParameterization,
-            isTypeSpecializationDisallowed)) {
+                inferredTypeArgument,
+                typeParameters.get(typeArgIndex),
+                typeArgumentParameterization,
+                isTypeSpecializationDisallowed)
+            || (declaredTypeArguments != null
+                && hasDisallowedType(
+                    inferredTypeArgument,
+                    declaredTypeArguments.get(typeArgIndex),
+                    parameterization,
+                    isTypeSpecializationDisallowed))) {
           return true;
         }
       }

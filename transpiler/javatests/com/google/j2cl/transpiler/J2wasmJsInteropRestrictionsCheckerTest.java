@@ -495,14 +495,104 @@ public final class J2wasmJsInteropRestrictionsCheckerTest extends TestCase {
         @JsType(isNative = true)
         class MyNativeType {}
         public class Main<T> {
-          private static <T> T[] returnsTArray() { return null; }
           private static <T> T returnsT() { return null; }
           T t;
           public void test() {
             List<MyNativeType[]> list = null;
-            MyNativeType e = Main.<MyNativeType>returnsTArray()[0];
-            e = Main.<MyNativeType[]>returnsT()[0];
+            MyNativeType e = Main.<MyNativeType[]>returnsT()[0];
             e = new Main<MyNativeType[]>().t[0];
+          }
+        }
+        """);
+  }
+
+  public void testNativeJsTypeArrayObjectArrayConversionFails() {
+    assertWithInlineMessages(
+        "test.Main",
+        """
+        import java.util.ArrayList;
+        import java.util.List;
+        import java.util.function.Consumer;
+        import java.util.function.Supplier;
+        import jsinterop.annotations.*;
+        @JsType(isNative = true)
+        class MyNativeType {}
+        @JsEnum(isNative = true)
+        enum MyNativeJsEnum { A }
+        public class Main<T> {
+          T[] tArray;
+          List<T[]> tArrayList;
+          private static <T> T[] returnsTArray() { return null; }
+          private static <T> void acceptsTArray(T[] arr) {}
+          private static void acceptsObjectArray(Object[] arr) {}
+          private static void acceptsObjectVarargs(Object... args) {}
+          private static <T extends MyNativeType> void testBoundedTypeVariable(T[] ts) {
+            Object[] objs = ts;
+        > Error: Native JsType 'T[]' cannot be assigned to 'Object[]'.
+          }
+          public void test() {
+            MyNativeType[] nativeArr = null;
+            MyNativeType[][] nativeArr2d = null;
+            Object[] objArr = nativeArr;
+        > Error: Native JsType 'MyNativeType[]' cannot be assigned to 'Object[]'.
+            objArr = nativeArr2d;
+        > Error: Native JsType 'MyNativeType[][]' cannot be assigned to 'Object[]'.
+            Object[][] objArr2d = nativeArr2d;
+        > Error: Native JsType 'MyNativeType[][]' cannot be assigned to 'Object[][]'.
+            acceptsObjectArray(nativeArr);
+        > Error: Native JsType 'MyNativeType[]' cannot be assigned to 'Object[]'.
+            acceptsTArray(nativeArr);
+        > Error: Native JsType 'MyNativeType[]' cannot be assigned to 'T[]'.
+            acceptsObjectVarargs(nativeArr);
+        > Error: Native JsType 'MyNativeType[]' cannot be assigned to 'Object[]'.
+            // Passing as a single Object vararg (wrapped in Object[]) is allowed.
+            acceptsObjectVarargs((Object) nativeArr);
+            Object[] castToObjArr = (Object[]) nativeArr;
+        > Error: Native JsType 'MyNativeType[]' cannot be cast to 'Object[]'.
+            MyNativeType[] castFromObjArr = (MyNativeType[]) objArr;
+        > Error: 'Object[]' cannot be cast to native JsType 'MyNativeType[]'.
+            MyNativeType[][] cast2dFromObjArr = (MyNativeType[][]) objArr;
+        > Error: 'Object[]' cannot be cast to native JsType 'MyNativeType[][]'.
+            Main.<MyNativeType>returnsTArray();
+        > Error: Returned type in call to method 'MyNativeType[] Main.returnsTArray()' cannot be of type 'MyNativeType[]'.
+            MyNativeType e = Main.<MyNativeType>returnsTArray()[0];
+        > Error: Native JsType 'MyNativeType[]' cannot be assigned to 'T[]'.
+        > Error: Returned type in call to method 'MyNativeType[] Main.returnsTArray()' cannot be of type 'MyNativeType[]'.
+            e = new Main<MyNativeType>().tArray[0];
+        > Error: Native JsType 'MyNativeType[]' cannot be assigned to 'T[]'.
+        > Error: Reference to field 'Main<MyNativeType>.tArray' cannot be of type 'MyNativeType[]'.
+            List<MyNativeType[]> list = new Main<MyNativeType>().tArrayList;
+        > Error: Reference to field 'Main<MyNativeType>.tArrayList' cannot be of type 'List<MyNativeType[]>'.
+            List<Object[]> objArrList = null;
+            objArrList.add(nativeArr);
+        > Error: Native JsType 'MyNativeType[]' cannot be assigned to 'Object[]'.
+            Supplier<Object[]> supplier = () -> nativeArr;
+        > Error: Native JsType 'MyNativeType[]' cannot be assigned to 'Object[]'.
+            List<? extends Object[]> wildcardObjArrs = new ArrayList<MyNativeType[]>();
+        > Error: 'ArrayList<MyNativeType[]>' cannot be assigned to 'List<?>'.
+            Consumer<? super MyNativeType[]> wildcardConsumer = (Consumer<Object[]>) arr -> {};
+        > Error: 'Consumer<Object[]>' cannot be assigned to 'Consumer<?>'.
+            MyNativeJsEnum[] nativeJsEnumArr = null;
+            objArr = nativeJsEnumArr;
+        > Error: Native JsType 'MyNativeJsEnum[]' cannot be assigned to 'Object[]'.
+            nativeJsEnumArr = (MyNativeJsEnum[]) objArr;
+        > Error: 'Object[]' cannot be cast to native JsType 'MyNativeJsEnum[]'.
+          }
+          interface Base {
+            Object[] get();
+          }
+          abstract static class Sub implements Base {
+            @Override
+            public abstract MyNativeType[] get();
+        > Error: Method 'MyNativeType[] Sub.get()' cannot override method 'Object[] Base.get()' with a native JsType array return type.
+          }
+          interface GenericBase<T> {
+            T[] get();
+          }
+          abstract static class GenericSub implements GenericBase<MyNativeType> {
+            @Override
+            public abstract MyNativeType[] get();
+        > Error: Method 'MyNativeType[] GenericSub.get()' cannot override method 'T[] GenericBase.get()' with a native JsType array return type.
           }
         }
         """);

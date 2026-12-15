@@ -180,12 +180,10 @@ public class Main {
     assertEquals("1", array[0]);
   }
 
+  // In Wasm, Java Object[] and native JsType arrays have different representations and are not
+  // interchangeable.
+  @Wasm("nop")
   private static void testJsTypeArray_objectArrayInterchangeability() {
-    // In Wasm, Java Object[] and native JsType arrays have different representations and are not
-    // interchangeable.
-    if (isWasm()) {
-      return;
-    }
     Object[] objArray = new Object[1];
 
     SimpleJsTypeWithProperty[][][] array = (SimpleJsTypeWithProperty[][][]) objArray;
