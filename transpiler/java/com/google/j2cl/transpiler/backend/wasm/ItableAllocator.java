@@ -140,8 +140,7 @@ public class ItableAllocator<T> {
       // - Are already assigned to this index, AND:
       // - Are not part of the same inheritance chain.
       // If there are no such interfaces, then the index can be assigned to this interface.
-      if (Sets.intersection(
-              classesByFieldindex.get(index), classesByInterface.get(interfaceToAssign))
+      if (intersection(classesByFieldindex.get(index), classesByInterface.get(interfaceToAssign))
           .stream()
           .flatMap(c -> implementedInterfacesByClass.get(c).stream())
           .distinct()
@@ -153,6 +152,19 @@ public class ItableAllocator<T> {
     // Couldn't find an index that is not conflicting, hence return a new index and implicitly
     // increment the size of the itable.
     return itableSize;
+  }
+
+  /**
+   * Returns a view of the intersection of {@code set1} and {@code set2}.
+   *
+   * <p>{@link Sets#intersection} iterates over its first argument checking whether each element is
+   * contained in the second, so the smaller set is passed first. As a consequence, the iteration
+   * order of the returned view is that of the smaller set.
+   */
+  private static <T> Set<T> intersection(Set<T> set1, Set<T> set2) {
+    return set1.size() <= set2.size()
+        ? Sets.intersection(set1, set2)
+        : Sets.intersection(set2, set1);
   }
 
   /**
