@@ -987,6 +987,10 @@ public final class AstUtils {
                     .setJsName(fieldDescriptor.getSimpleJsName())
                     .build()
                 : JsInfo.NONE)
+        .setDeclarationDescriptor(
+            fieldDescriptor.isDeclaration()
+                ? null
+                : getSetterMethodDescriptor(fieldDescriptor.getDeclarationDescriptor()))
         .build();
   }
 
@@ -1002,6 +1006,13 @@ public final class AstUtils {
                     .setJsName(fieldDescriptor.getSimpleJsName())
                     .build()
                 : JsInfo.NONE)
+        // A getter of a field accessed through a parameterized type, e.g. `T value` read as
+        // `holder.value` with `Holder<String>`, is a specialization of the getter of the declared
+        // field, so that it refers to the same method as the one synthesized for the declaration.
+        .setDeclarationDescriptor(
+            fieldDescriptor.isDeclaration()
+                ? null
+                : getGetterMethodDescriptor(fieldDescriptor.getDeclarationDescriptor()))
         .build();
   }
 

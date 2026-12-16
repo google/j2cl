@@ -56,6 +56,7 @@ public class Main {
     testVariableExternCollision();
     testAliasExternCollision();
     testNotNullAssertion();
+    testGenericNativeField();
   }
 
   @JsType(isNative = true, namespace = "jstypenative")
@@ -754,4 +755,41 @@ public class Main {
 
   @JsProperty(namespace = JsPackage.GLOBAL, name = "undefined")
   private static native NativeObject getUndefinedAsNativeObject();
+
+  @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Object")
+  static class GenericNativeHolder<T> {
+    public T value;
+  }
+
+  private static <T> T roundTripThroughNativeField(T value) {
+    GenericNativeHolder<T> holder = new GenericNativeHolder<>();
+    holder.value = value;
+    return holder.value;
+  }
+
+  private static void testGenericNativeField() {
+    // Reads and writes of a native field whose type is a type variable, through parameterized
+    // types.
+    GenericNativeHolder<String> stringHolder = new GenericNativeHolder<>();
+    assertTrue(stringHolder.value == null);
+    stringHolder.value = "abc";
+    assertEquals("abc", stringHolder.value);
+    assertEquals(3, stringHolder.value.length());
+
+    GenericNativeHolder<Double> doubleHolder = new GenericNativeHolder<>();
+    doubleHolder.value = 1.5;
+    assertTrue(doubleHolder.value + 1 == 2.5);
+
+    GenericNativeHolder<NativeObject> nativeHolder = new GenericNativeHolder<>();
+    NativeObject nativeObject = new NativeObject();
+    nativeHolder.value = nativeObject;
+    assertTrue(nativeHolder.value == nativeObject);
+
+    GenericNativeHolder<Object> objectHolder = new GenericNativeHolder<>();
+    Object object = new Object();
+    objectHolder.value = object;
+    assertTrue(objectHolder.value == object);
+
+    assertEquals("xyz", roundTripThroughNativeField("xyz"));
+  }
 }
