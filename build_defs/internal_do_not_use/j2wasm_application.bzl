@@ -406,9 +406,17 @@ _j2wasm_application = rule(
 # Configures the application (and transitively its deps) with experimental_emulate_j2wasm enabled
 # so that j2cl_library deps are transpiled to Wasm.
 _emulate_j2wasm_transition = transition(
-    implementation = lambda *_: {"//build_defs/internal_do_not_use:experimental_emulate_j2wasm": True},
+    implementation = lambda *_: {
+        "//build_defs/internal_do_not_use:experimental_emulate_j2wasm": True,
+        # There is currently no Kotlin -> Wasm pipeline, so we much disable J2KT when j2cl_library
+        # targets are used in a J2Wasm app.
+        "//:j2kt_web_environment": "disabled",
+    },
     inputs = [],
-    outputs = ["//build_defs/internal_do_not_use:experimental_emulate_j2wasm"],
+    outputs = [
+        "//build_defs/internal_do_not_use:experimental_emulate_j2wasm",
+        "//:j2kt_web_environment",
+    ],
 )
 
 _j2wasm_application_with_j2cl_jsinterop = rule(
