@@ -45,6 +45,7 @@ public class Main {
     testCaptures_anonymous();
     testCaptures_uninitializedNotObservable();
     testCaptures_fieldReferences();
+    testCaptures_memberOfAnonymousInstantiatedBeforeDeclaration();
   }
 
   private static void testVariableCapture() {
@@ -524,5 +525,40 @@ public class Main {
     }
 
     assertEquals("Outer", new Outer().new Inner().outerName());
+  }
+
+  interface ObjectSource {
+    Object get();
+  }
+
+  interface ObjectSourceFactory {
+    ObjectSource create();
+  }
+
+  private static void testCaptures_memberOfAnonymousInstantiatedBeforeDeclaration() {
+    final Object captured = new Object();
+    ObjectSourceFactory factory =
+        new ObjectSourceFactory() {
+          @Override
+          public ObjectSource create() {
+            return new ObjectSource() {
+              // Inner captures `captured`, but that is only discovered when Inner is traversed,
+              // after this class.
+              final Inner inner = new Inner();
+
+              @Override
+              public Object get() {
+                return inner.get();
+              }
+            };
+          }
+
+          class Inner {
+            Object get() {
+              return captured;
+            }
+          }
+        };
+    assertTrue(factory.create().get() == captured);
   }
 }
