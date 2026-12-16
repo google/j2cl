@@ -17,6 +17,7 @@ package jstypecastsinstanceof;
 
 import javaemul.internal.annotations.UncheckedCast;
 import javaemul.internal.annotations.Wasm;
+import jsinterop.annotations.JsOverlay;
 import jsinterop.annotations.JsPackage;
 import jsinterop.annotations.JsType;
 
@@ -26,6 +27,17 @@ public class CastToNativeType {
 
   @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Object")
   public static class NativeObject<K, V> {}
+
+  @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Iterable")
+  public interface NativeInterface {}
+
+  @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Iterable")
+  public interface NativeInterfaceWithCustomIsInstance {
+    @JsOverlay
+    static boolean $isInstance(NativeObject<?, ?> o) {
+      return o != null;
+    }
+  }
 
   @SuppressWarnings({"unused", "rawtypes", "unchecked"})
   public void test() {
@@ -39,6 +51,9 @@ public class CastToNativeType {
     NativeObject<String, Object>[] h = (NativeObject<String, Object>[]) a;
 
     NativeJsType i = (NativeJsType) null;
+
+    NativeInterface j = (NativeInterface) a;
+    NativeInterfaceWithCustomIsInstance k = (NativeInterfaceWithCustomIsInstance) a;
   }
 
   @SuppressWarnings({"unused", "rawtypes"})
@@ -65,6 +80,7 @@ public class CastToNativeType {
     c = a instanceof NativeJsType[];
     c = a instanceof NativeObject;
     c = a instanceof NativeObject[];
+    c = a instanceof NativeInterfaceWithCustomIsInstance;
   }
 
   @SuppressWarnings("unused")

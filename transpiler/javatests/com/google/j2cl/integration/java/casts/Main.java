@@ -16,6 +16,8 @@
 package casts;
 
 import static com.google.j2cl.integration.testing.Asserts.assertEquals;
+import static com.google.j2cl.integration.testing.Asserts.assertNull;
+import static com.google.j2cl.integration.testing.Asserts.assertSame;
 import static com.google.j2cl.integration.testing.Asserts.assertThrowsClassCastException;
 import static com.google.j2cl.integration.testing.Asserts.assertTrue;
 import static com.google.j2cl.integration.testing.Asserts.fail;
@@ -28,6 +30,7 @@ import com.google.j2cl.integration.testing.J2ktIncompatible;
 import java.io.Serializable;
 import javaemul.internal.annotations.Wasm;
 import jsinterop.annotations.JsFunction;
+import jsinterop.annotations.JsOverlay;
 import jsinterop.annotations.JsPackage;
 import jsinterop.annotations.JsType;
 
@@ -38,6 +41,7 @@ public class Main {
     testCasts_generics(0L, 0L);
     testCasts_typeVariableWithNativeBound();
     testCasts_parameterizedNativeType();
+    testCasts_nativeInterfaceWithCustomIsInstance();
     testCasts_exceptionMessages();
     testCasts_exceptionMessages_jsType();
     testCasts_erasureCastOnThrow();
@@ -561,6 +565,34 @@ public class Main {
 
     Object os = new NativeMap[0];
     assertTrue(os instanceof NativeMap[]);
+  }
+
+  @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "*")
+  private interface JsAny {}
+
+  @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Iterable")
+  private interface NativeInterfaceWithCustomIsInstance {
+    @JsOverlay
+    static boolean $isInstance(JsAny o) {
+      return (Object) o instanceof String;
+    }
+  }
+
+  // TODO(b/596160463): Support custom $isInstance casts in Wasm.
+  @Wasm("nop")
+  private static void testCasts_nativeInterfaceWithCustomIsInstance() {
+    if (isJvm() || isJ2Kt()) {
+      return;
+    }
+
+    Object object = "string";
+    assertSame(object, (NativeInterfaceWithCustomIsInstance) object);
+    assertNull((NativeInterfaceWithCustomIsInstance) null);
+    assertThrowsClassCastException(
+        () -> {
+          var unused = (NativeInterfaceWithCustomIsInstance) new Object();
+        },
+        "Iterable");
   }
 
   private static class Foo {}

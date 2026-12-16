@@ -272,10 +272,8 @@ public abstract non-sealed class DeclaredTypeDescriptor extends TypeDescriptor {
     return getTypeDeclaration().hasOverlayImplementationType();
   }
 
-  @Memoized
   public boolean hasCustomIsInstanceMethod() {
-    return getDeclaredMethodDescriptors().stream()
-        .anyMatch(MethodDescriptor::isCustomIsInstanceMethod);
+    return getTypeDeclaration().hasCustomIsInstanceMethod();
   }
 
   @Override

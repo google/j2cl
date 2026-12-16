@@ -1,0 +1,29 @@
+goog.module('jstypecastsinstanceof.CastToNativeType.NativeInterfaceWithCustomIsInstance.$Overlay$impl');
+
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let $Equality = goog.forwardDeclare('nativebootstrap.Equality$impl');
+
+/** @nodts */
+class $Overlay {
+ /** @nodts @nosideeffects @return {boolean} */
+ static $isInstance(/** Object<?, ?> */ o) {
+  $Overlay.$clinit();
+  return !$Equality.$same(o, null);
+ }
+ /** @nodts */
+ static $clinit() {
+  $Overlay.$clinit = () =>{};
+  $Overlay.$loadModules();
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  $Equality = goog.module.get('nativebootstrap.Equality$impl');
+ }
+}
+$Util.$setClassMetadataForInterface($Overlay, 'Iterable');
+
+exports = $Overlay;
+
+//# sourceMappingURL=CastToNativeType$NativeInterfaceWithCustomIsInstance$$Overlay.js.map

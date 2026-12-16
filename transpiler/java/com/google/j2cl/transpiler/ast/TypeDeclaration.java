@@ -427,7 +427,13 @@ public abstract class TypeDeclaration
       // value
       return true;
     }
-    return isNative() && isInterface();
+    return isNative() && isInterface() && !hasCustomIsInstanceMethod();
+  }
+
+  @Memoized
+  public boolean hasCustomIsInstanceMethod() {
+    return getDeclaredMethodDescriptors().stream()
+        .anyMatch(MethodDescriptor::isCustomIsInstanceMethod);
   }
 
   /**

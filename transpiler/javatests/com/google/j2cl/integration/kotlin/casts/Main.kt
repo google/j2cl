@@ -16,6 +16,8 @@
 package casts
 
 import com.google.j2cl.integration.testing.Asserts.assertEquals
+import com.google.j2cl.integration.testing.Asserts.assertNull
+import com.google.j2cl.integration.testing.Asserts.assertSame
 import com.google.j2cl.integration.testing.Asserts.assertThrowsClassCastException
 import com.google.j2cl.integration.testing.Asserts.assertThrowsNullPointerException
 import com.google.j2cl.integration.testing.Asserts.assertTrue
@@ -23,6 +25,7 @@ import com.google.j2cl.integration.testing.TestUtils.isJvm
 import java.io.Serializable
 import javaemul.internal.annotations.Wasm
 import jsinterop.annotations.JsFunction
+import jsinterop.annotations.JsOverlay
 import jsinterop.annotations.JsPackage
 import jsinterop.annotations.JsType
 
@@ -31,6 +34,7 @@ fun main(vararg unused: String) {
   testCasts_generics<Any, Number>()
   testCasts_typeVariableWithNativeBound<NativeMap<String, String>>()
   testCasts_parameterizedNativeType()
+  testCasts_nativeInterfaceWithCustomIsInstance()
   testCasts_exceptionMessages()
   testCasts_exceptionMessages_jsType()
   testCasts_erasureCastOnThrow()
@@ -770,4 +774,31 @@ private fun testPrecedence() {
   val notString = 123
   assertEquals("bar", (if (false) foo else bar) as String)
   assertEquals("foo123", ("foo" + notString) as String)
+}
+
+@JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "*") private interface JsAny
+
+@JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Iterable")
+private interface NativeInterfaceWithCustomIsInstance {
+  companion object {
+    @JsOverlay @JvmStatic fun `$isInstance`(o: JsAny?): Boolean = (o as Any?) is String
+  }
+}
+
+// TODO(b/596160463): Support custom $isInstance casts in Wasm.
+@Wasm("nop")
+private fun testCasts_nativeInterfaceWithCustomIsInstance() {
+  if (isJvm()) {
+    return
+  }
+
+  val o: Any = "string"
+  assertSame(o, o as NativeInterfaceWithCustomIsInstance)
+  assertNull(null as NativeInterfaceWithCustomIsInstance?)
+  assertThrowsClassCastException(
+    {
+      val unused = Any() as NativeInterfaceWithCustomIsInstance
+    },
+    "Iterable",
+  )
 }

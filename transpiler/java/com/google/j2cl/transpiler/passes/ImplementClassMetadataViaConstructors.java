@@ -101,8 +101,10 @@ public class ImplementClassMetadataViaConstructors extends NormalizationPass {
 
     TypeDeclaration targetTypeDeclaration = type.getUnderlyingTypeDeclaration();
     if (targetTypeDeclaration.isJsFunctionInterface()
-        || (targetTypeDeclaration.isInterface() && targetTypeDeclaration.isNative())) {
-      // JsFunction and Native interfaces do not need class metadata.
+        || (targetTypeDeclaration.isInterface()
+            && targetTypeDeclaration.isNative()
+            && !targetTypeDeclaration.hasCustomIsInstanceMethod())) {
+      // JsFunction and Native interfaces without custom $isInstance do not need class metadata.
       return;
     }
 
@@ -129,7 +131,7 @@ public class ImplementClassMetadataViaConstructors extends NormalizationPass {
         if (!type.isJsEnum()) {
           return "$setClassMetadataForEnum";
         }
-        // fallthrough for JsEnum
+      // fallthrough for JsEnum
       case CLASS:
         return "$setClassMetadata";
     }

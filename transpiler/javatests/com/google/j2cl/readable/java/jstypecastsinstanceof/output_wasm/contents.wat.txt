@@ -17,6 +17,18 @@
 (global $$class@jstypecastsinstanceof.CastToNativeType.NativeObject.$Overlay (mut (ref null $java.lang.Class))
  (ref.null $java.lang.Class)
 )
+(global $$class-initialized@jstypecastsinstanceof.CastToNativeType.NativeInterface.$Overlay (mut i32)
+ (i32.const 0)
+)
+(global $$class@jstypecastsinstanceof.CastToNativeType.NativeInterface.$Overlay (mut (ref null $java.lang.Class))
+ (ref.null $java.lang.Class)
+)
+(global $$class-initialized@jstypecastsinstanceof.CastToNativeType.NativeInterfaceWithCustomIsInstance.$Overlay (mut i32)
+ (i32.const 0)
+)
+(global $$class@jstypecastsinstanceof.CastToNativeType.NativeInterfaceWithCustomIsInstance.$Overlay (mut (ref null $java.lang.Class))
+ (ref.null $java.lang.Class)
+)
 (global $$class-initialized@jstypecastsinstanceof.CastToTypeVariable.$Overlay (mut i32)
  (i32.const 0)
 )
@@ -83,6 +95,58 @@
   )
   (global.set $$class@jstypecastsinstanceof.CastToNativeType.NativeObject.$Overlay (call $m_createForClass__java_lang_String__java_lang_Class__java_lang_Class@java.lang.Class (call $$getString_|Object|__java_lang_String_<once>_@jstypecastsinstanceof.CastToNativeType.NativeObject.$Overlay.$StringLiterals )(ref.null $java.lang.Class)))
   (return (global.get $$class@jstypecastsinstanceof.CastToNativeType.NativeObject.$Overlay))
+ )
+)
+
+;;; void $Overlay.$clinit()
+(func $$clinit__void_<once>_@jstypecastsinstanceof.CastToNativeType.NativeInterface.$Overlay
+ (block
+  (if (global.get $$class-initialized@jstypecastsinstanceof.CastToNativeType.NativeInterface.$Overlay)
+   (then
+    (return )
+   )
+  )
+  (global.set $$class-initialized@jstypecastsinstanceof.CastToNativeType.NativeInterface.$Overlay (i32.const 1))
+ )
+)
+
+;;; Class<T> $Overlay.$getClassMetadata()
+(func $$getClassMetadata__java_lang_Class_<once>_@jstypecastsinstanceof.CastToNativeType.NativeInterface.$Overlay
+ (result (ref null $java.lang.Class))
+ (block
+  (if (i32.eqz (ref.is_null (global.get $$class@jstypecastsinstanceof.CastToNativeType.NativeInterface.$Overlay)))
+   (then
+    (return (global.get $$class@jstypecastsinstanceof.CastToNativeType.NativeInterface.$Overlay))
+   )
+  )
+  (global.set $$class@jstypecastsinstanceof.CastToNativeType.NativeInterface.$Overlay (call $m_createForInterface__java_lang_String__java_lang_Class@java.lang.Class (call $$getString_|Iterable|__java_lang_String_<once>_@jstypecastsinstanceof.CastToNativeType.NativeInterface.$Overlay.$StringLiterals )))
+  (return (global.get $$class@jstypecastsinstanceof.CastToNativeType.NativeInterface.$Overlay))
+ )
+)
+
+;;; void $Overlay.$clinit()
+(func $$clinit__void_<once>_@jstypecastsinstanceof.CastToNativeType.NativeInterfaceWithCustomIsInstance.$Overlay
+ (block
+  (if (global.get $$class-initialized@jstypecastsinstanceof.CastToNativeType.NativeInterfaceWithCustomIsInstance.$Overlay)
+   (then
+    (return )
+   )
+  )
+  (global.set $$class-initialized@jstypecastsinstanceof.CastToNativeType.NativeInterfaceWithCustomIsInstance.$Overlay (i32.const 1))
+ )
+)
+
+;;; Class<T> $Overlay.$getClassMetadata()
+(func $$getClassMetadata__java_lang_Class_<once>_@jstypecastsinstanceof.CastToNativeType.NativeInterfaceWithCustomIsInstance.$Overlay
+ (result (ref null $java.lang.Class))
+ (block
+  (if (i32.eqz (ref.is_null (global.get $$class@jstypecastsinstanceof.CastToNativeType.NativeInterfaceWithCustomIsInstance.$Overlay)))
+   (then
+    (return (global.get $$class@jstypecastsinstanceof.CastToNativeType.NativeInterfaceWithCustomIsInstance.$Overlay))
+   )
+  )
+  (global.set $$class@jstypecastsinstanceof.CastToNativeType.NativeInterfaceWithCustomIsInstance.$Overlay (call $m_createForInterface__java_lang_String__java_lang_Class@java.lang.Class (call $$getString_|Iterable|__java_lang_String_<once>_@jstypecastsinstanceof.CastToNativeType.NativeInterface.$Overlay.$StringLiterals )))
+  (return (global.get $$class@jstypecastsinstanceof.CastToNativeType.NativeInterfaceWithCustomIsInstance.$Overlay))
  )
 )
 
@@ -160,6 +224,8 @@
  (local $g (ref null extern))
  (local $h (ref null extern))
  (local $i (ref null extern))
+ (local $j (ref null extern))
+ (local $k (ref null extern))
  (local $this (ref null $jstypecastsinstanceof.CastToNativeType))
  (local.set $this (ref.cast (ref $jstypecastsinstanceof.CastToNativeType) (local.get $this.untyped)))
  (block
@@ -171,6 +237,8 @@
   (local.set $g (call $m_toJs__java_lang_Object__javaemul_internal_WasmExtern@java.lang.Object (local.get $a)))
   (local.set $h (call $m_toJs__java_lang_Object__javaemul_internal_WasmExtern@java.lang.Object (local.get $a)))
   (local.set $i (ref.null extern))
+  (local.set $j (call $m_toJs__java_lang_Object__javaemul_internal_WasmExtern@java.lang.Object (local.get $a)))
+  (local.set $k (call $m_toJs__java_lang_Object__javaemul_internal_WasmExtern@java.lang.Object (local.get $a)))
  )
 )
 (elem declare func $m_test__void@jstypecastsinstanceof.CastToNativeType)

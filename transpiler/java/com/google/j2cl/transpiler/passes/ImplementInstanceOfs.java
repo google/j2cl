@@ -41,17 +41,17 @@ public class ImplementInstanceOfs extends NormalizationPass {
 
   @Override
   public void applyTo(Type type) {
-      if (type.getUnderlyingTypeDeclaration().isNoopCast()
-          || type.getUnderlyingTypeDeclaration().isJsFunctionInterface()) {
+    if (type.getUnderlyingTypeDeclaration().isNoopCast()
+        || type.getUnderlyingTypeDeclaration().isJsFunctionInterface()) {
       // isInstance for JsFunction interfaces is implemented in the runtime object
       // vmboostrap.JavaScriptFunction, so there is no need to generate any of these methods in
       // the overlay.
       return;
-      }
+    }
 
-      synthesizeMarkImplementor(type);
-      synthesizeIsInstanceMethod(type);
-      synthesizeMarkImplementorCalls(type);
+    synthesizeMarkImplementor(type);
+    synthesizeIsInstanceMethod(type);
+    synthesizeMarkImplementorCalls(type);
   }
 
   /**
@@ -79,7 +79,7 @@ public class ImplementInstanceOfs extends NormalizationPass {
 
       for (DeclaredTypeDescriptor interfaceTypeDescriptor :
           type.getSuperInterfaceTypeDescriptors()) {
-        if (interfaceTypeDescriptor.isNoopCast()) {
+        if (interfaceTypeDescriptor.isNative()) {
           continue;
         }
         // Interface.$markImplementor(Type);

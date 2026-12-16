@@ -17,6 +17,7 @@ package jstypecastsinstanceof
 
 import javaemul.internal.annotations.UncheckedCast
 import javaemul.internal.annotations.Wasm
+import jsinterop.annotations.JsOverlay
 import jsinterop.annotations.JsPackage
 import jsinterop.annotations.JsType
 
@@ -25,6 +26,16 @@ class CastToNativeType {
 
   @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Object")
   class NativeObject<K, V> {}
+
+  @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Iterable")
+  interface NativeInterface
+
+  @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Iterable")
+  interface NativeInterfaceWithCustomIsInstance {
+    companion object {
+      @JsOverlay @JvmStatic fun `$isInstance`(o: NativeObject<*, *>?): Boolean = o != null
+    }
+  }
 
   @Suppress("UNCHECKED_CAST")
   fun test() {
@@ -44,6 +55,9 @@ class CastToNativeType {
     val ii = i as Array<NativeObject<String, Any?>>
 
     val j = null as NativeJsType?
+
+    val k = a as NativeInterface
+    val l = a as NativeInterfaceWithCustomIsInstance
   }
 
   private fun testUncheckedCast() {
@@ -67,6 +81,8 @@ class CastToNativeType {
     val gg = g is NativeObject<*, *>
     val j: Any = NativeJsType()
     val jj = (j as Array<*>).isArrayOf<NativeObject<*, *>>()
+    val k: Any = NativeJsType()
+    val kk = k is NativeInterfaceWithCustomIsInstance
   }
 
   private fun testInstanceOfNonNative() {
