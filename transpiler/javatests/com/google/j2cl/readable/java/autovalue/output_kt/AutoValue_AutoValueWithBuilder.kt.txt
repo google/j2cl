@@ -63,7 +63,7 @@ class AutoValue_AutoValueWithBuilder: AutoValueWithBuilder {
    return true
   }
   if (o is AutoValueWithBuilder) {
-   val that: AutoValueWithBuilder? = o as AutoValueWithBuilder?
+   val that: AutoValueWithBuilder? = o
    return this.booleanField == that!!.getBooleanField() && (if (this.nullableField == null) that.getNullableField() == null else this.nullableField.equals(
     that.getNullableField() as Any?,
    )) && this.optionalField!!.equals(

@@ -353,7 +353,7 @@ open class NotNullAssertionProblems {
   @JvmField
   internal var defaultValue: V = null as V
   
-  internal open fun f(): V = (if (true) this.defaultValue else this.defaultValue) as V
+  internal open fun f(): V = (if (true) this.defaultValue else this.defaultValue)
  }
  
  fun interface Supplier<V> {

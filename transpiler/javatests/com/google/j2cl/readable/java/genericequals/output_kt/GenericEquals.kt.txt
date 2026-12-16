@@ -42,7 +42,7 @@ open class GenericEquals<T> {
   if (!(obj is GenericEquals<*>)) {
    return false
   }
-  val other: GenericEquals<*>? = obj as GenericEquals<*>?
+  val other: GenericEquals<*>? = obj
   return this.value!!.equals(
    other!!.value,
   )

@@ -92,7 +92,7 @@ open class IntersectionTypeTest<U> {
   internal fun <T> cast2(s: Any?): Getable<Comparable<T & Any>?>? = s.let { it as Getable<Comparable<T & Any>?>?; it as Setable?; it }
   
   @JvmStatic
-  internal fun method(): Cmp? = (Cmp { 1 }).let { it as Cmp; it as Serial; it }
+  internal fun method(): Cmp? = (Cmp { 1 }).let { it; it as Serial; it }
   
   @JvmStatic
   internal fun method2(): Cmp2<Any?>? = Cmp2 { a: Int -> 1 } as Cmp2<Any?>?

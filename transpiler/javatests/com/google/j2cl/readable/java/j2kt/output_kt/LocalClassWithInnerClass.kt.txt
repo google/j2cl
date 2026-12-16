@@ -150,7 +150,7 @@ open class LocalClassWithInnerClass {
    val outsideDeep: GenericLocal<String>.GenericInner<M>.DeepNested<T> = outsideGeneric.DeepNested<T>(t)
    return (if (outsideDeep.d.equals(t) && outsideGeneric.getI().equals(
     outside.getM(),
-   )) outside else outsideGeneric) as Any
+   )) outside else outsideGeneric)
   }
   
   companion object {

@@ -80,12 +80,12 @@ internal open class bar internal constructor() {
 internal open class Other<T> internal constructor() {
  init {
   val T_1: Int = 3
-  val o: Other<T>? = null as Other<T>?
+  val o: Other<T>? = null
  }
  
  internal open fun <T_2> m(): T_2 {
   val T_1: Int = 5
-  val o: Other<T_2>? = null as Other<T_2>?
+  val o: Other<T_2>? = null
   return null as T_2
  }
 }
@@ -96,7 +96,7 @@ internal open class T<T: Number?> internal constructor() {
  internal open fun n(): T {
   val t: T? = collisions.T<T>().m()
   t!!.toByte()
-  return t as T
+  return t
  }
  
  internal open fun o() {

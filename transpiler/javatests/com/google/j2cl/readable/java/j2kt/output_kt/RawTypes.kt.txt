@@ -43,7 +43,7 @@ open class RawTypes {
  
  internal open fun returnsRaw(parent: RawTypes.RecursiveChild<*>): RawTypes.Parent<Any> = this.toParent(
   this.copy(
-   parent as RawTypes.RecursiveChild</* capture#1-of */ out RawTypes.RecursiveChild<*>>,
+   parent,
   ) as RawTypes.RecursiveChild</* capture#2-of */ out RawTypes.RecursiveChild<*>>,
  ) as RawTypes.Parent<Any>
  

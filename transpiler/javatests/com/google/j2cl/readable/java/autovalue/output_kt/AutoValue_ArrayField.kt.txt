@@ -50,7 +50,7 @@ class AutoValue_ArrayField: ArrayField {
    return true
   }
   if (o is ArrayField) {
-   val that: ArrayField? = o as ArrayField?
+   val that: ArrayField? = o
    return Arrays.equals(
     this.arrayField,
     if (that is AutoValue_ArrayField) (that as AutoValue_ArrayField?)!!.arrayField else that!!.getArrayField(),

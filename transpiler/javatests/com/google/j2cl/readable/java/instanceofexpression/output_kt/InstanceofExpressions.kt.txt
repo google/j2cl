@@ -117,7 +117,7 @@ open class InstanceofExpressions {
   if (!run {
    val exp: Any = Any()
    exp is String && run {
-    s = exp as String
+    s = exp
     true
    }
   } || s!!.length == 2) {
@@ -127,7 +127,7 @@ open class InstanceofExpressions {
   if (run {
    val exp_1: Any = Any()
    exp_1 is Int && run {
-    i = exp_1 as Int
+    i = exp_1
     i.toInt() == 2
    }
   }) {
@@ -137,7 +137,7 @@ open class InstanceofExpressions {
   if (!run {
    val exp_2: Any = Any()
    exp_2 is Number && run {
-    n = exp_2 as Number
+    n = exp_2
     true
    }
   }) {
@@ -147,7 +147,7 @@ open class InstanceofExpressions {
   }
   val serializable: Serializable? = null
   if (serializable is Appendable && run {
-   val `_`: Appendable = serializable as Appendable
+   val `_`: Appendable = serializable
    true
   }) {
    return
@@ -165,7 +165,7 @@ open class InstanceofExpressions {
   val o: Any = Any()
   var s: String? = null
   if (o is String && run {
-   s = o as String
+   s = o
    true
   }) {
    s = "" + s + "!"
@@ -183,7 +183,7 @@ open class InstanceofExpressions {
     if (run {
      val exp: Any? = InstanceofInFieldInitializer.o
      exp is String && run {
-      s = exp as String
+      s = exp
       true
      }
     }) s!!.length else 0
@@ -198,7 +198,7 @@ open class InstanceofExpressions {
    run {
     var s: String? = null
     if (o is String && run {
-     s = o as String
+     s = o
      true
     }) s!!.length else 0
    },

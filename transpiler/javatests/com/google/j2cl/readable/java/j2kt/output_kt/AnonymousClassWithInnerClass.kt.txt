@@ -153,10 +153,10 @@ open class AnonymousClassWithInnerClass {
     val nullableLocal = nullableField
     nullableField = param
     if (unknown is Inner && run {
-     val patterned = unknown as Inner
+     val patterned = unknown
      patterned.selfViaThis() === patterned
     }) {
-     val casted = unknown as Inner
+     val casted = unknown
      return casted.selfViaThis()
     }
     return (if (nullableLocal != null) nullableLocal else nonNullLocal)

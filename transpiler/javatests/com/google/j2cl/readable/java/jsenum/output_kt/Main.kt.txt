@@ -294,7 +294,7 @@ open class Main {
    nestedArr[0] = arrayOf<IntJsEnum?>(IntJsEnum.TWENTY)
    val arrayWithNull: Array<IntJsEnum?> = arrayOf<IntJsEnum?>(null)
    arrayWithNull[0] = null
-   val list: List<IntJsEnum?> = ArrayList<IntJsEnum>() as List<IntJsEnum?>
+   val list: List<IntJsEnum?> = ArrayList<IntJsEnum>()
    obj = list.toArray()
    Main.nonNativeJsEnumVarargs(
     IntJsEnum.MINUSONE,
@@ -358,13 +358,13 @@ open class Main {
    val o: Any = ComparableJsEnum.ONE
    var e: ComparableJsEnum? = null
    if (o is ComparableJsEnum && run {
-    e = o as ComparableJsEnum
+    e = o
     true
    }) {
     val v: Int = e!!.getValue()
    }
    if (o is ComparableJsEnum) {
-    val e_1: ComparableJsEnum? = o as ComparableJsEnum?
+    val e_1: ComparableJsEnum? = o
     val v_1: Int = e_1!!.getValue()
    }
   }
@@ -376,7 +376,7 @@ open class Main {
     StringJsEnum.ONE,
    )
    if (o is JsEnumRecord && run {
-    val patternJsEnumRecord: JsEnumRecord = o as JsEnumRecord
+    val patternJsEnumRecord: JsEnumRecord = o
     val `_`: ComparableJsEnum? = patternJsEnumRecord.comparable
     val __1: StringJsEnum? = patternJsEnumRecord.string
     true
@@ -384,7 +384,7 @@ open class Main {
    var c: ComparableJsEnum? = null
    var s: StringJsEnum? = null
    if (o is JsEnumRecord && run {
-    val patternJsEnumRecord_1: JsEnumRecord = o as JsEnumRecord
+    val patternJsEnumRecord_1: JsEnumRecord = o
     c = patternJsEnumRecord_1.comparable
     s = patternJsEnumRecord_1.string
     true
@@ -393,26 +393,26 @@ open class Main {
     val value: String? = s!!.getValue()
    }
    if (o is JsEnumRecord && run {
-    val patternJsEnumRecord_2: JsEnumRecord = o as JsEnumRecord
+    val patternJsEnumRecord_2: JsEnumRecord = o
     val c_1: ComparableJsEnum? = patternJsEnumRecord_2.comparable
     val s_1: StringJsEnum? = patternJsEnumRecord_2.string
     c_1 === ComparableJsEnum.ONE
    }) {}
    when (o) {
     is JsEnumRecord if run {
-     val patternJsEnumRecord_3: JsEnumRecord = o as JsEnumRecord
+     val patternJsEnumRecord_3: JsEnumRecord = o
      val c_2: ComparableJsEnum? = patternJsEnumRecord_3.comparable
      val __3: StringJsEnum? = patternJsEnumRecord_3.string
      c_2 === ComparableJsEnum.ZERO
     } -> {}
     is JsEnumRecord if run {
-     val patternJsEnumRecord_4: JsEnumRecord = o as JsEnumRecord
+     val patternJsEnumRecord_4: JsEnumRecord = o
      val __5: ComparableJsEnum? = patternJsEnumRecord_4.comparable
      val s_2: StringJsEnum? = patternJsEnumRecord_4.string
      s_2 === StringJsEnum.THREE
     } -> {}
     is JsEnumRecord if run {
-     val patternJsEnumRecord_5: JsEnumRecord = o as JsEnumRecord
+     val patternJsEnumRecord_5: JsEnumRecord = o
      val __7: ComparableJsEnum? = patternJsEnumRecord_5.comparable
      val __8: StringJsEnum? = patternJsEnumRecord_5.string
      true
@@ -425,18 +425,18 @@ open class Main {
   fun testOptimizedCast() {
    val o: Any = ComparableJsEnum.ONE
    if (o is ComparableJsEnum) {
-    val e: ComparableJsEnum? = o as ComparableJsEnum?
+    val e: ComparableJsEnum? = o
    }
    val x: ComparableJsEnum = ComparableJsEnum.ONE
    if (x is ComparableJsEnum) {
-    val y: ComparableJsEnum? = x as ComparableJsEnum?
+    val y: ComparableJsEnum? = x
    }
   }
   
   @JvmStatic
   fun testSwitchOnIntersection(o: Any?) {
    when (o.let { it as ComparableJsEnum?; it as Comparable<ComparableJsEnum>?; it }!!) {
-    ComparableJsEnum.ZERO.let { it as ComparableJsEnum; it as Comparable<ComparableJsEnum>; it } -> {}
+    ComparableJsEnum.ZERO.let { it; it as Comparable<ComparableJsEnum>; it } -> {}
     else -> {}
    }
   }

@@ -80,16 +80,16 @@ open class NullabilityConversion {
    open class LowerWildcardToSimple {
     companion object {
      @JvmStatic
-     fun nullableToNullable(supplier: Supplier<in Child?>): Parent? = supplier.get() as Parent?
+     fun nullableToNullable(supplier: Supplier<in Child?>): Parent? = supplier.get()
      
      @JvmStatic
-     fun nullableToNonNull(supplier: Supplier<in Child?>): Parent = supplier.get()!! as Parent
+     fun nullableToNonNull(supplier: Supplier<in Child?>): Parent = supplier.get()!!
      
      @JvmStatic
-     fun nonNullToNullable(supplier: Supplier<in Child>): Parent? = supplier.get() as Parent?
+     fun nonNullToNullable(supplier: Supplier<in Child>): Parent? = supplier.get()
      
      @JvmStatic
-     fun nonNullToNonNull(supplier: Supplier<in Child>): Parent = supplier.get()!! as Parent
+     fun nonNullToNonNull(supplier: Supplier<in Child>): Parent = supplier.get()!!
     }
    }
    
@@ -336,13 +336,13 @@ open class NullabilityConversion {
     open class SimpleLowerWildcardToUpperWildcard {
      companion object {
       @JvmStatic
-      fun nullableToNullable(it: Generic<in Child?>): Generic<*> = it as Generic<*>
+      fun nullableToNullable(it: Generic<in Child?>): Generic<*> = it
       
       @JvmStatic
       fun nullableToNonNull(it: Generic<in Child?>): Generic<out Parent> = it as Generic<out Parent>
       
       @JvmStatic
-      fun nonNullToNullable(it: Generic<in Child>): Generic<*> = it as Generic<*>
+      fun nonNullToNullable(it: Generic<in Child>): Generic<*> = it
       
       @JvmStatic
       fun nonNullToNonNull(it: Generic<in Child>): Generic<out Parent> = it as Generic<out Parent>
@@ -529,7 +529,7 @@ open class NullabilityConversion {
      try {
       throw RuntimeException()
      } catch (e: ExceptionNonNull1) {
-      return e as Supplier<Child>
+      return e
      } catch (e: ExceptionNullable1) {
       return e as Supplier<Child>
      }
@@ -542,7 +542,7 @@ open class NullabilityConversion {
      } catch (e: ExceptionNonNull1) {
       return e as Supplier<Child?>
      } catch (e: ExceptionNullable1) {
-      return e as Supplier<Child?>
+      return e
      }
     }
     

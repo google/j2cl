@@ -72,7 +72,7 @@ class AutoValue_SimpleAutoValue: SimpleAutoValue {
    return true
   }
   if (o is SimpleAutoValue) {
-   val that: SimpleAutoValue? = o as SimpleAutoValue?
+   val that: SimpleAutoValue? = o
    return this.intField == that!!.getIntField() && this.booleanField == that.getBooleanField() && this.stringField!!.equals(
     that.getStringField(),
    ) && this.doubleField!!.equals(

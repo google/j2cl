@@ -47,7 +47,7 @@ open class DefaultNotNullable {
  
  private var f5: List<String>? = ArrayList<String>()
  
- private var f6: List<String?> = ArrayList<String>() as List<String?>
+ private var f6: List<String?> = ArrayList<String>()
  
  private var f7: List<String?>? = null
  
@@ -86,13 +86,13 @@ open class DefaultNotNullable {
  internal open fun <T: NonNullableBound<T>> methodWithNonNullableBound() {}
  
  open fun casts() {
-  val listOfString: List<String>? = null as List<String>?
-  val nullableListOfString: List<String>? = null as List<String>?
-  val listOfNullableString: List<String?>? = null as List<String?>?
-  val nullableListOfNullableString: List<String?>? = null as List<String?>?
-  val nonNullListOfString: List<String>? = null as List<String>?
-  val listOfNonNullString: List<String>? = null as List<String>?
-  val nonNullListOfNonNullString: List<String>? = null as List<String>?
+  val listOfString: List<String>? = null
+  val nullableListOfString: List<String>? = null
+  val listOfNullableString: List<String?>? = null
+  val nullableListOfNullableString: List<String?>? = null
+  val nonNullListOfString: List<String>? = null
+  val listOfNonNullString: List<String>? = null
+  val nonNullListOfNonNullString: List<String>? = null
  }
  
  companion object {
@@ -296,9 +296,9 @@ open class DefaultNotNullable {
   
   @JvmStatic
   internal fun testLocalNullability() {
-   val stringConsumer: Consumer<String>? = null as Consumer<String>?
-   val nullableStringConsumer: Consumer<String?>? = null as Consumer<String?>?
-   val nonNullStringConsumer: Consumer<String>? = null as Consumer<String>?
+   val stringConsumer: Consumer<String>? = null
+   val nullableStringConsumer: Consumer<String?>? = null
+   val nonNullStringConsumer: Consumer<String>? = null
    val b: Boolean = null is Consumer<*>
   }
   

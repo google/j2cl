@@ -30,7 +30,7 @@ class PatternMatchingProblem {
  companion object {
   @JvmStatic
   fun isEmptyString(`object`: Any): Boolean = `object` is String && run {
-   val string: String = `object` as String
+   val string: String = `object`
    (!string.isEmpty())
   }
  }

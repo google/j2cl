@@ -34,13 +34,13 @@ open class SealedClasses {
   private fun checkShape(e: Shape?): String? = run {
    when (e!!) {
     is Circle if run {
-     val c: Circle = e as Circle
+     val c: Circle = e
      true
     } -> {
      return@run "Circle"
     }
     is Rectangle if run {
-     val r: Rectangle = e as Rectangle
+     val r: Rectangle = e
      true
     } -> {
      return@run "Rectangle"

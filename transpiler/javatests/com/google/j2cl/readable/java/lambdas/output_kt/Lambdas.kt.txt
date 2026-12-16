@@ -221,19 +221,19 @@ open class Lambdas {
   
   @JvmStatic
   fun <U, V> testIntersectionTyping() {
-   var o: Any = (GenericFunctionalInterface { x: String? -> x }).let { it as GenericFunctionalInterface<String?>; it as JustADefaultT<Number?>; it }
-   o = (GenericFunctionalInterface { x_1: String? -> x_1 }).let { it as GenericFunctionalInterface<String?>; it as JustADefaultS<Number?>; it }
-   o = (GenericFunctionalInterface { x_2: U -> x_2 }).let { it as GenericFunctionalInterface<U>; it as JustADefaultS<V>; it }
+   var o: Any = (GenericFunctionalInterface { x: String? -> x }).let { it; it as JustADefaultT<Number?>; it }
+   o = (GenericFunctionalInterface { x_1: String? -> x_1 }).let { it; it as JustADefaultS<Number?>; it }
+   o = (GenericFunctionalInterface { x_2: U -> x_2 }).let { it; it as JustADefaultS<V>; it }
   }
   
   @JvmStatic
   fun testIntersectionTypingNotFirst() {
    var o: Any = (StringGetter { "hi" }).let { it as ObjectGetter; it as StringGetter; it }
-   o = (SubWithDefault { "lambda" }).let { it as ObjectGetter; it as SubWithDefault; it }
+   o = (SubWithDefault { "lambda" }).let { it as ObjectGetter; it; it }
    o = (Named { "lambda" }).let { it as ObjectGetter; it as Named; it as DefaultGet; it }
    o = (StringGetter { "lambda" }).let { it as DefaultGet; it as ReabstractedGet; it as StringGetter; it }
    o = (StringGetter { "lambda" }).let { it as Any; it as ObjectGetter; it as StringGetter; it }
-   val f = (NumberListGetter { null }).let { it as NumberListGetter; it as IntegerListGetter; it }
+   val f = (NumberListGetter { null }).let { it; it as IntegerListGetter; it }
    val l: List<Int?>? = f.get()
   }
   

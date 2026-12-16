@@ -67,14 +67,14 @@ open class RecordClass {
    var s2: Any? = null
    var n: RecordInner? = null
    val b: Boolean = r is RecordOuter && run {
-    val pattern___1RecordOuter: RecordOuter = r as RecordOuter
+    val pattern___1RecordOuter: RecordOuter = r
     val exp: Any? = pattern___1RecordOuter.o
     exp is RecordInner && run {
-     val pattern___1RecordInner: RecordInner = exp as RecordInner
+     val pattern___1RecordInner: RecordInner = exp
      val i1: Int = pattern___1RecordInner.i
      val exp_1: Any? = pattern___1RecordInner.o
      exp_1 is String && run {
-      s1 = exp_1 as String
+      s1 = exp_1
       s2 = pattern___1RecordOuter.s
       n = pattern___1RecordOuter.n
       i1 == 1
@@ -87,14 +87,14 @@ open class RecordClass {
     RecordInner(3, "c"),
    )
    var b1: Boolean = o is RecordOuter && run {
-    val pattern___1RecordOuter_1: RecordOuter = o as RecordOuter
+    val pattern___1RecordOuter_1: RecordOuter = o
     val exp_2: Any? = pattern___1RecordOuter_1.o
     exp_2 is RecordInner && run {
-     val pattern___1RecordInner_1: RecordInner = exp_2 as RecordInner
+     val pattern___1RecordInner_1: RecordInner = exp_2
      val i1_1: Int = pattern___1RecordInner_1.i
      val exp_3: Any? = pattern___1RecordInner_1.o
      exp_3 is String && run {
-      val s1_1: String = exp_3 as String
+      val s1_1: String = exp_3
       val s2_1: Any? = pattern___1RecordOuter_1.s
       val n_1: RecordInner? = pattern___1RecordOuter_1.n
       true
@@ -106,10 +106,10 @@ open class RecordClass {
    )
    o = RecursiveRecord(null)
    b1 = o is RecursiveRecord && run {
-    val pattern___1RecursiveRecord: RecursiveRecord = o as RecursiveRecord
+    val pattern___1RecursiveRecord: RecursiveRecord = o
     val exp_4: RecursiveRecord? = pattern___1RecursiveRecord.r
     exp_4 is RecursiveRecord && run {
-     val pattern___1RecursiveRecord_1: RecursiveRecord = exp_4 as RecursiveRecord
+     val pattern___1RecursiveRecord_1: RecursiveRecord = exp_4
      val r1: RecursiveRecord? = pattern___1RecursiveRecord_1.r
      true
     }
@@ -119,7 +119,7 @@ open class RecordClass {
    )
    val genericRecord: GenericRecord<String?> = GenericRecord<String?>("abc")
    val b2: Boolean = genericRecord is GenericRecord<String?> && run {
-    val pattern___1GenericRecord: GenericRecord<String?> = genericRecord as GenericRecord<String?>
+    val pattern___1GenericRecord: GenericRecord<String?> = genericRecord
     val s: String? = pattern___1GenericRecord.value
     true
    }

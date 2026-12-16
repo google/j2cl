@@ -46,7 +46,7 @@ class AutoValue_DefaultConstructorAutoValue: DefaultConstructorAutoValue {
    return true
   }
   if (o is DefaultConstructorAutoValue) {
-   val that: DefaultConstructorAutoValue? = o as DefaultConstructorAutoValue?
+   val that: DefaultConstructorAutoValue? = o
    return this.booleanField == that!!.getBooleanField()
   }
   return false

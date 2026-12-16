@@ -48,7 +48,7 @@ class AutoValue_ImplementingAutoValue: ImplementingAutoValue {
    return true
   }
   if (o is ImplementingAutoValue) {
-   val that: ImplementingAutoValue? = o as ImplementingAutoValue?
+   val that: ImplementingAutoValue? = o
    return this.foo!!.equals(
     that!!.getFoo(),
    )
