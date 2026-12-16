@@ -24,6 +24,8 @@ import static com.google.j2cl.integration.testing.TestUtils.isJ2KtNative;
 import static com.google.j2cl.integration.testing.TestUtils.isWasm;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 import jsinterop.annotations.JsMethod;
 
@@ -42,6 +44,7 @@ public class Main {
     testInstanceOf_doesntInvalidateProperties();
     testInstanceOf_reassignedPatternVariable();
     testInstanceOf_patternsInThisCall();
+    testInstanceOf_interfaceOnErasedGenericCall();
   }
 
   private static void testInstanceOf_class() {
@@ -544,5 +547,21 @@ public class Main {
   private static void testInstanceOf_patternsInThisCall() {
     assertEquals(5, HELLO_LENGTH);
     assertEquals(5, new InstanceofInThisCall(HELLO).value);
+  }
+
+  interface MarkerInterface {}
+
+  static class MarkerBase {}
+
+  static class MarkedSubclass extends MarkerBase implements MarkerInterface {}
+
+  private static void testInstanceOf_interfaceOnErasedGenericCall() {
+    // The value of list.get() is erased to Object while its static type, MarkerBase, does not
+    // implement the interface that is tested.
+    List<MarkerBase> list = new ArrayList<>();
+    list.add(new MarkedSubclass());
+    list.add(new MarkerBase());
+    assertTrue(list.get(0) instanceof MarkerInterface);
+    assertFalse(list.get(1) instanceof MarkerInterface);
   }
 }
