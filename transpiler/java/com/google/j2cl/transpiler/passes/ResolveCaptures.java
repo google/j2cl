@@ -16,8 +16,10 @@ package com.google.j2cl.transpiler.passes;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.base.Predicates.not;
+import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.SetMultimap;
@@ -44,11 +46,12 @@ import com.google.j2cl.transpiler.ast.Variable;
 import com.google.j2cl.transpiler.ast.VariableDeclarationExpression;
 import com.google.j2cl.transpiler.ast.VariableReference;
 import java.util.ArrayDeque;
-import java.util.Collection;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -79,6 +82,10 @@ public class ResolveCaptures extends NormalizationPass {
    * materialized as qualifiers by the preceding passes.
    */
   private void collectCaptures(CompilationUnit compilationUnit) {
+    // Captures that flow into a type because it instantiates or extends another type. They are
+    // applied when they are found and re-applied after the traversal, because the instantiated or
+    // extended type might be traversed later and only then reveal its own captures.
+    List<CapturePropagation> capturePropagations = new ArrayList<>();
 
     compilationUnit.accept(
         new AbstractVisitor() {
@@ -106,8 +113,7 @@ public class ResolveCaptures extends NormalizationPass {
             for (DeclaredTypeDescriptor superType = type.getSuperTypeDescriptor();
                 superType != null;
                 superType = superType.getSuperTypeDescriptor()) {
-              recordCaptures(
-                  capturedVariablesByTypeDeclaration.get(superType.getTypeDeclaration()));
+              propagateCaptures(superType.getTypeDeclaration());
             }
             checkState(enclosingTypes.pop() == type);
           }
@@ -147,29 +153,87 @@ public class ResolveCaptures extends NormalizationPass {
             //  }
             // }
             //
-            recordCaptures(
-                capturedVariablesByTypeDeclaration.get(
-                    newInstance.getTypeDescriptor().getTypeDeclaration()));
+            propagateCaptures(newInstance.getTypeDescriptor().getTypeDeclaration());
             return true;
           }
 
           private void recordCapture(Variable variable) {
-            TypeDeclaration declaringType = declaringTypeByVariable.get(variable);
-            for (Type currentType : enclosingTypes) {
-              // Propagate the recording of the captured variable until the type that declares it
-              // reached.
-              if (currentType.getDeclaration().equals(declaringType)) {
-                break;
-              }
-              capturedVariablesByTypeDeclaration.put(currentType.getDeclaration(), variable);
-            }
+            ResolveCaptures.this.recordCapture(variable, getEnclosingTypeDeclarations());
           }
 
-          private void recordCaptures(Collection<Variable> variables) {
-            variables.forEach(this::recordCapture);
+          /**
+           * Records that the types enclosing this point also capture what {@code sourceType}
+           * captures, now and once more after the traversal (see {@code capturePropagations}).
+           *
+           * <p>Consider the following scenario:
+           *
+           * <pre>{@code
+           * Object m(final Object o) {
+           *   return new Object() {             // A
+           *     Object n() {
+           *       return new Object() {         // B
+           *         Object x = new Inner();     // B captures `o` implicitly...
+           *       };
+           *     }
+           *     class Inner {                   // ...but Inner is traversed after B.
+           *       Object get() { return o; }
+           *     }
+           *   };
+           * }
+           * }</pre>
+           */
+          private void propagateCaptures(TypeDeclaration sourceType) {
+            ImmutableList<TypeDeclaration> enclosingTypeDeclarations =
+                getEnclosingTypeDeclarations();
+            for (Variable variable :
+                ImmutableList.copyOf(capturedVariablesByTypeDeclaration.get(sourceType))) {
+              ResolveCaptures.this.recordCapture(variable, enclosingTypeDeclarations);
+            }
+            capturePropagations.add(new CapturePropagation(sourceType, enclosingTypeDeclarations));
+          }
+
+          /** Returns the declarations of the enclosing types, innermost first. */
+          private ImmutableList<TypeDeclaration> getEnclosingTypeDeclarations() {
+            return enclosingTypes.stream().map(Type::getDeclaration).collect(toImmutableList());
           }
         });
+
+    // Apply the propagations again until no new captures are found, so that captures revealed by
+    // types traversed after they were instantiated or extended reach every type that needs them.
+    boolean changed;
+    do {
+      changed = false;
+      for (CapturePropagation propagation : capturePropagations) {
+        for (Variable variable :
+            ImmutableList.copyOf(capturedVariablesByTypeDeclaration.get(propagation.sourceType()))) {
+          changed |= recordCapture(variable, propagation.enclosingTypes());
+        }
+      }
+    } while (changed);
   }
+
+  /**
+   * Records {@code variable} as captured by each of {@code enclosingTypes} (innermost first) until
+   * the type that declares it is reached. Returns whether a new capture was recorded.
+   */
+  private boolean recordCapture(Variable variable, List<TypeDeclaration> enclosingTypes) {
+    TypeDeclaration declaringType = declaringTypeByVariable.get(variable);
+    boolean changed = false;
+    for (TypeDeclaration typeDeclaration : enclosingTypes) {
+      if (typeDeclaration.equals(declaringType)) {
+        break;
+      }
+      changed |= capturedVariablesByTypeDeclaration.put(typeDeclaration, variable);
+    }
+    return changed;
+  }
+
+  /**
+   * The captures of {@code sourceType} also need to be captured by {@code enclosingTypes}, the
+   * types (innermost first) enclosing a place where {@code sourceType} is instantiated or extended.
+   */
+  private record CapturePropagation(
+      TypeDeclaration sourceType, ImmutableList<TypeDeclaration> enclosingTypes) {}
 
   /**
    * Replaces mutable captured variables with reference variables. e.g., `int x=10; x = 11;` becomes
