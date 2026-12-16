@@ -282,6 +282,16 @@ private external fun returnObjectArrayFromNative(): Any?
 @JsMethod(namespace = "arrayofnativejstype.helper")
 private external fun nonNumericKeys(o: Any?): Array<String>
 
+private fun <T> countGenericArgs(vararg values: T): Int = values.size
+
+private fun <T : MyNativeType> countNativeBoundedArgs(vararg values: T): Int = values.size
+
+private fun testGenericVarargs() {
+  assertEquals(0, countGenericArgs<MyNativeType>())
+  assertEquals(2, countGenericArgs(MyNativeType(), MyNativeType()))
+  assertEquals(2, countNativeBoundedArgs(MyNativeType(), MyNativeType()))
+}
+
 fun main() {
   testSingleDimension()
   testMultiDimension()
@@ -301,4 +311,5 @@ fun main() {
   testObjectArray_instanceOf_nativeJsType()
   testNativeArrays()
   testNativeArrays_noMetadata()
+  testGenericVarargs()
 }

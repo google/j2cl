@@ -155,7 +155,7 @@ import com.google.j2cl.transpiler.passes.NormalizeNativePropertyAccesses;
 import com.google.j2cl.transpiler.passes.NormalizeNullLiterals;
 import com.google.j2cl.transpiler.passes.NormalizeNumberLiterals;
 import com.google.j2cl.transpiler.passes.NormalizeOverlayMembers;
-import com.google.j2cl.transpiler.passes.NormalizePackagedJsEnumVarargsLiterals;
+import com.google.j2cl.transpiler.passes.NormalizePackagedVarargsArrayTypes;
 import com.google.j2cl.transpiler.passes.NormalizePrimitiveConversionsJ2kt;
 import com.google.j2cl.transpiler.passes.NormalizeShifts;
 import com.google.j2cl.transpiler.passes.NormalizeStaticMemberQualifiers;
@@ -255,7 +255,7 @@ public enum Backend {
           ImplementRecordClasses::new,
           NormalizeSuspendFunctionCalls::new,
           ConvertMethodReferencesToLambdas::new,
-          NormalizePackagedJsEnumVarargsLiterals::new,
+          NormalizePackagedVarargsArrayTypes::new,
           ResolveImplicitInstanceQualifiers::new,
           // Must be run before NormalizeForEachStatement.
           OptimizeXplatForEach::new,
@@ -305,9 +305,8 @@ public enum Backend {
           // Default constructors and explicit super calls should be synthesized first.
           CreateImplicitConstructors::new,
           InsertExplicitSuperCalls::new,
-          // Make sure that array literals that might have been inserted by previous passes so that
-          // JsEnum varargs literals have the proper array type.
-          NormalizePackagedJsEnumVarargsLiterals::new,
+          // Normalize packaged varargs that might have been inserted by previous passes.
+          NormalizePackagedVarargsArrayTypes::new,
           // Resolve captures
           ResolveCaptures::new,
           // ... and flatten the class hierarchy.
@@ -473,7 +472,7 @@ public enum Backend {
           MakeVariablesFinal::new,
           ImplementRecordClasses::new,
           ConvertMethodReferencesToLambdas::new,
-          NormalizePackagedJsEnumVarargsLiterals::new,
+          () -> new NormalizePackagedVarargsArrayTypes(/* eraseNativeJsTypeArrays= */ true),
           ResolveImplicitInstanceQualifiers::new,
           NormalizeForEachIterable::new,
           // Must run after NormalizeForEachIterable.
@@ -511,9 +510,8 @@ public enum Backend {
           CreateImplicitConstructors::new,
           RemoveAbstractNativeConstructors::new,
           InsertExplicitSuperCalls::new,
-          // Make sure that array literals that might have been inserted by previous passes so that
-          // JsEnum varargs literals have the proper array type.
-          NormalizePackagedJsEnumVarargsLiterals::new,
+          // Normalize packaged varargs that might have been inserted by previous passes.
+          () -> new NormalizePackagedVarargsArrayTypes(/* eraseNativeJsTypeArrays= */ true),
 
           // Resolve captures
           ResolveCaptures::new,

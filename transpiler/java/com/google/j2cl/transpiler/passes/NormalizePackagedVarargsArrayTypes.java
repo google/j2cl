@@ -28,13 +28,22 @@ import com.google.j2cl.transpiler.ast.Invocation;
 import com.google.j2cl.transpiler.ast.Node;
 
 /**
- * Creates an Object[] literal instead of a JsEnum[] literal for T varargs where T is specialized to
- * a JsEnum.
+ * Uses the erased declared type, e.g. {@code Object[]} for {@code T...}, for packaged varargs
+ * specialized to non-native JsEnums or, in Wasm, to native JsTypes.
  *
- * <p>This is to allow parameterizing a varargs methods to a JsEnum[], which needs to work around
- * the non assignability of JsEnum[] to Object[]>
+ * <p>Arrays of non-native JsEnums are not allowed, and in Wasm, arrays of native JsTypes are
+ * JavaScript arrays that cannot be passed where Java arrays are expected.
  */
-public final class NormalizePackagedJsEnumVarargsLiterals extends NormalizationPass {
+public final class NormalizePackagedVarargsArrayTypes extends NormalizationPass {
+  private final boolean eraseNativeJsTypeArrays;
+
+  public NormalizePackagedVarargsArrayTypes() {
+    this(/* eraseNativeJsTypeArrays= */ false);
+  }
+
+  public NormalizePackagedVarargsArrayTypes(boolean eraseNativeJsTypeArrays) {
+    this.eraseNativeJsTypeArrays = eraseNativeJsTypeArrays;
+  }
 
   @Override
   public void applyTo(CompilationUnit compilationUnit) {
@@ -45,14 +54,15 @@ public final class NormalizePackagedJsEnumVarargsLiterals extends NormalizationP
             if (!invocation.getTarget().isVarargs()) {
               return invocation;
             }
-            return maybeNormalizePackagedJsEnumVarargsLiteral(invocation);
+            return maybeNormalizePackagedVarargsLiteral(invocation);
           }
         });
   }
 
   /**
    * For method calls with varargs uses the erased type of the original type parameter as the array
-   * component of the vararg if it's specialized to a JsEnum type.
+   * component of the vararg if it's specialized to a JsEnum type, or to a native JsType if {@code
+   * eraseNativeJsTypeArrays} is set.
    *
    * <p>Calls with varargs should have already be packed into an array literal before this is
    * called.
@@ -62,9 +72,9 @@ public final class NormalizePackagedJsEnumVarargsLiterals extends NormalizationP
    *
    * <p>Note that if the type parameter is bounded by a JsEnum, e.g. {@code <T extends SomeJsEnum>
    * void foo(T... ts)}, its erasure is a JsEnum array and the rewritten literal is still a JsEnum
-   * array.
+   * array. The same applies to native JsTypes.
    */
-  public static Invocation maybeNormalizePackagedJsEnumVarargsLiteral(Invocation invocation) {
+  private Invocation maybeNormalizePackagedVarargsLiteral(Invocation invocation) {
     if (!invocation.getTarget().isVarargs()) {
       return invocation;
     }
@@ -78,7 +88,8 @@ public final class NormalizePackagedJsEnumVarargsLiterals extends NormalizationP
         (ArrayTypeDescriptor)
             Iterables.getLast(invocation.getTarget().getParameterDescriptors()).getTypeDescriptor();
 
-    if (!isNonNativeJsEnum(varargsTypeDescriptor.getComponentTypeDescriptor())
+    if (!(isNonNativeJsEnum(varargsTypeDescriptor.getComponentTypeDescriptor())
+            || (eraseNativeJsTypeArrays && varargsTypeDescriptor.isNativeJsArray()))
         || !(lastArgument instanceof ArrayLiteral arrayLiteral)) {
       return invocation;
     }

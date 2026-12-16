@@ -294,6 +294,21 @@ public class Main {
   @JsMethod(namespace = "arrayofnativejstype.helper")
   private static native String[] nonNumericKeys(Object object);
 
+  private static <T> int countGenericArgs(T... values) {
+    return values.length;
+  }
+
+  private static <T extends MyNativeType> int countNativeBoundedArgs(T... values) {
+    return values.length;
+  }
+
+  private static void testGenericVarargs() {
+    assertEquals(0, Main.<MyNativeType>countGenericArgs());
+    assertEquals(2, Main.<MyNativeType>countGenericArgs(new MyNativeType(), new MyNativeType()));
+    assertEquals(
+        2, Main.<MyNativeType>countNativeBoundedArgs(new MyNativeType(), new MyNativeType()));
+  }
+
   public static void main(String... args) {
     testSingleDimension();
     testMultiDimension();
@@ -313,5 +328,6 @@ public class Main {
     testObjectArray_instanceOf_nativeJsType();
     testNativeArrays();
     testNativeArrays_noMetadata();
+    testGenericVarargs();
   }
 }
