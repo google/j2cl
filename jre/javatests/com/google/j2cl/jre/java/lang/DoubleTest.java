@@ -38,6 +38,9 @@ public class DoubleTest extends TestCase {
     assertThrows(NumberFormatException.class, () -> Double.parseDouble(".e5"));
 
     assertThrows(NumberFormatException.class, () -> Double.valueOf("0x0e"));
+
+    // NullPointerException on the JVM, NumberFormatException in J2CL, but never a Wasm trap.
+    assertThrows(RuntimeException.class, () -> Double.parseDouble(null));
   }
 
   public void testCompare() {
