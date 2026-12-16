@@ -33,8 +33,23 @@ public class NormalizeNullLiterals extends NormalizationPass {
 
   private final boolean removeCastsOfNullLiterals;
 
+  /**
+   * Whether to type a null literal with the declared type of its context instead of the inferred
+   * type when only the latter is a native JsType, e.g. in {@code List<NativeType>.add(null)}.
+   *
+   * <p>In Wasm native JsTypes are represented as {@code extern} references, which cannot be passed
+   * where a Java object is expected.
+   */
+  private final boolean useDeclaredTypeForNativeJsTypes;
+
   public NormalizeNullLiterals(boolean removeCastsOfNullLiterals) {
+    this(removeCastsOfNullLiterals, /* useDeclaredTypeForNativeJsTypes= */ false);
+  }
+
+  public NormalizeNullLiterals(
+      boolean removeCastsOfNullLiterals, boolean useDeclaredTypeForNativeJsTypes) {
     this.removeCastsOfNullLiterals = removeCastsOfNullLiterals;
+    this.useDeclaredTypeForNativeJsTypes = useDeclaredTypeForNativeJsTypes;
   }
 
   @Override
@@ -54,6 +69,15 @@ public class NormalizeNullLiterals extends NormalizationPass {
                     // listOfEnums.add(null), type it as j.l.Object (the direct superclass for a
                     // boxed enum) to avoid inserting a redundant boxing conversion.
                     return TypeDescriptors.get().javaLangObject.getNullValue();
+                  }
+                  if (useDeclaredTypeForNativeJsTypes
+                      && inferredTypeDescriptor.isNative()
+                      && !runtimeTypeDescriptor.isNative()) {
+                    // If the declared type is not a native JsType but the inferred type is, as in
+                    // listOfNativeObjects.add(null), type it as the declared type, which determines
+                    // the representation of the target (e.g. a Java object rather than `extern` in
+                    // Wasm).
+                    return runtimeTypeDescriptor.toRawTypeDescriptor().getNullValue();
                   }
                   // Declare the null literal to be the inferred type.
                   // Note that it is typed as JsEnum if the declared type is a JsEnum to avoid

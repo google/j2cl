@@ -612,7 +612,10 @@ public enum Backend {
           RemoveNoopStatements::new,
 
           // Make null literals to have the type required by their use.
-          () -> new NormalizeNullLiterals(/* removeCastsOfNullLiterals= */ true),
+          () ->
+              new NormalizeNullLiterals(
+                  /* removeCastsOfNullLiterals= */ true,
+                  /* useDeclaredTypeForNativeJsTypes= */ true),
 
           // Post-verifications
           VerifySingleAstReference::new,
