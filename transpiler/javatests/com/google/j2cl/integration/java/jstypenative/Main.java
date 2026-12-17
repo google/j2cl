@@ -19,11 +19,15 @@ import static com.google.j2cl.integration.testing.Asserts.assertEquals;
 import static com.google.j2cl.integration.testing.Asserts.assertFalse;
 import static com.google.j2cl.integration.testing.Asserts.assertNotEquals;
 import static com.google.j2cl.integration.testing.Asserts.assertNotNull;
+import static com.google.j2cl.integration.testing.Asserts.assertNull;
 import static com.google.j2cl.integration.testing.Asserts.assertThrows;
 import static com.google.j2cl.integration.testing.Asserts.assertThrowsClassCastException;
 import static com.google.j2cl.integration.testing.Asserts.assertTrue;
 import static com.google.j2cl.integration.testing.TestUtils.isWasm;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
 import javaemul.internal.annotations.Wasm;
 import jsinterop.annotations.JsFunction;
 import jsinterop.annotations.JsMethod;
@@ -56,6 +60,7 @@ public class Main {
     testVariableExternCollision();
     testAliasExternCollision();
     testNotNullAssertion();
+    testNullPassedToGenericCode();
   }
 
   @JsType(isNative = true, namespace = "jstypenative")
@@ -754,4 +759,72 @@ public class Main {
 
   @JsProperty(namespace = JsPackage.GLOBAL, name = "undefined")
   private static native NativeObject getUndefinedAsNativeObject();
+
+  private static <T> boolean isNull(T value) {
+    return value == null;
+  }
+
+  private static class Holder<T> {
+    T value;
+
+    Holder(T value) {
+      this.value = value;
+    }
+
+    void setValue(T value) {
+      this.value = value;
+    }
+  }
+
+  private static class NativeObjectHolder extends Holder<NativeObject> {
+    NativeObjectHolder() {
+      super(null);
+    }
+  }
+
+  @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Array")
+  static class GenericNativeArray<T> {
+    @JsOverlay
+    final boolean isNullFromOverlay(T value) {
+      return value == null;
+    }
+  }
+
+  @JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "Array")
+  interface GenericNativeArrayInterface<T> {
+    @JsOverlay
+    default boolean isNullFromDefaultOverlay(T value) {
+      return value == null;
+    }
+  }
+
+  @JsMethod(namespace = "jstypenative.helper", name = "createNativeArray")
+  private static native <T> GenericNativeArrayInterface<T> createGenericNativeArray();
+
+  private static void testNullPassedToGenericCode() {
+    // Null literals passed where the declared type is a type variable with a non-native bound that
+    // is specialized to a native JsType. In Wasm such a type variable is represented as a Java
+    // object, not as a native JS value.
+    assertTrue(Main.<NativeObject>isNull(null));
+
+    Holder<NativeObject> holder = new Holder<>(null);
+    assertNull(holder.value);
+    holder.value = new NativeObject();
+    holder.setValue(null);
+    assertNull(holder.value);
+    holder.value = new NativeObject();
+    holder.value = null;
+    assertNull(holder.value);
+    assertNull(new NativeObjectHolder().value);
+
+    List<NativeObject> list = new ArrayList<>();
+    list.add(null);
+    assertNull(list.get(0));
+
+    Supplier<NativeObject> supplier = () -> null;
+    assertNull(supplier.get());
+
+    assertTrue(new GenericNativeArray<NativeObject>().isNullFromOverlay(null));
+    assertTrue(Main.<NativeObject>createGenericNativeArray().isNullFromDefaultOverlay(null));
+  }
 }
