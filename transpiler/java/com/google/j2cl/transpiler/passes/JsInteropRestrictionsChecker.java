@@ -1837,6 +1837,19 @@ public class JsInteropRestrictionsChecker {
             parentName);
         break;
       }
+
+      if (overriddenMethodDescriptor.isJsMethod()
+          && overriddenMethodDescriptor.isVarargs() != targetMethodDescriptor.isVarargs()) {
+        // JS callers pass the arguments according to the contract of the overridden method, so
+        // overrides can not change an array parameter into varargs nor vice versa.
+        problems.error(
+            sourcePosition,
+            "JsMethod '%s'%s cannot override JsMethod '%s' with a different varargs signature.",
+            targetMethodDescriptor.getReadableDescription(),
+            getAccidentalOverrideMessage(methodDescriptor, MethodDescriptor::isVarargs),
+            overriddenMethodDescriptor.getReadableDescription());
+        break;
+      }
     }
   }
 

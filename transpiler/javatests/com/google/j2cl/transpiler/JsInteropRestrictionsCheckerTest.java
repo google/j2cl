@@ -1367,6 +1367,36 @@ public class JsInteropRestrictionsCheckerTest extends TestCase {
         """);
   }
 
+  public void testJsMethodOverrideWithDifferentVarargsFails() {
+    assertWithInlineMessages(
+        "test.Buggy",
+        """
+        import jsinterop.annotations.*;
+        class Parent {
+          @JsMethod
+          public void m(String[] values) {}
+          @JsMethod
+          public void n(String... values) {}
+        }
+        class Buggy extends Parent {
+          public void m(String... values) {}
+        > Error: JsMethod 'void Buggy.m(String...)' cannot override JsMethod 'void Parent.m(String[])' with a different varargs signature.
+          public void n(String[] values) {}
+        > Error: JsMethod 'void Buggy.n(String[])' cannot override JsMethod 'void Parent.n(String...)' with a different varargs signature.
+        }
+        interface VarargsInterface {
+          @JsMethod
+          void m(String... values);
+        }
+        class ParentNotExposingM {
+          public void m(String[] values) {}
+        }
+        class ChildAccidentallyOverridingM extends ParentNotExposingM implements VarargsInterface {
+        > Error: JsMethod 'void ChildAccidentallyOverridingM.m(String[])' (inherited from test.ParentNotExposingM) cannot override JsMethod 'void VarargsInterface.m(String...)' with a different varargs signature.
+        }
+        """);
+  }
+
   // GWT enforces some restriction on JSNI JsMethods. In J2CL,  JSNI is just a comment and no test
   // should fail for JSNI reasons.
   public void testJsMethodJSNIVarargsSucceeds() {
