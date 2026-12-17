@@ -24,6 +24,7 @@ import com.google.j2cl.transpiler.ast.MethodCall;
 import com.google.j2cl.transpiler.ast.MultiExpression;
 import com.google.j2cl.transpiler.ast.Statement;
 import com.google.j2cl.transpiler.ast.SwitchStatement;
+import com.google.j2cl.transpiler.ast.TypeDescriptors;
 import com.google.j2cl.transpiler.ast.Variable;
 import com.google.j2cl.transpiler.ast.VariableDeclarationExpression;
 
@@ -47,7 +48,15 @@ public class ExtractNonInvariantExpressions extends NormalizationPass {
             if (instanceOfExpression.getTestTypeDescriptor().isInterface()
                 && !expression.isEffectivelyInvariant()) {
               var result = MultiExpression.builder();
-              var expressionVariable = result.addTemporaryVariable("$expression", expression);
+              // The subject of an instanceof is not in an assignment context, so no erasure cast
+              // is inserted for it (e.g. `list.get(0) instanceof Iface`). Type the temporary with
+              // the erased type to keep the generated local.set valid.
+              var temporaryType =
+                  expression.getTypeDescriptor().isNative()
+                      ? expression.getTypeDescriptor()
+                      : TypeDescriptors.get().javaLangObject;
+              var expressionVariable =
+                  result.addTemporaryVariable("$expression", temporaryType, expression);
               return result
                   .addExpressions(
                       instanceOfExpression.toBuilder()
