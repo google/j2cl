@@ -1,0 +1,46 @@
+goog.module('primitivespecialization.KotlinClassOverridingABoxedJsMethodWithNullable$impl');
+
+const $Util = goog.require('nativebootstrap.Util$impl');
+const JsTypeJavaClass = goog.require('primitivespecialization.JsTypeJavaClass$impl');
+
+/**
+ * @final
+ * @extends {JsTypeJavaClass<number>}
+ */
+class KotlinClassOverridingABoxedJsMethodWithNullable extends JsTypeJavaClass {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts @return {!KotlinClassOverridingABoxedJsMethodWithNullable} */
+ static $create__() {
+  KotlinClassOverridingABoxedJsMethodWithNullable.$clinit();
+  let $instance = new KotlinClassOverridingABoxedJsMethodWithNullable();
+  $instance.$ctor__primitivespecialization_KotlinClassOverridingABoxedJsMethodWithNullable__void();
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__primitivespecialization_KotlinClassOverridingABoxedJsMethodWithNullable__void() {
+  this.$ctor__primitivespecialization_JsTypeJavaClass__void();
+ }
+ /** @override */
+ boxedPrimitiveJsMethod(/** ?number */ v) {}
+ /** @nodts */
+ static $clinit() {
+  KotlinClassOverridingABoxedJsMethodWithNullable.$clinit = () =>{};
+  KotlinClassOverridingABoxedJsMethodWithNullable.$loadModules();
+  JsTypeJavaClass.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof KotlinClassOverridingABoxedJsMethodWithNullable;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(KotlinClassOverridingABoxedJsMethodWithNullable, 'primitivespecialization.KotlinClassOverridingABoxedJsMethodWithNullable');
+
+exports = KotlinClassOverridingABoxedJsMethodWithNullable;
+
+//# sourceMappingURL=KotlinClassOverridingABoxedJsMethodWithNullable.js.map

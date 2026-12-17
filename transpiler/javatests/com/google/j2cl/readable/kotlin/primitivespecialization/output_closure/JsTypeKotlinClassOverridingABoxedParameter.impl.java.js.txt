@@ -1,0 +1,40 @@
+goog.module('primitivespecialization.JsTypeKotlinClassOverridingABoxedParameter$impl');
+
+const $Util = goog.require('nativebootstrap.Util$impl');
+const BoxedParameterJavaClass = goog.require('primitivespecialization.BoxedParameterJavaClass$impl');
+
+/**
+ * @final
+ */
+class JsTypeKotlinClassOverridingABoxedParameter extends BoxedParameterJavaClass {
+ 
+ constructor() {
+  JsTypeKotlinClassOverridingABoxedParameter.$clinit();
+  super();
+  this.$ctor__primitivespecialization_JsTypeKotlinClassOverridingABoxedParameter__void();
+ }
+ /** @nodts */
+ $ctor__primitivespecialization_JsTypeKotlinClassOverridingABoxedParameter__void() {
+  this.$ctor__primitivespecialization_BoxedParameterJavaClass__void();
+ }
+ 
+ boxedPrimitiveMethod(/** number */ v) {}
+ /** @nodts */
+ static $clinit() {
+  JsTypeKotlinClassOverridingABoxedParameter.$clinit = () =>{};
+  JsTypeKotlinClassOverridingABoxedParameter.$loadModules();
+  BoxedParameterJavaClass.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof JsTypeKotlinClassOverridingABoxedParameter;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(JsTypeKotlinClassOverridingABoxedParameter, 'primitivespecialization.JsTypeKotlinClassOverridingABoxedParameter');
+
+exports = JsTypeKotlinClassOverridingABoxedParameter;
+
+//# sourceMappingURL=JsTypeKotlinClassOverridingABoxedParameter.js.map

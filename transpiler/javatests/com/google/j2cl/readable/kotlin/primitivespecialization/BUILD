@@ -22,5 +22,6 @@ readable_example(
     srcs = glob(["*.kt"]),
     deps = [
         ":java_dep",
+        "//third_party:jsinterop-annotations-j2cl",
     ],
 )

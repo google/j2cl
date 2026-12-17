@@ -22,9 +22,4 @@ public class ParametricJsTypeJavaClass<T> {
   public String parametericJsMethod(T value) {
     return "ParametricJsTypeJavaClass#parametericJsMethod";
   }
-
-  @JsMethod
-  public String boxedDoubleJsMethod(Double value) {
-    return "ParametricJsTypeJavaClass#boxedDoubleJsMethod";
-  }
 }

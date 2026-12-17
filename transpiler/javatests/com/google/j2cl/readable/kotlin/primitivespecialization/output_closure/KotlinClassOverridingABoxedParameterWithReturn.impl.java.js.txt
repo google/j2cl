@@ -1,0 +1,51 @@
+goog.module('primitivespecialization.KotlinClassOverridingABoxedParameterWithReturn$impl');
+
+const $Util = goog.require('nativebootstrap.Util$impl');
+const BoxedParameterJavaClass = goog.require('primitivespecialization.BoxedParameterJavaClass$impl');
+
+/**
+ * @final
+ */
+class KotlinClassOverridingABoxedParameterWithReturn extends BoxedParameterJavaClass {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts @return {!KotlinClassOverridingABoxedParameterWithReturn} */
+ static $create__() {
+  KotlinClassOverridingABoxedParameterWithReturn.$clinit();
+  let $instance = new KotlinClassOverridingABoxedParameterWithReturn();
+  $instance.$ctor__primitivespecialization_KotlinClassOverridingABoxedParameterWithReturn__void();
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__primitivespecialization_KotlinClassOverridingABoxedParameterWithReturn__void() {
+  this.$ctor__primitivespecialization_BoxedParameterJavaClass__void();
+ }
+ /** @nodts @return {number} */
+ m_boxedPrimitiveReturningMethod__double__double(/** number */ v) {
+  return v;
+ }
+ /** @nodts @return {string} */
+ m_objectReturningMethod__double__java_lang_String(/** number */ v) {
+  return '';
+ }
+ /** @nodts */
+ static $clinit() {
+  KotlinClassOverridingABoxedParameterWithReturn.$clinit = () =>{};
+  KotlinClassOverridingABoxedParameterWithReturn.$loadModules();
+  BoxedParameterJavaClass.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof KotlinClassOverridingABoxedParameterWithReturn;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(KotlinClassOverridingABoxedParameterWithReturn, 'primitivespecialization.KotlinClassOverridingABoxedParameterWithReturn');
+
+exports = KotlinClassOverridingABoxedParameterWithReturn;
+
+//# sourceMappingURL=KotlinClassOverridingABoxedParameterWithReturn.js.map

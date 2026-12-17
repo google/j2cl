@@ -15,6 +15,8 @@
  */
 package primitivespecialization
 
+import jsinterop.annotations.JsType
+
 interface IntGetter {
   fun get(): Int
 }
@@ -272,4 +274,20 @@ class KotlinClassSpecializingAJavaMethod : JsTypeJavaClass<Double>() {
 
   // Repro for b/463463843.
   override fun boxedPrimitiveJsMethod(v: Double) {}
+}
+
+class KotlinClassOverridingABoxedJsMethodWithNullable : JsTypeJavaClass<Double>() {
+  override fun boxedPrimitiveJsMethod(v: Double?) {}
+}
+
+@JsType
+class JsTypeKotlinClassOverridingABoxedParameter : BoxedParameterJavaClass() {
+  // Repro for b/463463843.
+  override fun boxedPrimitiveMethod(v: Double) {}
+}
+
+class KotlinClassOverridingABoxedParameterWithReturn : BoxedParameterJavaClass() {
+  override fun boxedPrimitiveReturningMethod(v: Double): Double = v
+
+  override fun objectReturningMethod(v: Double): String = ""
 }

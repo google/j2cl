@@ -17,6 +17,7 @@ package kotlinjavainterop
 
 import com.google.j2cl.integration.testing.Asserts.assertEquals
 import com.google.j2cl.integration.testing.Asserts.assertThrowsClassCastException
+import com.google.j2cl.integration.testing.Asserts.assertThrowsNullPointerException
 import com.google.j2cl.integration.testing.Asserts.assertTrue
 import com.google.j2cl.integration.testing.Asserts.assertUnderlyingTypeEquals
 import com.google.j2cl.integration.testing.TestUtils
@@ -43,6 +44,7 @@ fun main(vararg unused: String) {
   testFakeOverrideSpecialization()
   testNullMarkedCode()
   testJsInterop()
+  testPrimitiveOverrideOfBoxedParameters()
   testJavaRecordJsInterop()
   testDefaultJavaMethod()
 }
@@ -129,9 +131,6 @@ class KtJsTypeShadowsField : SubJsTypeClass() {
 class SpecializedPrimitiveParameters : ParametricJsTypeJavaClass<Double>() {
   override fun parametericJsMethod(value: Double): String? =
     "SpecializedPrimitiveParameters#parametericJsMethod"
-
-  override fun boxedDoubleJsMethod(value: Double): String? =
-    "SpecializedPrimitiveParameters#boxedDoubleJsMethod"
 }
 
 fun testJsInterop() {
@@ -173,12 +172,46 @@ fun testJsInterop() {
     "SpecializedPrimitiveParameters#parametericJsMethod",
     specializesPrimitiveParameters.parametericJsMethod(1.0),
   )
+}
 
-  // TODO(b/463463843): Enable once the bug is fixed.
-  // assertEquals(
-  //   "SpecializedPrimitiveParameters#boxedDoubleJsMethod",
-  //   specializesPrimitiveParameters.boxedDoubleJsMethod(1.0),
-  // )
+class PrimitiveOverrideOfBoxedParameters : BoxedParameterJavaClass() {
+  override fun boxedDoubleMethod(value: Double): String =
+    "PrimitiveOverrideOfBoxedParameters#boxedDoubleMethod"
+
+  override fun boxedDoubleJsMethod(value: Double): String =
+    "PrimitiveOverrideOfBoxedParameters#boxedDoubleJsMethod"
+
+  override fun boxedDoubleReturningMethod(value: Double): Double = value
+
+  // Specializes the return type of the Java method from `Object` to `String`.
+  override fun objectReturningMethod(value: Double): String =
+    "PrimitiveOverrideOfBoxedParameters#objectReturningMethod"
+}
+
+fun testPrimitiveOverrideOfBoxedParameters() {
+  // Use the Java type to make sure that the calls go through the bridges.
+  val o: BoxedParameterJavaClass = PrimitiveOverrideOfBoxedParameters()
+
+  // TODO(b/463463843): J2CL should dispatch to the Kotlin overrides, as the JVM does.
+  if (TestUtils.isJvm()) {
+    assertEquals("PrimitiveOverrideOfBoxedParameters#boxedDoubleMethod", o.boxedDoubleMethod(1.0))
+    assertEquals(
+      "PrimitiveOverrideOfBoxedParameters#boxedDoubleJsMethod",
+      o.boxedDoubleJsMethod(1.0),
+    )
+    assertEquals(2.0, o.boxedDoubleReturningMethod(2.0))
+    assertEquals(
+      "PrimitiveOverrideOfBoxedParameters#objectReturningMethod",
+      o.objectReturningMethod(1.0),
+    )
+    assertThrowsNullPointerException { o.boxedDoubleMethod(null) }
+  } else {
+    assertEquals("BoxedParameterJavaClass#boxedDoubleMethod", o.boxedDoubleMethod(1.0))
+    assertEquals("BoxedParameterJavaClass#boxedDoubleJsMethod", o.boxedDoubleJsMethod(1.0))
+    assertEquals(-1.0, o.boxedDoubleReturningMethod(2.0))
+    assertEquals("BoxedParameterJavaClass#objectReturningMethod", o.objectReturningMethod(1.0))
+    assertEquals("BoxedParameterJavaClass#boxedDoubleMethod", o.boxedDoubleMethod(null))
+  }
 }
 
 fun testJavaRecordJsInterop() {
