@@ -29,6 +29,9 @@ public class FloatTest extends TestCase {
     assertThrows(NumberFormatException.class, () -> Float.parseFloat("0.0e"));
 
     assertThrows(NumberFormatException.class, () -> Float.valueOf("0x0e"));
+
+    // NullPointerException on the JVM, NumberFormatException in J2CL, but never a Wasm trap.
+    assertThrows(RuntimeException.class, () -> Float.parseFloat(null));
   }
 
   public void testCompare() {

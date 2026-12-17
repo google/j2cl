@@ -82,6 +82,10 @@ public abstract class Number implements Serializable {
    *     validating the range.
    */
   protected static double __parseAndValidateDouble(String s) throws NumberFormatException {
+    if (s == null) {
+      // Same as __parseAndValidateInt and the JS JRE: calling toJs() on null would trap.
+      throw NumberFormatException.forNullInputString();
+    }
     String.NativeString nativeString = s.toJs();
     if (!isValidDouble(nativeString)) {
       throw NumberFormatException.forInputString(s);
