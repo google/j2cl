@@ -27,8 +27,8 @@ import javax.annotation.Nullable;
 
 /**
  * Rewrites references to static fields declared on package-private shard interfaces of large
- * protobuf enums (such as {@code large_enum} or {@code bigjavaenum}) to be qualified by the public
- * protobuf enum class instead of the shard interface.
+ * protobuf enums (such as {@code large_enum}) to be qualified by the public protobuf enum class
+ * instead of the shard interface.
  *
  * <p>In Java, large protobuf enums split their static constants across package-private shard
  * interfaces ({@code Foo0}, {@code Foo1}, ...) implemented by the public enum class {@code Foo}, so
@@ -70,11 +70,10 @@ public final class RewriteProtobufFieldReferencesJ2kt extends NormalizationPass 
     FieldDescriptor fieldDescriptor = fieldAccess.getTarget();
     return fieldAccess.toBuilder()
         .setTarget(
-            fieldDescriptor.transform(
-                builder ->
-                    builder
-                        .setEnclosingTypeDescriptor(enumTypeDescriptor.toNonNullable())
-                        .setTypeDescriptor(fieldDescriptor.getTypeDescriptor().toNonNullable())))
+            fieldDescriptor.transform(builder ->
+                builder
+                    .setEnclosingTypeDescriptor(enumTypeDescriptor.toNonNullable())
+                    .setTypeDescriptor(fieldDescriptor.getTypeDescriptor().toNonNullable())))
         .build();
   }
 
