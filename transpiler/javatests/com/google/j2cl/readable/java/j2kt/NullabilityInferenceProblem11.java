@@ -41,14 +41,11 @@ public class NullabilityInferenceProblem11 {
     throw new RuntimeException();
   }
 
-  // TODO(b/514134124): Uncomment when PropagateNullability pass is fixed to correctly propagate
-  // nullability to nested type arguments of method calls with non-nullable bounds.
-  // public static <T> MyNode<@Nullable T> test() {
-  //   return call(
-  //       node -> {
-  //         return assertNotNull(node.getChild());
-  //       });
-  // }
+  public static <T> MyNode<@Nullable T> test() {
+    return call(node -> {
+      return assertNotNull(node.getChild());
+    });
+  }
 
   public static <T> MyNode<@Nullable T> workaround1() {
     return call(
