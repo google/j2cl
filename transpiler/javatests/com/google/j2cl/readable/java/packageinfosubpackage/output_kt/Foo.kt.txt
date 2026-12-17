@@ -26,7 +26,5 @@ open class Foo {
  private var nativeBar: NativeBar? = NativeBar()
  
  @JsType(name = "Bar", namespace = "packageinfosubpackage.subpackage", isNative = true)
- private open class NativeBar {
-  constructor()
- }
+ private open class NativeBar internal constructor()
 }
