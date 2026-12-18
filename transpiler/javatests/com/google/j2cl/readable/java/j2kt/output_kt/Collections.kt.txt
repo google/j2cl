@@ -537,8 +537,8 @@ open class Collections {
    Collections.testNestedLowerBounds(
     Consumer { l: MutableList<in String> ->
     },
-    nestedList,
-    nestedMap,
+    nestedList as List<MutableList<in String>>,
+    nestedMap as List<MutableMap<String, in String>>,
    )
   }
   
@@ -643,7 +643,7 @@ open class Collections {
   
   @JvmStatic
   fun testWildcardMutation(lists: List<List<String>>) {
-   lists.get(0).asMutableList().add("foo")
+   lists.get(0)!!.asMutableList().add("foo")
   }
   
   @JvmStatic
@@ -895,7 +895,7 @@ open class Collections {
    return super<CustomMap>.getOrDefault(
     key_1 as K,
     defaultValue_1 as V,
-   )
+   ) as V
   }
   
   override fun remove(key: K, value: V): Boolean {
@@ -1004,7 +1004,7 @@ open class Collections {
    return super<CustomMap>.getOrDefault(
     key_2 as String,
     defaultValue_1 as String,
-   )
+   ) as String
   }
  }
  

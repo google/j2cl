@@ -107,7 +107,7 @@ open class SmartCasts {
     )
    }
    SmartCasts.acceptFooOfT<T>(
-    foo,
+    foo as Foo<T>,
    )
   }
   
@@ -137,7 +137,7 @@ open class SmartCasts {
     container.nonFinalFoo as Foo<Any>,
    )
    SmartCasts.acceptFooOfT<T>(
-    container.nonFinalFoo,
+    container.nonFinalFoo as Foo<T>,
    )
   }
   
@@ -263,7 +263,7 @@ open class SmartCasts {
      super.foo as Foo<Any>,
     )
     SmartCasts.acceptFooOfT<T>(
-     super.foo,
+     super.foo as Foo<T>,
     )
    }
    
@@ -272,7 +272,7 @@ open class SmartCasts {
      super.foo as Foo<Any>,
     )
     SmartCasts.acceptFooOfT<T>(
-     this.foo,
+     this.foo as Foo<T>,
     )
    }
   }

@@ -123,7 +123,7 @@ open class Main {
  internal open fun testJsFunctionVarargsInnerClass(): JsFunctionVarargs? = object : JsFunctionVarargs {
   override fun m(i: Int, vararg numbers: Int): Int {
    var sum: Int = i
-   for (number in numbers) {
+   for (number in numbers!!) {
     val number_1: Int = number
     sum = sum + number_1
    }
@@ -174,7 +174,7 @@ open class Main {
  
  internal open fun testFunctionExpressionTypeReplacement() {
   val f: ParametricJsFunction<String?> = ParametricJsFunction { unused: String? ->
-   val l: List<List<*>?> = ArrayList<List<*>?>()
+   val l: List<List<*>?> = ArrayList<List<*>?>() as List<List<*>?>
    l.asMutableList().add(
     ArrayList<String>(),
    )
@@ -281,7 +281,7 @@ open class Main {
    val rawTIntegerJsBiFunction: TIntegerJsBiFunction<Any?>? = o as TIntegerJsBiFunction<Any?>?
    val parameterizedTIntegerJsBiFunction: TIntegerJsBiFunction<String?>? = o as TIntegerJsBiFunction<String?>?
    val anotherRawJsBiFunction: JsBiFunction<Any?, Number?>? = o as JsBiFunction<Any?, Number?>?
-   val anotherParameterizedJsBiFunction: JsBiFunction<String?, Int?>? = o
+   val anotherParameterizedJsBiFunction: JsBiFunction<String?, Int?>? = o as JsBiFunction<String?, Int?>?
    val doubleDoubleJsBiFunction: DoubleDoubleJsBiFunction? = o as DoubleDoubleJsBiFunction?
   }
   
@@ -295,7 +295,7 @@ open class Main {
   @JvmStatic
   fun testNewInstance() {
    val rawTIntegerJsBiFunction: TIntegerJsBiFunction<Any?> = TIntegerJsBiFunction<Any?>()
-   val parameterizedTIntegerJsBiFunction: TIntegerJsBiFunction<String?> = TIntegerJsBiFunction<String?>()
+   val parameterizedTIntegerJsBiFunction: TIntegerJsBiFunction<String?> = TIntegerJsBiFunction<String?>() as TIntegerJsBiFunction<String?>
    val rawJsBiFunction: JsBiFunction<Any?, Number?> = DoubleDoubleJsBiFunction() as JsBiFunction<Any?, Number?>
   }
   
@@ -365,7 +365,7 @@ open class Main {
   
   internal constructor() {
    this.storedThis = this
-   this.anotherStoredThis = this
+   this.anotherStoredThis = this as JsFunctionImplementation
   }
   
   fun bar(): Int = 0
@@ -439,12 +439,12 @@ open class Main {
  
  internal open class Implementor internal constructor(): ApiWithMethodReturningParametricJsFunction {
   @JsMethod
-  override fun <T> anApi(): ParametricJsFunction<T>? = null
+  override fun <T> anApi(): ParametricJsFunction<T>? = null as ParametricJsFunction<T>?
  }
  
  internal class ParamtericImplementation<T> internal constructor(): ParametricJsFunction<T> {
   override fun call(t: T) {
-   val o: Any? = t
+   val o: Any? = t as T
   }
  }
  

@@ -44,7 +44,7 @@ class AutoValue_AutoValueWithGenerics<T>: AutoValueWithGenerics<T> {
    return true
   }
   if (o is AutoValueWithGenerics<*>) {
-   val that: AutoValueWithGenerics<*>? = o
+   val that: AutoValueWithGenerics<*>? = o as AutoValueWithGenerics<*>?
    return this.booleanField == that!!.getBooleanField()
   }
   return false

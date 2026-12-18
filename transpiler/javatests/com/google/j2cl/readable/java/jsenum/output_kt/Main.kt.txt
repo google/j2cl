@@ -294,7 +294,7 @@ open class Main {
    nestedArr[0] = arrayOf<IntJsEnum?>(IntJsEnum.TWENTY)
    val arrayWithNull: Array<IntJsEnum?> = arrayOf<IntJsEnum?>(null)
    arrayWithNull[0] = null
-   val list: List<IntJsEnum?> = ArrayList<IntJsEnum>()
+   val list: List<IntJsEnum?> = ArrayList<IntJsEnum>() as List<IntJsEnum?>
    obj = list.toArray()
    Main.nonNativeJsEnumVarargs(
     IntJsEnum.MINUSONE,
@@ -358,13 +358,13 @@ open class Main {
    val o: Any = ComparableJsEnum.ONE
    var e: ComparableJsEnum? = null
    if (o is ComparableJsEnum && run {
-    e = o
+    e = o as ComparableJsEnum
     true
    }) {
     val v: Int = e!!.getValue()
    }
    if (o is ComparableJsEnum) {
-    val e_1: ComparableJsEnum? = o
+    val e_1: ComparableJsEnum? = o as ComparableJsEnum?
     val v_1: Int = e_1!!.getValue()
    }
   }
@@ -376,7 +376,7 @@ open class Main {
     StringJsEnum.ONE,
    )
    if (o is JsEnumRecord && run {
-    val patternJsEnumRecord: JsEnumRecord = o
+    val patternJsEnumRecord: JsEnumRecord = o as JsEnumRecord
     val `_`: ComparableJsEnum? = patternJsEnumRecord.comparable
     val __1: StringJsEnum? = patternJsEnumRecord.string
     true
@@ -384,7 +384,7 @@ open class Main {
    var c: ComparableJsEnum? = null
    var s: StringJsEnum? = null
    if (o is JsEnumRecord && run {
-    val patternJsEnumRecord_1: JsEnumRecord = o
+    val patternJsEnumRecord_1: JsEnumRecord = o as JsEnumRecord
     c = patternJsEnumRecord_1.comparable
     s = patternJsEnumRecord_1.string
     true
@@ -393,26 +393,26 @@ open class Main {
     val value: String? = s!!.getValue()
    }
    if (o is JsEnumRecord && run {
-    val patternJsEnumRecord_2: JsEnumRecord = o
+    val patternJsEnumRecord_2: JsEnumRecord = o as JsEnumRecord
     val c_1: ComparableJsEnum? = patternJsEnumRecord_2.comparable
     val s_1: StringJsEnum? = patternJsEnumRecord_2.string
     c_1 === ComparableJsEnum.ONE
    }) {}
    when (o) {
     is JsEnumRecord if run {
-     val patternJsEnumRecord_3: JsEnumRecord = o
+     val patternJsEnumRecord_3: JsEnumRecord = o as JsEnumRecord
      val c_2: ComparableJsEnum? = patternJsEnumRecord_3.comparable
      val __3: StringJsEnum? = patternJsEnumRecord_3.string
      c_2 === ComparableJsEnum.ZERO
     } -> {}
     is JsEnumRecord if run {
-     val patternJsEnumRecord_4: JsEnumRecord = o
+     val patternJsEnumRecord_4: JsEnumRecord = o as JsEnumRecord
      val __5: ComparableJsEnum? = patternJsEnumRecord_4.comparable
      val s_2: StringJsEnum? = patternJsEnumRecord_4.string
      s_2 === StringJsEnum.THREE
     } -> {}
     is JsEnumRecord if run {
-     val patternJsEnumRecord_5: JsEnumRecord = o
+     val patternJsEnumRecord_5: JsEnumRecord = o as JsEnumRecord
      val __7: ComparableJsEnum? = patternJsEnumRecord_5.comparable
      val __8: StringJsEnum? = patternJsEnumRecord_5.string
      true
@@ -425,18 +425,18 @@ open class Main {
   fun testOptimizedCast() {
    val o: Any = ComparableJsEnum.ONE
    if (o is ComparableJsEnum) {
-    val e: ComparableJsEnum? = o
+    val e: ComparableJsEnum? = o as ComparableJsEnum?
    }
    val x: ComparableJsEnum = ComparableJsEnum.ONE
    if (x is ComparableJsEnum) {
-    val y: ComparableJsEnum? = x
+    val y: ComparableJsEnum? = x as ComparableJsEnum?
    }
   }
   
   @JvmStatic
   fun testSwitchOnIntersection(o: Any?) {
    when (o.let { it as ComparableJsEnum?; it as Comparable<ComparableJsEnum>?; it }!!) {
-    ComparableJsEnum.ZERO.let { it; it as Comparable<ComparableJsEnum>; it } -> {}
+    ComparableJsEnum.ZERO.let { it as ComparableJsEnum; it as Comparable<ComparableJsEnum>; it } -> {}
     else -> {}
    }
   }
@@ -453,19 +453,19 @@ open class Main {
    e = listWildCardExtends!!.get(0)
    e = listJsEnum!!.get(0)
    var o: Any? = t_1
-   o = listWildCardExtends.get(0)
+   o = listWildCardExtends!!.get(0)
    o = listWildCardSuper!!.get(0)
-   o = listJsEnum.get(0)
+   o = listJsEnum!!.get(0)
    t_1 = o as T?
    t_1 = e as T?
    var b: Boolean = t_1 === e
    b = t_1 === o
    b = t_1 is ComparableJsEnum
    val ordinal: Int = t_1!!.ordinal
-   b = t_1.equals(e)
-   b = listWildCardExtends.get(0)!!.equals(e)
-   b = listWildCardSuper.get(0)!!.equals(e)
-   b = listJsEnum.get(0)!!.equals(e)
+   b = t_1!!.equals(e)
+   b = listWildCardExtends!!.get(0)!!.equals(e)
+   b = listWildCardSuper!!.get(0)!!.equals(e)
+   b = listJsEnum!!.get(0)!!.equals(e)
    return Main.jsEnumTypeVariablePassthrough<T?>(t_1) as T
   }
   
@@ -501,13 +501,13 @@ open class Main {
    var s_1: S? = s
    val intValue: Int = i_1!!.getValue()
    var b: Boolean = i_1 === IntJsEnum.TWENTY
-   b = i_1.equals(
+   b = i_1!!.equals(
     IntJsEnum.TWENTY,
    )
    var o: Any? = i_1
    i_1 = o as I?
    val stringValue: String? = s_1!!.getValue()
-   b = s_1.equals(
+   b = s_1!!.equals(
     StringJsEnum.ONE,
    )
    o = s_1
@@ -519,8 +519,8 @@ open class Main {
    val e: ComparableJsEnum? = t
    val o: Any? = t
    val ordinal: Int = t!!.ordinal
-   val b: Boolean = t.equals(e)
-   val c: Int = t.compareTo(
+   val b: Boolean = t!!.equals(e)
+   val c: Int = t!!.compareTo(
     e!!,
    )
   }
@@ -537,7 +537,7 @@ open class Main {
     NativeStringEnum.ONE,
    )
    b = NativeStringEnum.ONE.equals(t)
-   b = t.equals(o)
+   b = t!!.equals(o)
   }
  }
  

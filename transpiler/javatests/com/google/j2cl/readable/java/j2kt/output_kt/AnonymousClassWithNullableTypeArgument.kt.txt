@@ -48,7 +48,7 @@ open class AnonymousClassWithNullableTypeArgument {
   @JvmStatic
   fun testImplicitTypeArguments_inferredFromMembersAndReturnType(): Supplier<Any?> = object : Supplier<Any?> {
    override fun get(): Any? = null
-  }
+  } as Supplier<Any?>
   
   @JvmStatic
   fun testImplicitTypeArguments_inferredFromMembers() {
@@ -68,7 +68,7 @@ open class AnonymousClassWithNullableTypeArgument {
   fun testAnonymousClass_implicitTypeArguments_fromSupertypeSupplierDeclaration() {
    val supplier: Supplier<String?> = object : SupplierImpl<String?>() {
     override fun get(): String? = null
-   }
+   } as Supplier<String?>
   }
   
   @JvmStatic
@@ -82,7 +82,7 @@ open class AnonymousClassWithNullableTypeArgument {
   @JvmStatic
   fun testAnonymousClass_implicitTypeArguments_fromSupertypeSupplierReturnType(): Supplier<String?> = object : SupplierImpl<String?>() {
    override fun get(): String? = null
-  }
+  } as Supplier<String?>
   
   @JvmStatic
   fun testAnonymousClass_implicitTypeArguments_fromSupertypeSupplierParameterType() {
@@ -104,7 +104,7 @@ open class AnonymousClassWithNullableTypeArgument {
   }
   
   @JvmStatic
-  fun testImplicitTypeArguments_inferredFromArgumentAndReturnType(): Holder<String?> = object : Holder<String?>("Supplier") {}
+  fun testImplicitTypeArguments_inferredFromArgumentAndReturnType(): Holder<String?> = object : Holder<String?>("Supplier") {} as Holder<String?>
   
   @JvmStatic
   fun <T> testExplicitSuperclassTypeArguments(): ParameterizedEmptyClass<T?> {
@@ -120,7 +120,7 @@ open class AnonymousClassWithNullableTypeArgument {
   
   @JvmStatic
   fun testAnonymousClass_implicitTypeArguments_fromDeclaration() {
-   val emptyClass: ParameterizedEmptyClass<String?> = object : ParameterizedEmptyClass<String?>() {}
+   val emptyClass: ParameterizedEmptyClass<String?> = object : ParameterizedEmptyClass<String?>() {} as ParameterizedEmptyClass<String?>
   }
   
   @JvmStatic
@@ -130,7 +130,7 @@ open class AnonymousClassWithNullableTypeArgument {
   }
   
   @JvmStatic
-  fun testAnonymousClass_implicitTypeArguments_fromReturnType(): ParameterizedEmptyClass<String?> = object : ParameterizedEmptyClass<String?>() {}
+  fun testAnonymousClass_implicitTypeArguments_fromReturnType(): ParameterizedEmptyClass<String?> = object : ParameterizedEmptyClass<String?>() {} as ParameterizedEmptyClass<String?>
   
   @JvmStatic
   fun testAnonymousClass_implicitTypeArguments_fromParameterType() {
@@ -144,7 +144,7 @@ open class AnonymousClassWithNullableTypeArgument {
   
   @JvmStatic
   fun testAnonymousInterface_implicitTypeArguments_fromDeclaration() {
-   val emptyClass: ParameterizedEmptyInterface<String?> = object : ParameterizedEmptyInterface<String?> {}
+   val emptyClass: ParameterizedEmptyInterface<String?> = object : ParameterizedEmptyInterface<String?> {} as ParameterizedEmptyInterface<String?>
   }
   
   @JvmStatic
@@ -154,7 +154,7 @@ open class AnonymousClassWithNullableTypeArgument {
   }
   
   @JvmStatic
-  fun testAnonymousInterface_implicitTypeArguments_fromReturnType(): ParameterizedEmptyInterface<String?> = object : ParameterizedEmptyInterface<String?> {}
+  fun testAnonymousInterface_implicitTypeArguments_fromReturnType(): ParameterizedEmptyInterface<String?> = object : ParameterizedEmptyInterface<String?> {} as ParameterizedEmptyInterface<String?>
   
   @JvmStatic
   fun testAnonymousInterface_implicitTypeArguments_fromParameterType() {
@@ -185,7 +185,7 @@ open class AnonymousClassWithNullableTypeArgument {
   
   @JvmStatic
   fun testAnonymousClass_implicitTypeArguments_fromSupertypeDeclaration() {
-   val emptyClass: ParameterizedEmptyClass<String?> = object : SubParameterizedEmptyClass<String?>() {}
+   val emptyClass: ParameterizedEmptyClass<String?> = object : SubParameterizedEmptyClass<String?>() {} as ParameterizedEmptyClass<String?>
   }
   
   @JvmStatic
@@ -195,7 +195,7 @@ open class AnonymousClassWithNullableTypeArgument {
   }
   
   @JvmStatic
-  fun testAnonymousClass_implicitTypeArguments_fromSupertypeReturnType(): ParameterizedEmptyClass<String?> = object : SubParameterizedEmptyClass<String?>() {}
+  fun testAnonymousClass_implicitTypeArguments_fromSupertypeReturnType(): ParameterizedEmptyClass<String?> = object : SubParameterizedEmptyClass<String?>() {} as ParameterizedEmptyClass<String?>
   
   @JvmStatic
   fun testAnonymousClass_implicitTypeArguments_fromSupertypeParameterType() {
@@ -206,7 +206,7 @@ open class AnonymousClassWithNullableTypeArgument {
   
   @JvmStatic
   fun testAnonymousInterface_implicitTypeArguments_fromSupertypeDeclaration() {
-   val emptyClass: ParameterizedEmptyInterface<String?> = object : SubParameterizedEmptyInterface<String?> {}
+   val emptyClass: ParameterizedEmptyInterface<String?> = object : SubParameterizedEmptyInterface<String?> {} as ParameterizedEmptyInterface<String?>
   }
   
   @JvmStatic
@@ -216,7 +216,7 @@ open class AnonymousClassWithNullableTypeArgument {
   }
   
   @JvmStatic
-  fun testAnonymousInterface_implicitTypeArguments_fromSupertypeReturnType(): ParameterizedEmptyInterface<String?> = object : SubParameterizedEmptyInterface<String?> {}
+  fun testAnonymousInterface_implicitTypeArguments_fromSupertypeReturnType(): ParameterizedEmptyInterface<String?> = object : SubParameterizedEmptyInterface<String?> {} as ParameterizedEmptyInterface<String?>
   
   @JvmStatic
   fun testAnonymousInterface_implicitTypeArguments_fromSupertypeParameterType() {

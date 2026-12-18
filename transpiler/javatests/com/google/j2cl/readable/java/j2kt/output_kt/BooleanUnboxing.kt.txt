@@ -27,34 +27,34 @@ import kotlin.jvm.JvmStatic
 open class BooleanUnboxing {
  companion object {
   @JvmStatic
-  fun unbox(b: Boolean): Boolean = b
+  fun unbox(b: Boolean): Boolean = b as Boolean
   
   @JvmStatic
   fun unboxNullable(b: Boolean?): Boolean = b as Boolean
   
   @JvmStatic
-  fun <T: Boolean> unboxTypeVariable(t: T): Boolean = t
+  fun <T: Boolean> unboxTypeVariable(t: T): Boolean = t as Boolean
   
   @JvmStatic
   fun <T: Boolean?> unboxNullableTypeVariable(t: T): Boolean = t as Boolean
   
   @JvmStatic
-  fun unboxConditional(c: Boolean, a: Boolean, b: Boolean): Boolean = !((if (c) a else b))
+  fun unboxConditional(c: Boolean, a: Boolean, b: Boolean): Boolean = !((if (c) a else b) as Boolean)
   
   @JvmStatic
-  fun compareWithPrimitive(a: Boolean, b: Boolean): Boolean = a == b
+  fun compareWithPrimitive(a: Boolean, b: Boolean): Boolean = a as Boolean == b
   
   @JvmStatic
   fun compareReferences(a: Boolean, b: Boolean): Boolean = a === b
   
   @JvmStatic
-  fun compareUnboxed(a: Boolean, b: Boolean): Boolean = a == b
+  fun compareUnboxed(a: Boolean, b: Boolean): Boolean = a as Boolean == b as Boolean
   
   @JvmStatic
   fun compareUnboxedNullable(a: Boolean?, b: Boolean?): Boolean = a as Boolean != b as Boolean
   
   @JvmStatic
-  fun <T: Boolean> compareUnboxedTypeVariable(t: T, b: Boolean): Boolean = t as Boolean == b
+  fun <T: Boolean> compareUnboxedTypeVariable(t: T, b: Boolean): Boolean = t as Boolean == b as Boolean
   
   @JvmStatic
   fun acceptObject(o: Any?) {}
@@ -65,13 +65,13 @@ open class BooleanUnboxing {
   @JvmStatic
   fun passUnboxed(a: Boolean, b: Boolean?) {
    BooleanUnboxing.acceptObject(
-    a,
+    a as Boolean,
    )
    BooleanUnboxing.acceptObject(
     b as Boolean,
    )
    BooleanUnboxing.acceptBoxed(
-    a,
+    a as Boolean,
    )
   }
  }

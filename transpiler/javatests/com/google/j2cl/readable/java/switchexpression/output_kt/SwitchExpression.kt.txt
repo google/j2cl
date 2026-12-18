@@ -71,11 +71,11 @@ open class SwitchExpression {
        ___value
       }.toShort()
       while (j!!.toInt() < 3) {
-       if (j.toInt() == 2) {
+       if (j!!.toInt() == 2) {
         return@run 2L
        }
       }
-      return@run j.toLong()
+      return@run j!!.toLong()
      }
     }
    }

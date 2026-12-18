@@ -109,7 +109,7 @@ internal abstract class SourceMap<T: Number?>: Comparator<T> {
    override fun apply(i: Int?): Int? = helper1(
     i!!,
    ) + helper2(
-    i,
+    i!!,
    )
    
    private fun helper1(x: Int): Int = x * 2 + outer
@@ -136,7 +136,7 @@ internal abstract class SourceMap<T: Number?>: Comparator<T> {
   val f: Function<Int?, Int?> = Function { i: Int? -> i!! + 1 }
   val f2: Supplier<Int?> = run {
    val ______q: ArrayList<Any?> = ArrayList<Any?>()
-   Supplier { (______q).size }
+   Supplier { (______q as ArrayList<Any?>).size }
   }
   val f3: Supplier<Int?> = Supplier { this.simpleMethod() }
  }

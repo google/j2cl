@@ -153,13 +153,13 @@ open class AnonymousClassWithInnerClass {
     val nullableLocal = nullableField
     nullableField = param
     if (unknown is Inner && run {
-     val patterned = unknown
+     val patterned = unknown as Inner
      patterned.selfViaThis() === patterned
     }) {
-     val casted = unknown
+     val casted = unknown as Inner
      return casted.selfViaThis()
     }
-    return (if (nullableLocal != null) nullableLocal else nonNullLocal)
+    return (if (nullableLocal != null) nullableLocal else nonNullLocal)!!
    }
    
    internal fun <U> acceptIntersection(param: U): U where U: Inner, U: Runnable {
@@ -207,7 +207,7 @@ open class AnonymousClassWithInnerClass {
    override fun remove() {
     val e = toRemove
     toRemove = null
-    if (e != null && e.value.isEmpty()) {
+    if (e != null && e!!.value.isEmpty()) {
      throw IllegalStateException()
     }
    }

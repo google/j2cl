@@ -84,7 +84,7 @@ open class TypeLiteralConversion {
   @JvmStatic
   fun testGetPrimitiveInstance(): Int = TypeLiteralConversion.getInstance<Int>(
    Integer.TYPE,
-  ).toInt()
+  )!!
   
   @JvmStatic
   fun testGetArrayInstance(): Array<String> = TypeLiteralConversion.getInstance<Array<String>>(
@@ -99,7 +99,7 @@ open class TypeLiteralConversion {
   @JvmStatic
   fun testGetRecursiveInstance(): Recursive<*> = TypeLiteralConversion.getInstance<Recursive<*>>(
    Recursive::class.javaObjectType as Class<Recursive<*>>,
-  )
+  ) as Recursive<*>
   
   @JvmStatic
   fun testGetRecursiveSpecializedInstance(): RecursiveSpecialized = TypeLiteralConversion.getInstance<RecursiveSpecialized>(

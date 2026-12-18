@@ -45,7 +45,7 @@ abstract class ___AutoValue_AutoValueWithFields: AutoValueWithFields {
    return true
   }
   if (o is AutoValueWithFields) {
-   val that: AutoValueWithFields? = o
+   val that: AutoValueWithFields? = o as AutoValueWithFields?
    return this.intField == that!!.getIntField()
   }
   return false

@@ -54,14 +54,14 @@ open class Casts {
   val i: Int? = o as Int?
   val l: Long? = o as Long?
   val s: Short? = o as Short?
-  val n: Number? = o
+  val n: Number? = o as Number?
   val c: Char? = o as Char?
   val bool: Boolean? = o as Boolean?
  }
  
  open fun testCastToArray() {
-  val foo: Any? = null
-  val bar: Any? = null
+  val foo: Any? = null as Array<Any?>?
+  val bar: Any? = null as Array<Array<Any?>?>?
  }
  
  private fun functionForInstanceofTest() {}
@@ -69,27 +69,27 @@ open class Casts {
  open fun testCastVariableAfterInstanceOf() {
   var o: Any = Any()
   if (o is Casts) {
-   val c: Casts? = o
+   val c: Casts? = o as Casts?
   }
   if (o is Casts) {
-   val cAvoidsCastsTo: Casts? = o
+   val cAvoidsCastsTo: Casts? = o as Casts?
    o = Any()
    val cNotAvoidCastsTo: Casts? = o as Casts?
   }
   if (o is Casts) {
-   val cAvoidsCastsTo_1: Casts? = o
+   val cAvoidsCastsTo_1: Casts? = o as Casts?
    o = Foo()
    val cNotAvoidCastsTo_1: Casts? = o as Casts?
   }
   if (o is Casts) {
-   val cAvoidsCastsTo_2: Casts? = o
+   val cAvoidsCastsTo_2: Casts? = o as Casts?
    o = Any()
    val cAvoidCastsTo: Casts? = o as Casts?
   }
   if (o is Casts) {
-   val cAvoidsCastsTo_3: Casts? = o
+   val cAvoidsCastsTo_3: Casts? = o as Casts?
    this.functionForInstanceofTest()
-   val cNotAvoidCastsTo_2: Casts? = o
+   val cNotAvoidCastsTo_2: Casts? = o as Casts?
   }
   val c_1: Casts? = if (o is Casts) o as Casts? else null
  }
@@ -130,7 +130,7 @@ open class Casts {
   val bar: Any = "bar"
   val notString: Int? = 123
   val s1: String? = (if (false) foo else bar) as String?
-  val s2: String = ("foo" + notString)
+  val s2: String = ("foo" + notString) as String
  }
  
  open inner class Foo internal constructor() {

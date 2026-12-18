@@ -40,7 +40,7 @@ open class CastToNativeType {
   val f: NativeObject<String?, Any?>? = a as NativeObject<String?, Any?>?
   val g: Array<NativeObject<Any?, Any?>?>? = a as Array<NativeObject<Any?, Any?>?>?
   val h: Array<NativeObject<String?, Any?>?>? = a as Array<NativeObject<String?, Any?>?>?
-  val i: NativeJsType? = null
+  val i: NativeJsType? = null as NativeJsType?
   val j: NativeInterface? = a as NativeInterface?
   val k: NativeInterfaceWithCustomIsInstance? = a as NativeInterfaceWithCustomIsInstance?
  }
@@ -79,7 +79,7 @@ open class CastToNativeType {
   val b: NativeJsType = NativeJsType()
   var c: Boolean = b is Any
   c = b is Comparable<*> && run {
-   val i: Comparable<*> = b
+   val i: Comparable<*> = b as Comparable<*>
    true
   }
  }

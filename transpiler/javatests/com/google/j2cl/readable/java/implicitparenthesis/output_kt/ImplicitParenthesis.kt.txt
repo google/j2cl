@@ -44,31 +44,31 @@ open class ImplicitParenthesis {
    primitiveInt = 5
    boxedInt = Int(10)
    primitiveInt = run {
-    boxedInt = boxedInt + primitiveInt
+    boxedInt = boxedInt!! + primitiveInt
     boxedInt
-   }
+   }!!
    assert(primitiveInt == 15)
    primitiveInt = 5
    boxedInt = Int(10)
    primitiveInt = run {
     boxedInt = primitiveInt
     boxedInt
-   }
+   }!!
    assert(primitiveInt == 5)
    primitiveInt = 5
    boxedInt = Int(10)
    primitiveInt = run {
     val ___value: Int? = boxedInt
-    boxedInt = boxedInt + 1
+    boxedInt = boxedInt!! + 1
     ___value
    }!!
    assert(primitiveInt == 10)
    primitiveInt = 5
    boxedInt = Int(10)
    primitiveInt = run {
-    boxedInt = boxedInt + 1
+    boxedInt = boxedInt!! + 1
     boxedInt
-   }
+   }!!
    assert(primitiveInt == 11)
   }
   
@@ -79,13 +79,13 @@ open class ImplicitParenthesis {
    var boxedBoolean: Boolean? = null
    primitiveInt = 5
    boxedInt = Int(10)
-   primitiveInt = boxedInt - primitiveInt
+   primitiveInt = boxedInt!! - primitiveInt
    assert(primitiveInt == 5)
    primitiveInt = 5
    boxedInt = Int(10)
    boxedBoolean = true
-   boxedBoolean = boxedInt == primitiveInt
-   assert(boxedBoolean == false)
+   boxedBoolean = boxedInt!! == primitiveInt
+   assert(boxedBoolean as Boolean == false)
   }
   
   @JvmStatic

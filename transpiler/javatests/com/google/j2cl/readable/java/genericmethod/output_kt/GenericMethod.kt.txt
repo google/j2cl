@@ -95,19 +95,19 @@ open class GenericMethod<T> {
   
   @JvmStatic
   fun testErasureCast_wildcard() {
-   val list: List<Container<*>?> = ArrayList<Container<*>?>()
+   val list: List<Container<*>?> = ArrayList<Container<*>?>() as List<Container<*>?>
    val content: Content? = list.get(0)!!.get()
    GenericMethod.acceptsString(
     content!!.getProp(),
    )
    GenericMethod.acceptsContent(content)
-   val nestedWildcardList: List<SuperContainer<out Container<*>?>?> = ArrayList<SuperContainer<out Container<*>?>?>()
+   val nestedWildcardList: List<SuperContainer<out Container<*>?>?> = ArrayList<SuperContainer<out Container<*>?>?>() as List<SuperContainer<out Container<*>?>?>
    val nestedContent: Content? = nestedWildcardList.get(0)!!.get()!!.get()
    GenericMethod.acceptsString(
     nestedContent!!.getProp(),
    )
    GenericMethod.acceptsContent(nestedContent)
-   val deepWildcardList: List<SuperContainer<Container<*>?>?> = ArrayList<SuperContainer<Container<*>?>?>()
+   val deepWildcardList: List<SuperContainer<Container<*>?>?> = ArrayList<SuperContainer<Container<*>?>?>() as List<SuperContainer<Container<*>?>?>
    val deepContent: Content? = deepWildcardList.get(0)!!.get()!!.get()
    GenericMethod.acceptsString(
     deepContent!!.getProp(),

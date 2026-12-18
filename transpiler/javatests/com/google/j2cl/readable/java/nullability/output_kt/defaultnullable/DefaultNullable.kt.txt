@@ -44,11 +44,11 @@ open class DefaultNullable {
  
  private var f3: String? = null
  
- private var f4: List<String?>? = ArrayList<String>()
+ private var f4: List<String?>? = ArrayList<String>() as List<String?>?
  
- private var f5: List<String?>? = ArrayList<String>()
+ private var f5: List<String?>? = ArrayList<String>() as List<String?>?
  
- private var f6: List<String?>? = ArrayList<String>()
+ private var f6: List<String?>? = ArrayList<String>() as List<String?>?
  
  private var f7: List<String?>? = null
  
@@ -84,120 +84,120 @@ open class DefaultNullable {
  internal open fun <T: NonNullableBound<T>> methodWithNonNullableBound() {}
  
  open fun casts() {
-  val listOfString: List<String?>? = null
-  val nullableListOfString: List<String?>? = null
-  val listOfNullableString: List<String?>? = null
-  val nullableListOfNullableString: List<String?>? = null
-  val nonNullListOfString: List<String?>? = null
-  val listOfNonNullString: List<String>? = null
-  val nonNullListOfNonNullString: List<String>? = null
+  val listOfString: List<String?>? = null as List<String?>?
+  val nullableListOfString: List<String?>? = null as List<String?>?
+  val listOfNullableString: List<String?>? = null as List<String?>?
+  val nullableListOfNullableString: List<String?>? = null as List<String?>?
+  val nonNullListOfString: List<String?>? = null as List<String?>?
+  val listOfNonNullString: List<String>? = null as List<String>?
+  val nonNullListOfNonNullString: List<String>? = null as List<String>?
  }
  
  companion object {
   @JvmStatic
   internal fun <N> genericNullableMethod(o: ParameterizedNullable<N>?, n: N?) {
    o!!.setNullable(n)
-   o.setNonNull(
+   o!!.setNonNull(
     n!!,
    )
-   o.setDefaultNullability(
+   o!!.setDefaultNullability(
     n as N,
    )
-   o.getNullable()!!.hashCode()
-   o.getNonNullable().hashCode()
-   o.getDefaultNullability()!!.hashCode()
-   o.nullable = n
-   o.nonNullable = n
-   o.defaultNullability = n as N
-   o.nullable!!.hashCode()
-   o.nonNullable.hashCode()
-   o.defaultNullability!!.hashCode()
+   o!!.getNullable()!!.hashCode()
+   o!!.getNonNullable().hashCode()
+   o!!.getDefaultNullability()!!.hashCode()
+   o!!.nullable = n
+   o!!.nonNullable = n!!
+   o!!.defaultNullability = n as N
+   o!!.nullable!!.hashCode()
+   o!!.nonNullable.hashCode()
+   o!!.defaultNullability!!.hashCode()
   }
   
   @JvmStatic
   internal fun <N: Any> genericNonNullMethod(o: ParameterizedNonNullable<N>?, n: N) {
    o!!.setNullable(n)
-   o.setNonNull(n)
-   o.setDefaultNullability(n)
-   o.getNullable()!!.hashCode()
-   o.getNonNullable().hashCode()
-   o.getDefaultNullability().hashCode()
-   o.nullable = n
-   o.nonNullable = n
-   o.defaultNullability = n
-   o.nullable!!.hashCode()
-   o.nonNullable.hashCode()
-   o.defaultNullability.hashCode()
+   o!!.setNonNull(n)
+   o!!.setDefaultNullability(n)
+   o!!.getNullable()!!.hashCode()
+   o!!.getNonNullable().hashCode()
+   o!!.getDefaultNullability().hashCode()
+   o!!.nullable = n
+   o!!.nonNullable = n
+   o!!.defaultNullability = n
+   o!!.nullable!!.hashCode()
+   o!!.nonNullable.hashCode()
+   o!!.defaultNullability.hashCode()
   }
   
   @JvmStatic
   internal fun <N> genericDefaultNullabilityMethod(o: ParameterizedDefaultNullability<N>?, n: N) {
    o!!.setNullable(n)
-   o.setNonNull(
+   o!!.setNonNull(
     n!!,
    )
-   o.setDefaultNullability(n)
-   o.getNullable()!!.hashCode()
-   o.getNonNullable().hashCode()
-   o.getDefaultNullability()!!.hashCode()
-   o.nullable = n
-   o.nonNullable = n
-   o.defaultNullability = n
-   o.nullable!!.hashCode()
-   o.nonNullable.hashCode()
-   o.defaultNullability!!.hashCode()
+   o!!.setDefaultNullability(n)
+   o!!.getNullable()!!.hashCode()
+   o!!.getNonNullable().hashCode()
+   o!!.getDefaultNullability()!!.hashCode()
+   o!!.nullable = n
+   o!!.nonNullable = n!!
+   o!!.defaultNullability = n
+   o!!.nullable!!.hashCode()
+   o!!.nonNullable.hashCode()
+   o!!.defaultNullability!!.hashCode()
   }
   
   @JvmStatic
   internal fun parametrizedNullableMethod(o: ParameterizedNullable<String?>?, s: String?) {
    o!!.setNullable(s)
-   o.setNonNull(
+   o!!.setNonNull(
     s!!,
    )
-   o.setDefaultNullability(s)
-   o.getNullable()!!.length
-   o.getNonNullable().length
-   o.getDefaultNullability()!!.length
-   o.nullable = s
-   o.nonNullable = s
-   o.defaultNullability = s
-   o.nullable!!.length
-   o.nonNullable.length
-   o.defaultNullability!!.length
+   o!!.setDefaultNullability(s)
+   o!!.getNullable()!!.length
+   o!!.getNonNullable().length
+   o!!.getDefaultNullability()!!.length
+   o!!.nullable = s
+   o!!.nonNullable = s!!
+   o!!.defaultNullability = s
+   o!!.nullable!!.length
+   o!!.nonNullable.length
+   o!!.defaultNullability!!.length
   }
   
   @JvmStatic
   internal fun parametrizedNonNullMethod(o: ParameterizedNonNullable<String>?, s: String) {
    o!!.setNullable(s)
-   o.setNonNull(s)
-   o.setDefaultNullability(s)
-   o.getNullable()!!.length
-   o.getNonNullable().length
-   o.getDefaultNullability().length
-   o.nullable = s
-   o.nonNullable = s
-   o.defaultNullability = s
-   o.nullable!!.length
-   o.nonNullable.length
-   o.defaultNullability.length
+   o!!.setNonNull(s)
+   o!!.setDefaultNullability(s)
+   o!!.getNullable()!!.length
+   o!!.getNonNullable().length
+   o!!.getDefaultNullability().length
+   o!!.nullable = s
+   o!!.nonNullable = s
+   o!!.defaultNullability = s
+   o!!.nullable!!.length
+   o!!.nonNullable.length
+   o!!.defaultNullability.length
   }
   
   @JvmStatic
   internal fun parametrizedDefaultNullabilityMethod(o: ParameterizedDefaultNullability<String?>?, s: String?) {
    o!!.setNullable(s)
-   o.setNonNull(
+   o!!.setNonNull(
     s!!,
    )
-   o.setDefaultNullability(s)
-   o.getNullable()!!.length
-   o.getNonNullable().length
-   o.getDefaultNullability()!!.length
-   o.nullable = s
-   o.nonNullable = s
-   o.defaultNullability = s
-   o.nullable!!.length
-   o.nonNullable.length
-   o.defaultNullability!!.length
+   o!!.setDefaultNullability(s)
+   o!!.getNullable()!!.length
+   o!!.getNonNullable().length
+   o!!.getDefaultNullability()!!.length
+   o!!.nullable = s
+   o!!.nonNullable = s!!
+   o!!.defaultNullability = s
+   o!!.nullable!!.length
+   o!!.nonNullable.length
+   o!!.defaultNullability!!.length
   }
   
   @JvmStatic
@@ -253,9 +253,9 @@ open class DefaultNullable {
   
   @JvmStatic
   internal fun testLocalNullability() {
-   val stringConsumer: Consumer<String?>? = null
-   val nullableStringConsumer: Consumer<String?>? = null
-   val nonNullStringConsumer: Consumer<String>? = null
+   val stringConsumer: Consumer<String?>? = null as Consumer<String?>?
+   val nullableStringConsumer: Consumer<String?>? = null as Consumer<String?>?
+   val nonNullStringConsumer: Consumer<String>? = null as Consumer<String>?
    val b: Boolean = null is Consumer<*>
   }
   

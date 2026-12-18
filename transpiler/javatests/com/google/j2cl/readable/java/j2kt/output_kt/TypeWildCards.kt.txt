@@ -53,7 +53,7 @@ internal open class TypeWildCards internal constructor() {
  companion object {
   @JvmStatic
   internal fun testSupplierWithUpperAndLowerBounds(supplier: SupplierWithUpperBound<in Child>) {
-   val parent: Parent? = supplier.get()
+   val parent: Parent? = supplier.get() as Parent?
   }
   
   @JvmStatic

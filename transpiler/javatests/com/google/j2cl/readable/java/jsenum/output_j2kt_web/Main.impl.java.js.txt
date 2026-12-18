@@ -317,7 +317,7 @@ class Main extends j_l_Object {
   $Arrays.$set(nestedArr, 0, [IntJsEnum.TWENTY]);
   let arrayWithNull = [null];
   $Arrays.$set(arrayWithNull, 0, null);
-  let list = /**@type {!ArrayList<BoxedLightEnum<?IntJsEnum>>}*/ (ArrayList.$create__());
+  let list = /**@type {!List<BoxedLightEnum<?IntJsEnum>>}*/ (ArrayList.$create__());
   obj = CollectionExtensionsKt.m_toArray__java_util_Collection__arrayOf_java_lang_Object(list);
   Main.m_nonNativeJsEnumVarargs__arrayOf_jsenum_Main_IntJsEnum__void([IntJsEnum.MINUSONE, IntJsEnum.TWENTY]);
   Main.m_nonNativeJsEnumArrayVarargs__arrayOf_arrayOf_jsenum_Main_IntJsEnum__void([[IntJsEnum.MINUSONE], [IntJsEnum.TWENTY]]);
@@ -373,7 +373,7 @@ class Main extends j_l_Object {
   let /** ?ComparableJsEnum */ e = null;
   let /** boolean */ tmp;
   if ($Overlay.$isInstance(o)) {
-   e = (/**@type {!ComparableJsEnum}*/ (Enums.m_unbox__java_lang_Object__javaemul_internal_Constructor__java_lang_Object(o, $Overlay)));
+   e = (/**@type {!ComparableJsEnum}*/ (Enums.m_unbox__java_lang_Object__javaemul_internal_Constructor__java_lang_Object(InternalPreconditions.m_checkNotNull__java_lang_Object__java_lang_Object(o), $Overlay)));
    tmp = Boolean.m_booleanValue__java_lang_Boolean__boolean(/**@type {boolean}*/ (true));
   } else {
    tmp = false;
@@ -382,7 +382,7 @@ class Main extends j_l_Object {
    let v = $Overlay.m_getValue__$devirt__jsenum_Main_ComparableJsEnum__int(e);
   }
   if ($Overlay.$isInstance(o)) {
-   let e_1 = /**@type {!ComparableJsEnum}*/ (Enums.m_unbox__java_lang_Object__javaemul_internal_Constructor__java_lang_Object(o, $Overlay));
+   let e_1 = /**@type {?ComparableJsEnum}*/ (Enums.m_unbox__java_lang_Object__javaemul_internal_Constructor__java_lang_Object(o, $Overlay));
    let v_1 = $Overlay.m_getValue__$devirt__jsenum_Main_ComparableJsEnum__int(e_1);
   }
  }
@@ -392,7 +392,7 @@ class Main extends j_l_Object {
   let o = JsEnumRecord.$create__jsenum_Main_ComparableJsEnum__jsenum_Main_StringJsEnum(ComparableJsEnum.ONE, StringJsEnum.ONE);
   let /** boolean */ tmp;
   if (JsEnumRecord.$isInstance(o)) {
-   let patternJsEnumRecord = /**@type {!JsEnumRecord}*/ (o);
+   let patternJsEnumRecord = /**@type {!JsEnumRecord}*/ ($Casts.$to(o, JsEnumRecord));
    let _ = patternJsEnumRecord.m_comparable__jsenum_Main_ComparableJsEnum();
    let __1 = patternJsEnumRecord.m_string__jsenum_Main_StringJsEnum();
    tmp = Boolean.m_booleanValue__java_lang_Boolean__boolean(/**@type {boolean}*/ (true));
@@ -404,7 +404,7 @@ class Main extends j_l_Object {
   let /** ?StringJsEnum */ s = null;
   let /** boolean */ tmp_1;
   if (JsEnumRecord.$isInstance(o)) {
-   let patternJsEnumRecord_1 = /**@type {!JsEnumRecord}*/ (o);
+   let patternJsEnumRecord_1 = /**@type {!JsEnumRecord}*/ ($Casts.$to(o, JsEnumRecord));
    c = patternJsEnumRecord_1.m_comparable__jsenum_Main_ComparableJsEnum();
    s = patternJsEnumRecord_1.m_string__jsenum_Main_StringJsEnum();
    tmp_1 = Boolean.m_booleanValue__java_lang_Boolean__boolean(/**@type {boolean}*/ (true));
@@ -417,7 +417,7 @@ class Main extends j_l_Object {
   }
   let /** boolean */ tmp_2;
   if (JsEnumRecord.$isInstance(o)) {
-   let patternJsEnumRecord_2 = /**@type {!JsEnumRecord}*/ (o);
+   let patternJsEnumRecord_2 = /**@type {!JsEnumRecord}*/ ($Casts.$to(o, JsEnumRecord));
    let c_1 = patternJsEnumRecord_2.m_comparable__jsenum_Main_ComparableJsEnum();
    let s_1 = patternJsEnumRecord_2.m_string__jsenum_Main_StringJsEnum();
    tmp_2 = Boolean.m_booleanValue__java_lang_Boolean__boolean(/**@type {boolean}*/ ($Equality.$same(c_1, ComparableJsEnum.ONE)));
@@ -428,7 +428,7 @@ class Main extends j_l_Object {
   let tmp0_subject = o;
   let /** boolean */ tmp_3;
   if (JsEnumRecord.$isInstance(tmp0_subject)) {
-   let patternJsEnumRecord_3 = /**@type {!JsEnumRecord}*/ (o);
+   let patternJsEnumRecord_3 = /**@type {!JsEnumRecord}*/ ($Casts.$to(o, JsEnumRecord));
    let c_2 = patternJsEnumRecord_3.m_comparable__jsenum_Main_ComparableJsEnum();
    let __3 = patternJsEnumRecord_3.m_string__jsenum_Main_StringJsEnum();
    tmp_3 = Boolean.m_booleanValue__java_lang_Boolean__boolean(/**@type {boolean}*/ ($Equality.$same(c_2, ComparableJsEnum.ZERO)));
@@ -438,7 +438,7 @@ class Main extends j_l_Object {
   if (tmp_3) {} else {
    let /** boolean */ tmp_4;
    if (JsEnumRecord.$isInstance(tmp0_subject)) {
-    let patternJsEnumRecord_4 = /**@type {!JsEnumRecord}*/ (o);
+    let patternJsEnumRecord_4 = /**@type {!JsEnumRecord}*/ ($Casts.$to(o, JsEnumRecord));
     let __5 = patternJsEnumRecord_4.m_comparable__jsenum_Main_ComparableJsEnum();
     let s_2 = patternJsEnumRecord_4.m_string__jsenum_Main_StringJsEnum();
     tmp_4 = Boolean.m_booleanValue__java_lang_Boolean__boolean(/**@type {boolean}*/ ($Equality.$same(s_2, StringJsEnum.THREE)));
@@ -448,7 +448,7 @@ class Main extends j_l_Object {
    if (tmp_4) {} else {
     let /** boolean */ tmp_5;
     if (JsEnumRecord.$isInstance(tmp0_subject)) {
-     let patternJsEnumRecord_5 = /**@type {!JsEnumRecord}*/ (o);
+     let patternJsEnumRecord_5 = /**@type {!JsEnumRecord}*/ ($Casts.$to(o, JsEnumRecord));
      let __7 = patternJsEnumRecord_5.m_comparable__jsenum_Main_ComparableJsEnum();
      let __8 = patternJsEnumRecord_5.m_string__jsenum_Main_StringJsEnum();
      tmp_5 = Boolean.m_booleanValue__java_lang_Boolean__boolean(/**@type {boolean}*/ (true));
@@ -464,11 +464,11 @@ class Main extends j_l_Object {
   Main.$clinit();
   let o = /**@type {BoxedComparableLightEnum<!ComparableJsEnum>}*/ (Enums.m_boxComparable__java_lang_Object__javaemul_internal_Constructor__javaemul_internal_Enums_BoxedComparableLightEnum(ComparableJsEnum.ONE, $Overlay));
   if ($Overlay.$isInstance(o)) {
-   let e = /**@type {!ComparableJsEnum}*/ (Enums.m_unbox__java_lang_Object__javaemul_internal_Constructor__java_lang_Object(o, $Overlay));
+   let e = /**@type {?ComparableJsEnum}*/ (Enums.m_unbox__java_lang_Object__javaemul_internal_Constructor__java_lang_Object(o, $Overlay));
   }
   let x = ComparableJsEnum.ONE;
   if (!$Equality.$same(x, null)) {
-   let y = x;
+   let y = /**@type {?ComparableJsEnum}*/ (x);
   }
  }
  /** @nodts */
@@ -479,7 +479,7 @@ class Main extends j_l_Object {
   let tmp0_subject = InternalPreconditions.m_checkNotNull__java_lang_Object__java_lang_Object(/**@type {?ComparableJsEnum}*/ (Enums.m_unbox__java_lang_Object__javaemul_internal_Constructor__java_lang_Object(/**@type {BoxedComparableLightEnum<?ComparableJsEnum>}*/ (Enums.m_boxComparable__java_lang_Object__javaemul_internal_Constructor__javaemul_internal_Enums_BoxedComparableLightEnum(/**@type {?ComparableJsEnum}*/ (Enums.m_unbox__java_lang_Object__javaemul_internal_Constructor__java_lang_Object(o, $Overlay)), $Overlay)), $Overlay)));
   let tmp0 = /**@type {BoxedComparableLightEnum<!ComparableJsEnum>}*/ (Enums.m_boxComparable__java_lang_Object__javaemul_internal_Constructor__javaemul_internal_Enums_BoxedComparableLightEnum(ComparableJsEnum.ZERO, $Overlay));
   let this_1 = tmp0;
-  Enums.m_unbox__java_lang_Object__javaemul_internal_Constructor__java_lang_Object(this_1, $Overlay);
+  Enums.m_unbox__java_lang_Object__javaemul_internal_Constructor__java_lang_Object(InternalPreconditions.m_checkNotNull__java_lang_Object__java_lang_Object(this_1), $Overlay);
   $Casts.$to(InternalPreconditions.m_checkNotNull__java_lang_Object__java_lang_Object(this_1), /**@type {Function}*/ (Comparable));
   if ($Equality.$same(tmp0_subject, /**@type {!ComparableJsEnum}*/ (Enums.m_unbox__java_lang_Object__javaemul_internal_Constructor__java_lang_Object(/**@type {BoxedComparableLightEnum<!ComparableJsEnum>}*/ (Enums.m_boxComparable__java_lang_Object__javaemul_internal_Constructor__javaemul_internal_Enums_BoxedComparableLightEnum(/**@type {!ComparableJsEnum}*/ (Enums.m_unbox__java_lang_Object__javaemul_internal_Constructor__java_lang_Object(this_1, $Overlay)), $Overlay)), $Overlay)))) {} else {}
  }

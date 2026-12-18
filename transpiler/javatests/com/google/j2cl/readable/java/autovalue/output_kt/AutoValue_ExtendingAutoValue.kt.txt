@@ -58,9 +58,9 @@ class AutoValue_ExtendingAutoValue: ExtendingAutoValue {
    return true
   }
   if (o is ExtendingAutoValue) {
-   val that: ExtendingAutoValue? = o
-   return this.baseField == that!!.getBaseField() && this.booleanField == that.getBooleanField() && this.stringField!!.equals(
-    that.getStringField(),
+   val that: ExtendingAutoValue? = o as ExtendingAutoValue?
+   return this.baseField == that!!.getBaseField() && this.booleanField == that!!.getBooleanField() && this.stringField!!.equals(
+    that!!.getStringField(),
    )
   }
   return false

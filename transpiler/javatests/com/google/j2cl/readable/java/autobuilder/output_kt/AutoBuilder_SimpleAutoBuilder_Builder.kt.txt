@@ -53,11 +53,11 @@ internal open class AutoBuilder_SimpleAutoBuilder_Builder: Builder {
  
  internal constructor(source: SimpleAutoBuilder?) {
   this.intField = source!!.intField
-  this.booleanField = source.booleanField
-  this.stringField = source.stringField
-  this.nullableField = source.nullableField
-  this.optionalField = source.optionalField
-  this.otherOptionalField = source.otherOptionalField
+  this.booleanField = source!!.booleanField
+  this.stringField = source!!.stringField
+  this.nullableField = source!!.nullableField
+  this.optionalField = source!!.optionalField
+  this.otherOptionalField = source!!.otherOptionalField
   this.set___0 = 3.toByte()
  }
  

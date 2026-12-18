@@ -73,13 +73,13 @@ open class BooleanOperations {
    },
   )
   var br: Boolean? = null
-  br = (ls == rs)
-  br = (ls != rs)
-  br = ls.xor(rs)
-  br = ls.and(rs)
-  br = ls.or(rs)
-  br = (ls && rs)
-  br = (ls || rs)
+  br = (ls == rs) as Boolean
+  br = (ls != rs) as Boolean
+  br = ls.xor(rs) as Boolean
+  br = ls.and(rs) as Boolean
+  br = ls.or(rs) as Boolean
+  br = (ls && rs) as Boolean
+  br = (ls || rs) as Boolean
   br = run {
    ls = rs
    ls
@@ -125,7 +125,7 @@ open class BooleanOperations {
     outer
    } == null,
   )
-  ___qualifier.b = ___value
+  ___qualifier!!.b = ___value
  }
  
  companion object {
