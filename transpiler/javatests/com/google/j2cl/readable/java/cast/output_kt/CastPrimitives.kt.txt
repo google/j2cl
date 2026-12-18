@@ -156,11 +156,11 @@ open class CastPrimitives {
   val boxedByte: Byte? = java.lang.Byte.valueOf(
    0.toByte(),
   )
-  val s: Short = boxedByte!!.toByte().toShort()
-  val i: Int = boxedByte.toByte().toInt()
-  val l: Long = boxedByte.toByte().toLong()
-  val f: Float = boxedByte.toByte().toFloat()
-  val d: Double = boxedByte.toByte().toDouble()
+  val s: Short = boxedByte!!.toShort()
+  val i: Int = boxedByte.toInt()
+  val l: Long = boxedByte.toLong()
+  val f: Float = boxedByte.toFloat()
+  val d: Double = boxedByte.toDouble()
  }
  
  open fun testConsecutiveConversions(b: Byte, c: Char, s: Short, i: Int, l: Long, f: Float) {
@@ -200,7 +200,7 @@ open class CastPrimitives {
  
  open fun testCastsThroughReferenceTypes(i: Int) {
   val unboxedObject: Int = i as Any as Int
-  val unboxedInteger: Int = (i as Any as Int).toInt()
+  val unboxedInteger: Int = (i as Any as Int)
   val boxedInteger: Int? = i as Any as Int
  }
  

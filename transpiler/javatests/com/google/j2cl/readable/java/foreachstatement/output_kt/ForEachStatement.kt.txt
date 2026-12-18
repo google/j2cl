@@ -65,11 +65,11 @@ open class ForEachStatement {
    throw java.lang.Exception()
   } catch (e_2: Exception2) {
    for (o_2 in (e_2 as Iterable<Int?>?)!!) {
-    val o_3: Long = o_2!!.toInt().toLong()
+    val o_3: Long = o_2!!.toLong()
    }
   } catch (e_2: Exception3) {
    for (o_2 in (e_2 as Iterable<Int?>?)!!) {
-    val o_3: Long = o_2!!.toInt().toLong()
+    val o_3: Long = o_2!!.toLong()
    }
   }
  }
@@ -79,18 +79,18 @@ open class ForEachStatement {
   for (s in iterable!!) {}
   val anotherIterable: IterableReturningTypeVariable<*, *>? = null
   for (s_1 in anotherIterable!!) {
-   val s_2: Int = s_1!!.toInt()
+   val s_2: Int = s_1!!
   }
   val integerIterable: V? = null
   for (i in integerIterable!!) {
-   val i_1: Int = i!!.toInt()
+   val i_1: Int = i!!
   }
   for (i_2 in integerIterable) {
-   val i_3: Long = i_2!!.toInt().toLong()
+   val i_3: Long = i_2!!.toLong()
   }
   val charIterable: Iterable<Char?>? = null
   for (c in charIterable!!) {
-   val c_1: Int = c!!.toChar().code
+   val c_1: Int = c!!.code
   }
  }
  
@@ -102,7 +102,7 @@ open class ForEachStatement {
    i_1 = 4
   }
   for (i_2 in iterable) {
-   var i_3: Int = i_2!!.toInt()
+   var i_3: Int = i_2!!
    i_3 = i_3 + 4
   }
   for (i_4 in primitiveArray!!) {

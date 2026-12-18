@@ -47,7 +47,7 @@ open class SwitchExpression {
        a = a + 1
        ___value
       }.toShort()
-      return@run j!!.toShort().toLong()
+      return@run j!!.toLong()
      }
     }
    }
@@ -70,12 +70,12 @@ open class SwitchExpression {
        a = a + 1
        ___value
       }.toShort()
-      while (j!!.toShort().toInt() < 3) {
-       if (j.toShort().toInt() == 2) {
+      while (j!!.toInt() < 3) {
+       if (j.toInt() == 2) {
         return@run 2L
        }
       }
-      return@run j.toShort().toLong()
+      return@run j.toLong()
      }
     }
    }

@@ -108,7 +108,7 @@ open class ArithmeticExpressions {
   val x: Byte = ((a.toShort().toInt() + b.toShort().toByte().toInt()) * c.toByte().toShort().toInt()).toByte()
   val y: Char = 'y'
   val z: kotlin.Long? = 121L
-  k = y.code.toLong() == z!!.toLong()
+  k = y.code.toLong() == z!!
  }
  
  open fun testDoubleAssignments() {
@@ -185,52 +185,52 @@ open class ArithmeticExpressions {
  open fun testCompoundBoxedTypes() {
   var c: Int? = 1000
   var d: Int? = 10000
-  d = d!!.toInt() + c!!.toInt()
+  d = d!! + c!!
   var i: Int = 43
-  d = d.toInt() + i
-  d = d.toInt().shl(i)
-  i = i + c.toInt()
+  d = d + i
+  d = d.shl(i)
+  i = i + c
   var e: Int? = run {
-   c = c.toInt() + 1
+   c = c + 1
    c
   }
   e = run {
-   c = c!!.toInt() + 1
+   c = c!! + 1
    c
   }
   var e2: Double? = 100.0
-  e2 = e2!!.toDouble() + 1.0
+  e2 = e2!! + 1.0
   var f: Int? = run {
    val ___value: Int? = c
-   c = c!!.toInt() + 1
+   c = c!! + 1
    ___value
   }
   f = run {
    val ___value_1: Int? = c
-   c = c!!.toInt() + 1
+   c = c!! + 1
    ___value_1
   }
   var b: Byte? = 0.toByte()
-  b = (b!!.toByte().toInt() + 1).toByte()
+  b = (b!!.toInt() + 1).toByte()
   var ch: Char? = 'c'
-  ch = (ch!!.toChar().code + 1).toChar()
+  ch = (ch!!.code + 1).toChar()
   run {
-   f = f!!.toInt() + 1
+   f = f!! + 1
    f
-  }.toInt()
+  }
   run {
    val ___value_2: Int? = f
-   f = f!!.toInt() - 1
+   f = f!! - 1
    ___value_2
-  }!!.toInt()
+  }!!
   open class Ref<T> internal constructor() {
    @JvmField
    internal var field: T? = null
   }
   val ref: Ref<Byte?>? = null
-  ref!!.field = (ref.field!!.toByte().toInt() + 1).toByte()
-  val n: Int = 1 + ref.field!!.toByte().toInt()
-  val s: String = "" + + ref.field!!.toByte().toInt()
+  ref!!.field = (ref.field!!.toInt() + 1).toByte()
+  val n: Int = 1 + ref.field!!.toInt()
+  val s: String = "" + + ref.field!!.toInt()
  }
  
  @JvmField
@@ -241,9 +241,9 @@ open class ArithmeticExpressions {
   var i: Int = 0
   var l: kotlin.Long = 0L
   var d: Double = 0.0
-  l = (2 - boxedInteger!!.toInt()).toLong() - 2L
+  l = (2 - boxedInteger!!).toLong() - 2L
   l = 2.or(
-   boxedInteger.toInt(),
+   boxedInteger,
   ).toLong().or(2L)
   l = 1000000L * l * 60L * 60L * 24L
   l = (24 * 60 * 60).toLong() * l * 1000000L
@@ -260,8 +260,8 @@ open class ArithmeticExpressions {
     i
    }
    boxedInteger
-  }.toInt().toLong()
-  l = (i + boxedInteger!!.toInt()).toLong() + l + 20L
+  }.toLong()
+  l = (i + boxedInteger!!).toLong() + l + 20L
   d = (20L + l).toDouble() + d
  }
  
@@ -278,8 +278,8 @@ open class ArithmeticExpressions {
  open fun testEquals() {
   val boxedLong: kotlin.Long? = 1L
   val l: kotlin.Long = 1L
-  var b: Boolean = boxedLong!!.toLong() == l
-  b = l == boxedLong.toLong()
+  var b: Boolean = boxedLong!! == l
+  b = l == boxedLong
   b = boxedLong === boxedLong
  }
  
@@ -288,7 +288,7 @@ open class ArithmeticExpressions {
   val boxedChar: Char? = 'a'
   val s: String = "" + + c.code
   var o: Any = + c.code
-  o = + boxedChar!!.toChar().code
+  o = + boxedChar!!.code
  }
  
  companion object {

@@ -83,7 +83,7 @@ open class JsFunctionOptimization {
   val integerSupplier = object : ObjectSupplier {
    override fun get(): Int? = 42
   }
-  val i: Int = integerSupplier.get()!!.toInt()
+  val i: Int = integerSupplier.get()!!
  }
  
  @JsFunction

@@ -41,7 +41,7 @@ open class Main {
  internal open fun asyncMethod(): IThenable<Int?>? {
   val result: Int = Helper.await<Int?>(
    Promise.resolve<Int?>(7),
-  )!!.toInt()
+  )!!
   return this.parametricAsyncMethod<Int?>(result)
  }
  

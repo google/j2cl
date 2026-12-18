@@ -69,18 +69,18 @@ open class MethodReferences<T> {
    Producer { ______q_1.self() }
   }
   val function: Function<MethodReferences<T>, Any> = Function { t_2: MethodReferences<T> -> t_2.self() }
-  val booleanArrayFactory: Function<Int, BooleanArray> = Function { t_3: Int -> BooleanArray(t_3.toInt()) }
-  val charArrayFactory: Function<Int, CharArray> = Function { t_4: Int -> CharArray(t_4.toInt()) }
-  val byteArrayFactory: Function<Int, ByteArray> = Function { t_5: Int -> ByteArray(t_5.toInt()) }
-  val shortArrayFactory: Function<Int, ShortArray> = Function { t_6: Int -> ShortArray(t_6.toInt()) }
-  val intArrayFactory: Function<Int, IntArray> = Function { t_7: Int -> IntArray(t_7.toInt()) }
-  val longArrayFactory: Function<Int, LongArray> = Function { t_8: Int -> LongArray(t_8.toInt()) }
-  val floatArrayFactory: Function<Int, FloatArray> = Function { t_9: Int -> FloatArray(t_9.toInt()) }
-  val doubleArrayFactory: Function<Int, DoubleArray> = Function { t_10: Int -> DoubleArray(t_10.toInt()) }
-  val objectArrayFactory: Function<Int, Array<Any>> = Function { t_11: Int -> uninitializedArrayOf<Any>(t_11.toInt()) }
-  val nullableObjectArrayFactory: Function<Int, Array<Any?>> = Function { t_12: Int -> uninitializedArrayOf<Any>(t_12.toInt()) as Array<Any?> }
-  val stringArrayFactory: Function<Int, Array<String>> = Function { t_13: Int -> uninitializedArrayOf<String>(t_13.toInt()) }
-  val nullableStringArrayFactory: Function<Int, Array<String?>> = Function { t_14: Int -> uninitializedArrayOf<String>(t_14.toInt()) as Array<String?> }
+  val booleanArrayFactory: Function<Int, BooleanArray> = Function { t_3: Int -> BooleanArray(t_3) }
+  val charArrayFactory: Function<Int, CharArray> = Function { t_4: Int -> CharArray(t_4) }
+  val byteArrayFactory: Function<Int, ByteArray> = Function { t_5: Int -> ByteArray(t_5) }
+  val shortArrayFactory: Function<Int, ShortArray> = Function { t_6: Int -> ShortArray(t_6) }
+  val intArrayFactory: Function<Int, IntArray> = Function { t_7: Int -> IntArray(t_7) }
+  val longArrayFactory: Function<Int, LongArray> = Function { t_8: Int -> LongArray(t_8) }
+  val floatArrayFactory: Function<Int, FloatArray> = Function { t_9: Int -> FloatArray(t_9) }
+  val doubleArrayFactory: Function<Int, DoubleArray> = Function { t_10: Int -> DoubleArray(t_10) }
+  val objectArrayFactory: Function<Int, Array<Any>> = Function { t_11: Int -> uninitializedArrayOf<Any>(t_11) }
+  val nullableObjectArrayFactory: Function<Int, Array<Any?>> = Function { t_12: Int -> uninitializedArrayOf<Any>(t_12) as Array<Any?> }
+  val stringArrayFactory: Function<Int, Array<String>> = Function { t_13: Int -> uninitializedArrayOf<String>(t_13) }
+  val nullableStringArrayFactory: Function<Int, Array<String?>> = Function { t_14: Int -> uninitializedArrayOf<String>(t_14) as Array<String?> }
   val superToStringProducer: Producer<String> = Producer { super.toString() }
   var jsobjectFactory: JsProducer<Any> = JsProducer { Any() }
   jsobjectFactory = JsProducer { MethodReferences.m() }
@@ -89,7 +89,7 @@ open class MethodReferences<T> {
    JsProducer { ______q_2.self() }
   }
   val jsfunction: JsFunctionInterface<MethodReferences<T>, Any> = JsFunctionInterface { t_15: MethodReferences<T> -> t_15.self() }
-  val jsarrayFactory: JsFunctionInterface<Int, Array<Any>> = JsFunctionInterface { t_16: Int -> uninitializedArrayOf<Any>(t_16.toInt()) }
+  val jsarrayFactory: JsFunctionInterface<Int, Array<Any>> = JsFunctionInterface { t_16: Int -> uninitializedArrayOf<Any>(t_16) }
   val jsSuperToStringProducer: JsProducer<String> = JsProducer { super.toString() }
   val jsbiFunction: JsBiFunction<MethodReferences<T>, Number, Boolean> = JsBiFunction { t_17: MethodReferences<T>, u_1: Number -> t_17.sameAs(u_1) }
   val jsFunctionWithParameters: JsFunctionInterface<Number, Boolean> = JsFunctionInterface { t_18: Number -> this.sameAs(t_18) }
@@ -116,11 +116,11 @@ open class MethodReferences<T> {
   internal fun testVarargsConstructorReferences() {
    val zeroArgCtor: Producer<VarargsConstructor> = Producer { VarargsConstructor() }
    val oneArgCtor: Function<Int, VarargsConstructor> = Function { t: Int -> VarargsConstructor(
-    t.toInt(),
+    t,
    ) }
    val twoArgCtor: BiFunction<Int, Int, VarargsConstructor> = BiFunction { t_1: Int, u: Int -> VarargsConstructor(
-    t_1.toInt(),
-    u.toInt(),
+    t_1,
+    u,
    ) }
    val arrayArgCtor: Function<IntArray, VarargsConstructor> = Function { t_2: IntArray -> VarargsConstructor(
     *t_2,

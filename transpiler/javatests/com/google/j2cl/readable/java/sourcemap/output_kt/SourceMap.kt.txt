@@ -107,16 +107,16 @@ internal abstract class SourceMap<T: Number?>: Comparator<T> {
  private fun testAnonymousClass(outer: Int): Int {
   val f: Function<Int?, Int?> = object : Function<Int?, Int?> {
    override fun apply(i: Int?): Int? = helper1(
-    i!!.toInt(),
+    i!!,
    ) + helper2(
-    i.toInt(),
+    i,
    )
    
    private fun helper1(x: Int): Int = x * 2 + outer
    
    private fun helper2(x: Int): Int = x + 1
   }
-  return f.apply(10)!!.toInt()
+  return f.apply(10)!!
  }
  
  private fun testLocalClass(outer: Int): Int {
@@ -133,7 +133,7 @@ internal abstract class SourceMap<T: Number?>: Comparator<T> {
  }
  
  private fun testLambdaAndMethodReference(n: Int) {
-  val f: Function<Int?, Int?> = Function { i: Int? -> i!!.toInt() + 1 }
+  val f: Function<Int?, Int?> = Function { i: Int? -> i!! + 1 }
   val f2: Supplier<Int?> = run {
    val ______q: ArrayList<Any?> = ArrayList<Any?>()
    Supplier { (______q).size }
@@ -199,7 +199,7 @@ internal abstract class SourceMap<T: Number?>: Comparator<T> {
  abstract class SuperCalls: SourceMap<Int?> {
   @JsConstructor
   constructor(i: Int?): super(
-   i!!.toInt(),
+   i!!,
   )
  }
  

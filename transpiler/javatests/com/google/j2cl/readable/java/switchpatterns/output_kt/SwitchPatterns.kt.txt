@@ -52,7 +52,7 @@ open class SwitchPatterns {
    23, 32 -> {}
    is Int if run {
     val j: Int? = i
-    j!!.toInt() > 2
+    j!! > 2
    } -> {}
    is Number if run {
     val n: Number = i
@@ -64,7 +64,7 @@ open class SwitchPatterns {
    23, 32 -> {}
    is Int if run {
     val j_1: Int? = i
-    j_1!!.toInt() > 2
+    j_1!! > 2
    } -> {}
    null -> {}
    else -> {}

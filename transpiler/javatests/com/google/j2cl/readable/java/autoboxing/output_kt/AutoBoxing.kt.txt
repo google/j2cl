@@ -63,19 +63,19 @@ open class AutoBoxing {
  
  open fun unbox(b: Boolean?): Boolean = b as Boolean
  
- open fun unbox(d: Double?): Double = d!!.toDouble()
+ open fun unbox(d: Double?): Double = d!!
  
- open fun unbox(b: Byte?): Byte = b!!.toByte()
+ open fun unbox(b: Byte?): Byte = b!!
  
- open fun unbox(f: Float?): Float = f!!.toFloat()
+ open fun unbox(f: Float?): Float = f!!
  
- open fun unbox(i: Int?): Int = i!!.toInt()
+ open fun unbox(i: Int?): Int = i!!
  
- open fun unbox(l: Long?): Long = l!!.toLong()
+ open fun unbox(l: Long?): Long = l!!
  
- open fun unbox(s: Short?): Short = s!!.toShort()
+ open fun unbox(s: Short?): Short = s!!
  
- open fun unbox(c: Char?): Char = c!!.toChar()
+ open fun unbox(c: Char?): Char = c!!
  
  open fun takesAndReturnsPrimitiveDouble(d: Double): Double = d
  
@@ -91,7 +91,7 @@ open class AutoBoxing {
   val numbers_1: Array<Any?>? = numbers as Array<Any?>?
   var sum: Double = 0.0
   for (number in numbers_1!!) {
-   sum = sum + (number as Double?)!!.toDouble()
+   sum = sum + (number as Double?)!!
   }
   return sum
  }
@@ -101,7 +101,7 @@ open class AutoBoxing {
   val numbers_1: Array<Any?>? = numbers as Array<Any?>?
   var sum: Double = 0.0
   for (number in numbers_1!!) {
-   sum = sum + (number as Double?)!!.toDouble()
+   sum = sum + (number as Double?)!!
   }
   return sum
  }
@@ -109,7 +109,7 @@ open class AutoBoxing {
  open fun sumWithUnboxing(boxedDoubles: Iterable<Double?>?): Double {
   var sum: Double = 0.0
   for (d in boxedDoubles!!) {
-   val d_1: Double = d!!.toDouble()
+   val d_1: Double = d!!
    sum = sum + d_1
   }
   return sum
@@ -183,23 +183,23 @@ open class AutoBoxing {
   o = 1
   o = 'a'
   boxBool = boxBool && boxBool
-  boxD = boxD.toDouble() + boxD.toDouble()
-  boxI = boxI.toInt() / boxI.toInt()
-  boxL = boxL.toLong() / boxL.toLong()
+  boxD = boxD + boxD
+  boxI = boxI / boxI
+  boxL = boxL / boxL
   boxBool = !(boxBool)
-  boxI = + boxI.toInt()
-  boxI = - boxI.toInt()
-  boxI = boxI.toInt().shl(
-   boxI.toInt(),
+  boxI = + boxI
+  boxI = - boxI
+  boxI = boxI.shl(
+   boxI,
   )
-  boxI = boxI.toInt().shl(
-   boxL.toLong().toInt(),
+  boxI = boxI.shl(
+   boxL.toInt(),
   )
-  boxL = boxL.toLong().shl(
-   boxI.toInt(),
+  boxL = boxL.shl(
+   boxI,
   )
-  boxL = boxL.toLong().shl(
-   boxL.toLong().toInt(),
+  boxL = boxL.shl(
+   boxL.toInt(),
   )
   o = 15.let { it; it as Comparable<Int>; it }
  }
@@ -218,98 +218,98 @@ open class AutoBoxing {
   )
   var boxC: Char? = Char('a')
   var bool: Boolean = boxBool as Boolean
-  var d: Double = boxD!!.toDouble()
-  val b: Byte = boxB!!.toByte()
-  var f: Float = boxF!!.toFloat()
-  var i: Int = boxI!!.toInt()
-  var l: Long = boxL!!.toLong()
-  val s: Short = boxS!!.toShort()
-  val c: Char = boxC!!.toChar()
+  var d: Double = boxD!!
+  val b: Byte = boxB!!
+  var f: Float = boxF!!
+  var i: Int = boxI!!
+  var l: Long = boxL!!
+  val s: Short = boxS!!
+  val c: Char = boxC!!
   boxBool = this.box(
    boxBool,
   )
   boxD = this.box(
-   boxD.toDouble(),
+   boxD,
   )
   boxB = this.box(
-   boxB.toByte(),
+   boxB,
   )
   boxF = this.box(
-   boxF.toFloat(),
+   boxF,
   )
   boxI = this.box(
-   boxI.toInt(),
+   boxI,
   )
   boxL = this.box(
-   boxL.toLong(),
+   boxL,
   )
   boxS = this.box(
-   boxS.toShort(),
+   boxS,
   )
   boxC = this.box(
-   boxC.toChar(),
+   boxC,
   )
-  d = boxB!!.toByte().toDouble()
-  d = boxF!!.toFloat().toDouble()
-  d = boxI!!.toInt().toDouble()
-  d = boxL!!.toLong().toDouble()
-  d = boxS!!.toShort().toDouble()
-  d = boxC!!.toChar().code.toDouble()
+  d = boxB!!.toDouble()
+  d = boxF!!.toDouble()
+  d = boxI!!.toDouble()
+  d = boxL!!.toDouble()
+  d = boxS!!.toDouble()
+  d = boxC!!.code.toDouble()
   this.takesAndReturnsPrimitiveDouble(
-   boxB.toByte().toDouble(),
-  )
-  this.takesAndReturnsPrimitiveDouble(
-   boxF.toFloat().toDouble(),
+   boxB.toDouble(),
   )
   this.takesAndReturnsPrimitiveDouble(
-   boxI.toInt().toDouble(),
+   boxF.toDouble(),
   )
   this.takesAndReturnsPrimitiveDouble(
-   boxL.toLong().toDouble(),
+   boxI.toDouble(),
   )
   this.takesAndReturnsPrimitiveDouble(
-   boxS.toShort().toDouble(),
+   boxL.toDouble(),
   )
   this.takesAndReturnsPrimitiveDouble(
-   boxC.toChar().code.toDouble(),
+   boxS.toDouble(),
+  )
+  this.takesAndReturnsPrimitiveDouble(
+   boxC.code.toDouble(),
   )
   val v: Void? = this.takesAndReturnsVoid(
    this.takesAndReturnsVoid(null),
   )
   bool = boxBool as Boolean && boxBool
-  d = boxD!!.toDouble() + boxD.toDouble()
-  f = boxF.toFloat() - boxF.toFloat()
-  i = boxI.toInt() * boxI.toInt()
-  l = boxL.toLong() / boxL.toLong()
+  d = boxD!! + boxD
+  f = boxF - boxF
+  i = boxI * boxI
+  l = boxL / boxL
   bool = !(boxBool)
-  i = + boxI.toInt()
-  i = - boxI.toInt()
-  i = boxI.toInt().inv()
-  boxD = - boxD.toDouble()
-  boxI = - boxI.toInt()
+  i = + boxI
+  i = - boxI
+  i = boxI.inv()
+  boxD = - boxD
+  boxI = - boxI
   when (boxI) {
    else -> {}
   }
   i = i + run {
-   boxI = boxI.toInt() + run {
-    i = i + boxI!!.toInt()
+   boxI = boxI + run {
+    i = i + boxI!!
     i
    }
    boxI
-  }.toInt()
+  }
   i = i.shl(
-   boxI!!.toInt(),
+   boxI!!,
   )
   i = i.shl(
-   boxL.toLong().toInt(),
+   boxL.toInt(),
   )
   l = l.shl(
-   boxI.toInt(),
+   boxI,
   )
   l = l.shl(
-   boxL.toLong().toInt(),
+   boxL.toInt(),
   )
-  val unusedInt: Int = (null as Int?)!!.toInt()
+  val unusedInt: Int = (null as Int?)!!
  }
  
  open fun testUnboxingBoolean() {
@@ -418,9 +418,9 @@ open class AutoBoxing {
   val boxI: Int? = Int(1)
   val i: Int = 1
   result = boxI === boxI
-  result = boxI!!.toInt() == i
+  result = boxI!! == i
   result = i != i
-  result = i != boxI.toInt()
+  result = i != boxI
  }
  
  open fun testAssertStatement() {
@@ -435,19 +435,19 @@ open class AutoBoxing {
    internal open fun get(): T = null as T
   }
   val supplier: Supplier<Int?> = Supplier<Int?>()
-  val i: Int = supplier.get()!!.toInt()
+  val i: Int = supplier.get()!!
  }
  
  open fun testBoxingUnboxedValues(boxedInteger: Int?, boxedDouble: Double?, boxedBoolean: Boolean?, boxedCharacter: Char?, number: Number?) {
-  val i: Int? = boxedInteger!!.toInt()
-  val o: Any = boxedInteger.toInt()
+  val i: Int? = boxedInteger!!
+  val o: Any = boxedInteger
   AutoBoxing.acceptsObject(
-   boxedInteger.toInt(),
+   boxedInteger,
   )
-  val d: Double? = boxedDouble!!.toDouble()
+  val d: Double? = boxedDouble!!
   val b: Boolean? = boxedBoolean as Boolean
-  val c: Char? = boxedCharacter!!.toChar()
-  val l: Long? = boxedInteger.toInt().toLong()
+  val c: Char? = boxedCharacter!!
+  val l: Long? = boxedInteger.toLong()
   val fromNumber: Int? = number!!.toInt()
  }
  
@@ -468,19 +468,19 @@ open class AutoBoxing {
   @JvmStatic
   private fun testUnboxingGeneric(integerRef: Ref<Int?>?, booleanRef: Ref<Boolean?>?, stringRef: Ref<String?>?) {
    integerRef!!.field = integerRef.field
-   integerRef.field = integerRef.field!!.toInt() + 1
-   integerRef.field = integerRef.field!!.toInt() + 1
+   integerRef.field = integerRef.field!! + 1
+   integerRef.field = integerRef.field!! + 1
    AutoBoxing.acceptsInt(
-    integerRef.field!!.toInt(),
+    integerRef.field!!,
    )
    AutoBoxing.acceptsObject(
-    - integerRef.field!!.toInt(),
+    - integerRef.field!!,
    )
    AutoBoxing.acceptsObject(
     !(booleanRef!!.field as Boolean),
    )
    AutoBoxing.acceptsObject(
-    1 + integerRef.field!!.toInt(),
+    1 + integerRef.field!!,
    )
    AutoBoxing.acceptsObject(
     booleanRef.field as Boolean || booleanRef.field as Boolean,

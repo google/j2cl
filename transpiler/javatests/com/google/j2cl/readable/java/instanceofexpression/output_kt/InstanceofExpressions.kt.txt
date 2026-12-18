@@ -128,10 +128,10 @@ open class InstanceofExpressions {
    val exp_1: Any = Any()
    exp_1 is Int && run {
     i = exp_1
-    i.toInt() == 2
+    i == 2
    }
   }) {
-   val l: Int = i!!.toInt()
+   val l: Int = i!!
   }
   var n: Number? = null
   if (!run {
