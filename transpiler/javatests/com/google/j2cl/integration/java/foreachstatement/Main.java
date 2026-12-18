@@ -37,6 +37,7 @@ public class Main {
     testForEachIterable_intersection((MyIterable) null, (MyIterable) null);
     testForEachIterable_union();
     testForEachIterable_widening((MyIterable) null, (MyIterable) null);
+    testForEachIterable_defaultIteratorMethod();
   }
 
   static class MyIterable implements Iterable<Integer>, Serializable {
@@ -61,6 +62,26 @@ public class Main {
     public Iterator<Integer> iterator() {
       return new MyIterator();
     }
+  }
+
+  interface IterableWithDefaultIterator extends Iterable<Integer> {
+    @Override
+    default Iterator<Integer> iterator() {
+      return Arrays.asList(1, 2, 3).iterator();
+    }
+  }
+
+  static class InheritsDefaultIterator implements IterableWithDefaultIterator {}
+
+  private static void testForEachIterable_defaultIteratorMethod() {
+    // The static type of the iterable is a class that only inherits iterator() from a default
+    // method; javac resolves the call to the default method.
+    InheritsDefaultIterator iterable = new InheritsDefaultIterator();
+    int sum = 0;
+    for (Integer i : iterable) {
+      sum += i;
+    }
+    assertEquals(6, sum);
   }
 
   private static void testForEachArray() {
