@@ -182,3 +182,10 @@ private fun testGenericLocalFunction(): Int {
   val s: String = id("foo")
   return id(41)
 }
+
+private fun <T> sameNameAsEnclosingFunction(t: T): T {
+  // Same name and type parameter name as the enclosing function.
+  fun <T> sameNameAsEnclosingFunction(x: T): T = x
+  val s: String = sameNameAsEnclosingFunction("foo")
+  return sameNameAsEnclosingFunction(t)
+}

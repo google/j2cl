@@ -187,6 +187,14 @@ class LocalFunctionKt extends j_l_Object {
   let s = /**@type {string}*/ ($Casts.$to(id('foo'), j_l_String));
   return (/**@type {!Integer}*/ ($Casts.$to(id(Integer.valueOf(41)), Integer))).intValue();
  }
+ /** @nodts @template T @return {T} */
+ static m_sameNameAsEnclosingFunction__java_lang_Object__java_lang_Object(/** T */ t) {
+  let sameNameAsEnclosingFunction = /**  @template T @return {T}*/ ((/** T */ x) =>{
+   return x;
+  });
+  let s = /**@type {string}*/ ($Casts.$to(sameNameAsEnclosingFunction('foo'), j_l_String));
+  return sameNameAsEnclosingFunction(t);
+ }
  /** @nodts */
  static $clinit() {
   LocalFunctionKt.$clinit = () =>{};
