@@ -126,6 +126,9 @@ public class WasmJsBoundaryUtils {
       List<Expression> arguments,
       MethodDescriptor.MethodOrigin origin) {
     MethodDescriptor abiDescriptor = methodDescriptor.getAbiDescriptor();
+    // The varargs, if any, are received already collected into an array (see
+    // convertAllToInternal), so the converted arguments are passed as is instead of going through
+    // AstUtils.maybePackageVarargs, which would package that array again.
     List<Expression> convertedArguments =
         convertAllToInternal(arguments.stream(), abiDescriptor.getParameterDescriptors(), origin);
 
@@ -137,22 +140,23 @@ public class WasmJsBoundaryUtils {
       return ReturnStatement.builder()
           .setExpression(
               NewInstance.builderFrom(methodDescriptor.getDeclarationDescriptor())
-                  .setArguments(AstUtils.maybePackageVarargs(methodDescriptor, convertedArguments))
+                  .setArguments(convertedArguments)
                   .build())
           .setSourcePosition(sourcePosition)
           .build();
     }
 
     return createBridgeReturnStatement(
-        AstUtils.createForwardingStatement(
-            sourcePosition,
-            /* qualifier= */ methodDescriptor.isStatic()
-                ? null
-                : new ThisReference(methodDescriptor.getEnclosingTypeDescriptor()),
-            methodDescriptor,
-            /* isStaticDispatch= */ methodDescriptor.isStatic(),
-            convertedArguments,
-            abiDescriptor.getReturnTypeDescriptor()),
+        MethodCall.builderFrom(methodDescriptor)
+            .setQualifier(
+                methodDescriptor.isStatic()
+                    ? null
+                    : new ThisReference(methodDescriptor.getEnclosingTypeDescriptor()))
+            .setArguments(convertedArguments)
+            .setStaticDispatch(methodDescriptor.isStatic())
+            .setSourcePosition(sourcePosition)
+            .build(),
+        sourcePosition,
         abiDescriptor.getReturnTypeDescriptor(),
         origin);
   }
@@ -186,8 +190,7 @@ public class WasmJsBoundaryUtils {
                 abiDescriptor.getParameterDescriptors().stream()
                     .map(pd ->
                         pd.toBuilder()
-                            .setTypeDescriptor(
-                                getExternalType(pd.getTypeDescriptor(), origin.isWasmJsExport()))
+                            .setTypeDescriptor(getExternalParameterType(pd, origin))
                             .setVarargs(false)
                             .build())
                     .collect(toImmutableList()));
@@ -325,6 +328,16 @@ public class WasmJsBoundaryUtils {
     return forwardingStatement;
   }
 
+  /** Returns the Wasm type used at the JS/Wasm boundary for the given parameter. */
+  private static TypeDescriptor getExternalParameterType(
+      ParameterDescriptor parameterDescriptor, MethodDescriptor.MethodOrigin origin) {
+    if (isVarargsPassedAsJsArray(parameterDescriptor, origin)) {
+      // JS callers pass the varargs collected into a JS array.
+      return TypeDescriptors.get().javaemulInternalWasmExtern;
+    }
+    return getExternalType(parameterDescriptor.getTypeDescriptor(), origin.isWasmJsExport());
+  }
+
   /** Returns the Wasm type used at the JS/Wasm boundary for the given Java type. */
   public static TypeDescriptor getExternalType(TypeDescriptor typeDescriptor, boolean isExport) {
     typeDescriptor = typeDescriptor.toRawTypeDescriptor();
@@ -437,12 +450,9 @@ public class WasmJsBoundaryUtils {
       Expression expression,
       ParameterDescriptor parameterDescriptor,
       MethodDescriptor.MethodOrigin origin) {
-    // Only JsFunctions are exposed to JS through a function that collects the varargs into a JS
-    // array (see `bindVarargsJsFunction` in the JsInterop runtime). All other exports receive the
-    // varargs array as is.
-    ArrayTypeDescriptor arrayTypeDescriptor = getNonNativeVarargsArrayType(parameterDescriptor);
-    if (arrayTypeDescriptor != null && origin.isWasmJsFunctionExport()) {
-      return RuntimeMethods.createWasmArrayFromJsMethodCall(arrayTypeDescriptor, expression);
+    if (isVarargsPassedAsJsArray(parameterDescriptor, origin)) {
+      return RuntimeMethods.createWasmArrayFromJsMethodCall(
+          getNonNativeVarargsArrayType(parameterDescriptor), expression);
     }
     return convertToInternal(
         expression, parameterDescriptor.getTypeDescriptor(), origin.isWasmJsExport());
@@ -516,6 +526,20 @@ public class WasmJsBoundaryUtils {
             && !arrayTypeDescriptor.isNativeJsArray()
         ? arrayTypeDescriptor
         : null;
+  }
+
+  /**
+   * Returns whether JS passes the varargs of the given parameter collected into a JS array, which
+   * the export bridge receives as a WasmExtern and converts into the Java varargs array.
+   *
+   * <p>Exported members and JsFunctions are exposed to JS through functions that collect the
+   * varargs into a JS array (see `constructorProxy`, `wrapVarargsMethod` and
+   * `bindVarargsJsFunction` in the JsInterop runtime).
+   */
+  private static boolean isVarargsPassedAsJsArray(
+      ParameterDescriptor parameterDescriptor, MethodDescriptor.MethodOrigin origin) {
+    return (origin.isWasmJsExport() || origin.isWasmJsFunctionExport())
+        && getNonNativeVarargsArrayType(parameterDescriptor) != null;
   }
 
   private WasmJsBoundaryUtils() {}

@@ -67,16 +67,21 @@ function injectNativeJs() {
  * instantiation and static calls.
  *
  * @param {string} id The ID of the exported constructor.
+ * @param {number=} varargsParamIndex The index of the varargs parameter of the
+ *     constructor, if it is varargs.
  * @return {T} The proxy.
  * @template T
  */
-function constructorProxy(id) {
+function constructorProxy(id, varargsParamIndex) {
   const proxy = new Proxy(
       function() {},
       {
         construct(target, args, newTarget) {
           if (newTarget !== proxy) {
             throw new TypeError('WASM types cannot be subtyped');
+          }
+          if (varargsParamIndex !== undefined) {
+            args = packVarargs(args, varargsParamIndex);
           }
           return new (getWasmConstructor(id))(...args);
         },
@@ -153,6 +158,27 @@ function bindVarargsJsFunction(fn, adapter, varargsParamIndex) {
 }
 
 /**
+ * Wraps an exported varargs method so that JS callers can pass the varargs as
+ * individual arguments.
+ *
+ * @param {!Object} target The constructor or prototype that holds the method.
+ * @param {string} name The name of the method.
+ * @param {number} varargsParamIndex The index of the varargs parameter.
+ */
+function wrapVarargsMethod(target, name, varargsParamIndex) {
+  const original = /** @type {!Function} */ (target[name]);
+  target[name] =
+      /**
+       * @this {*}
+       * @param {...?} args
+       * @return {?}
+       */
+      function(...args) {
+        return original.apply(this, packVarargs(args, varargsParamIndex));
+      };
+}
+
+/**
  * Gets the JsFunction adaptor for the given function.
  *
  * @param {function(...?): ?} fn
@@ -208,4 +234,5 @@ exports = {
   invokeJsFunction,
   nativeJsInjections,
   typeOf,
+  wrapVarargsMethod,
 };

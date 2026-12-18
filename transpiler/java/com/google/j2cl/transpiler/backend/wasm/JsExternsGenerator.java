@@ -15,6 +15,7 @@
  */
 package com.google.j2cl.transpiler.backend.wasm;
 
+import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.base.Predicates.not;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
@@ -34,6 +35,7 @@ import com.google.j2cl.transpiler.ast.Library;
 import com.google.j2cl.transpiler.ast.MemberDescriptor;
 import com.google.j2cl.transpiler.ast.Method;
 import com.google.j2cl.transpiler.ast.MethodDescriptor;
+import com.google.j2cl.transpiler.ast.MethodDescriptor.MethodOrigin;
 import com.google.j2cl.transpiler.ast.Type;
 import com.google.j2cl.transpiler.ast.TypeDeclaration;
 import com.google.j2cl.transpiler.backend.closure.ImportGatherer;
@@ -85,6 +87,7 @@ final class JsExternsGenerator {
   private final Output output;
   private final Type type;
   @Nullable private final NativeJavaScriptFile nativeJavaScriptFile;
+  private final ImmutableList<MethodDescriptor> varargsBridges;
 
   /**
    * Import aliases keyed by module name. This mapping closely matches what is expected to be
@@ -93,10 +96,14 @@ final class JsExternsGenerator {
   private final ImmutableMap<String, String> closureImportAliasByModule;
 
   private JsExternsGenerator(
-      Output output, Type type, @Nullable NativeJavaScriptFile nativeJavaScriptFile) {
+      Output output,
+      Type type,
+      @Nullable NativeJavaScriptFile nativeJavaScriptFile,
+      ImmutableList<MethodDescriptor> varargsBridges) {
     this.output = output;
     this.type = type;
     this.nativeJavaScriptFile = nativeJavaScriptFile;
+    this.varargsBridges = varargsBridges;
 
     // Collect imports if we have a .native.js file. In this case we must traverse the graph to
     // find all referenced types. Only native types and the types exported from Wasm are defined in
@@ -131,34 +138,90 @@ final class JsExternsGenerator {
             .streamTypes()
             .filter(t -> isWasmJsExportedType(t.getTypeDescriptor()))
             .collect(toImmutableList());
-    if (exportedTypes.isEmpty()) {
-      return;
+    if (!exportedTypes.isEmpty()) {
+      // For exported types, generate:
+      //
+      // 1. Externs: Declares exposed methods and fields of the type and records the native modules
+      // that need to be required in the wiring. These are all combined into a single externs file.
+      //
+      // 2. Wiring code: Exposes the type as a goog.module.
+      SourceBuilder externsBuilder = new SourceBuilder();
+      externsBuilder.appendln("/** @externs */");
+
+      exportedTypes.forEach(t ->
+          generateExterns(
+              output,
+              externsBuilder,
+              t,
+              nativeJavaScriptFileByType.get(t.getDeclaration()),
+              collectExportedVarargsBridges(t)));
+
+      output.write(Path.of(OUTPUT_PATH, "externs.java.js").toString(), externsBuilder.build());
     }
 
-    // For exported types, generate:
-    //
-    // 1. Externs: Declares exposed methods and fields of the type and records the native modules
-    // that need to be required in the wiring. These are all combined into a single externs file.
-    //
-    // 2. Wiring code: Exposes the type as a goog.module.
-    SourceBuilder externsBuilder = new SourceBuilder();
-    externsBuilder.appendln("/** @externs */");
+    // Types that are not exported (anonymous classes, including lambda implementors) do not get
+    // externs, but still need a wiring module to register varargs prototype patching when they
+    // implement an exported varargs method.
+    library
+        .streamTypes()
+        .filter(t -> !isWasmJsExportedType(t.getTypeDescriptor()))
+        .forEach(t -> {
+          var varargsBridges = collectExportedVarargsBridges(t);
+          if (!varargsBridges.isEmpty()) {
+            generateVarargsOnlyWiring(output, t, varargsBridges);
+          }
+        });
+  }
 
-    exportedTypes.forEach(t ->
-        generateExterns(
-            output, externsBuilder, t, nativeJavaScriptFileByType.get(t.getDeclaration())));
-
-    output.write(Path.of(OUTPUT_PATH, "externs.java.js").toString(), externsBuilder.build());
+  /**
+   * Collects the Wasm JS export bridge methods for this type whose JS ABI is varargs.
+   *
+   * <p>These bridges represent exported static methods, instance methods, and constructors whose
+   * JS-facing prototype or constructor needs varargs argument packing.
+   */
+  static ImmutableList<MethodDescriptor> collectExportedVarargsBridges(Type type) {
+    if (!AstUtils.hasOwnWasmJsPrototype(type.getDeclaration())) {
+      return ImmutableList.of();
+    }
+    return type.getMethods().stream()
+        .map(Method::getDescriptor)
+        .filter(m -> m.getOrigin().isWasmJsExport())
+        .filter(m -> m.getBridgeTarget().getAbiDescriptor().isVarargs())
+        .collect(toImmutableList());
   }
 
   private static void generateExterns(
       Output output,
       SourceBuilder externsBuilder,
       Type type,
-      @Nullable NativeJavaScriptFile nativeJavaScriptFile) {
-    var externsGenerator = new JsExternsGenerator(output, type, nativeJavaScriptFile);
+      @Nullable NativeJavaScriptFile nativeJavaScriptFile,
+      ImmutableList<MethodDescriptor> varargsBridges) {
+    var externsGenerator =
+        new JsExternsGenerator(output, type, nativeJavaScriptFile, varargsBridges);
     externsGenerator.appendExtern(externsBuilder);
     externsGenerator.generateExternsWiring();
+  }
+
+  private static void generateVarargsOnlyWiring(
+      Output output, Type type, ImmutableList<MethodDescriptor> varargsBridges) {
+    TypeDeclaration typeDeclaration = type.getDeclaration();
+    String qualifiedJsName = typeDeclaration.getQualifiedJsName();
+    SourceBuilder sb = new SourceBuilder();
+    sb.appendln("goog.module('%s');".formatted(typeDeclaration.getModuleName()));
+    sb.newLine();
+    sb.appendln("const $j2wasm$JsInteropRuntime = goog.require('j2wasm.JsInteropRuntime');");
+    sb.append(
+        """
+
+        $j2wasm$JsInteropRuntime.nativeJsInjections.set(
+            '%s',
+            /** @param {!Function} ctor */
+            (ctor) => {
+        """
+            .formatted(qualifiedJsName));
+    appendVarargsPatching(sb, "ctor", varargsBridges);
+    sb.appendln("});");
+    output.write(Path.of(OUTPUT_PATH, qualifiedJsName + ".java.js").toString(), sb.build());
   }
 
   private void appendExtern(SourceBuilder sb) {
@@ -335,17 +398,15 @@ final class JsExternsGenerator {
    * Creates a Method stub to reuse the logic in ClosureTypesGenerator to emit JSDoc.
    *
    * <p>Note: This is needed because the method descriptors need to be modified to emit correct
-   * externs (e.g. removing varargs, removing abstract, etc).
+   * externs (e.g. aligning varargs with the JS ABI, removing abstract, etc).
    */
   private static Method createMethodStub(MethodDescriptor methodDescriptor) {
+    // Externs are only emitted for declared methods, whose parameters, including whether the last
+    // one is varargs, define the JS calling convention used by the export bridges.
+    checkState(methodDescriptor.getAbiDescriptor() == methodDescriptor);
     return Method.builder()
         .setMethodDescriptor(
             methodDescriptor.toBuilder()
-                // Remove varargs since methods exposed through configureAll are never varargs.
-                .setParameterDescriptors(
-                    methodDescriptor.getParameterDescriptors().stream()
-                        .map(parameter -> parameter.toBuilder().setVarargs(false).build())
-                        .collect(toImmutableList()))
                 // Methods declared in externs should not be declared as abstract since we are only
                 // defining the JavaScript contract.
                 .setAbstract(false)
@@ -407,7 +468,7 @@ final class JsExternsGenerator {
 
     appendExports(sb, localAlias);
 
-    if (hasNativeJs) {
+    if (hasNativeJs || !varargsBridges.isEmpty()) {
       appendNativeJs(sb, typeDeclaration, localAlias, hasJsConstructor);
     }
     return sb.build();
@@ -454,12 +515,18 @@ final class JsExternsGenerator {
     String externName = closureEnvironment.aliasForType(typeDeclaration);
     sb.appendln("/** @const {typeof %s} */".formatted(externName));
     sb.appendln(
-        "const %s = $j2wasm$JsInteropRuntime.constructorProxy('%s');"
+        "const %s = $j2wasm$JsInteropRuntime.constructorProxy('%s'%s);"
             .formatted(
                 localAlias,
                 // The constructor key to get the proxy is the qualified JS name of the type, e.g.,
                 // 'my.package.MyClass'
-                typeDeclaration.getQualifiedJsName()));
+                typeDeclaration.getQualifiedJsName(),
+                // The proxy collects the varargs of a varargs constructor into an array.
+                varargsBridges.stream()
+                    .filter(m -> m.getOrigin() == MethodOrigin.WASM_JS_CONSTRUCTOR_EXPORT_BRIDGE)
+                    .map(m -> ", " + (m.getParameterDescriptors().size() - 1))
+                    .findFirst()
+                    .orElse("")));
     sb.newLine();
   }
 
@@ -532,17 +599,55 @@ final class JsExternsGenerator {
             .formatted(
                 qualifiedJsName, closureEnvironment.aliasForType(typeDeclaration), longAliasName));
 
-    // Make the constructor available to the native code under the simple JS name in the absence of
-    // collisions.
-    String shortAliasName = closureImportAliasByModule.get(typeDeclaration.getModuleName());
-    if (!shortAliasName.equals(longAliasName)) {
-      sb.appendln("  const %s = %s;".formatted(shortAliasName, longAliasName));
-      sb.newLine();
+    // Install the varargs wrappers first so that they are in place when the native code runs.
+    if (!varargsBridges.isEmpty()) {
+      appendVarargsPatching(sb, longAliasName, varargsBridges);
     }
 
-    appendNativeJsContent(sb);
+    if (nativeJavaScriptFile != null) {
+      // Make the constructor available to the native code under the simple JS name in the absence
+      // of collisions.
+      String shortAliasName = closureImportAliasByModule.get(typeDeclaration.getModuleName());
+      if (!shortAliasName.equals(longAliasName)) {
+        sb.appendln("  const %s = %s;".formatted(shortAliasName, longAliasName));
+        sb.newLine();
+      }
+
+      appendNativeJsContent(sb);
+    }
 
     sb.appendln("});");
+  }
+
+  /**
+   * Appends explicit prototype and constructor patching statements to wrap exported varargs members
+   * so they pack trailing JS arguments into an array before calling into Wasm.
+   *
+   * <p>The index passed to the wrappers is that of the varargs parameter, which is the last one, in
+   * the export bridge.
+   */
+  private static void appendVarargsPatching(
+      SourceBuilder sb, String ctorAlias, ImmutableList<MethodDescriptor> varargsBridges) {
+    varargsBridges.forEach(m ->
+        sb.appendln(
+            switch (m.getOrigin()) {
+              // Static methods are installed on the constructor and instance methods on
+              // the prototype, e.g. wrapVarargsMethod(Foo.prototype, 'method', 1);
+              case WASM_JS_METHOD_EXPORT_BRIDGE ->
+                  "  $j2wasm$JsInteropRuntime.wrapVarargsMethod(%s%s, '%s', %d);"
+                      .formatted(
+                          ctorAlias,
+                          m.isStatic() ? "" : ".prototype",
+                          m.getBridgeTarget().getSimpleJsName(),
+                          m.getParameterDescriptors().size() - 1);
+              // `instance.constructor` is the constructor export bridge, which expects the
+              // varargs already collected into a JS array. Point it to the exported constructor
+              // proxy, which collects them, so `new instance.constructor(1, 2)` works like
+              // `new Foo(1, 2)`.
+              case WASM_JS_CONSTRUCTOR_EXPORT_BRIDGE ->
+                  "  %s.prototype.constructor = exports;".formatted(ctorAlias);
+              default -> throw new IllegalStateException(m.getOrigin().toString());
+            }));
   }
 
   /** Appends the code from the '.native.js' file. */

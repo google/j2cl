@@ -10,37 +10,37 @@ $j2wasm$externs.jsvarargs_Main = function() {};
 /**
  * @return {number}
  */
-$j2wasm$externs.jsvarargs_Main.f1 = function(/** number */ multiplier, /** Array<number> */ numbers) {};
+$j2wasm$externs.jsvarargs_Main.f1 = function(/** number */ multiplier, .../** ...number */ numbers) {};
 
 /**
  * @return {number}
  */
-$j2wasm$externs.jsvarargs_Main.f2 = function(/** Array<number> */ numbers) {};
+$j2wasm$externs.jsvarargs_Main.f2 = function(.../** ...number */ numbers) {};
 
 /**
  * @return {number}
  */
-$j2wasm$externs.jsvarargs_Main.prototype.f3 = function(/** number */ m, /** Array<number> */ numbers) {};
+$j2wasm$externs.jsvarargs_Main.prototype.f3 = function(/** number */ m, .../** ...number */ numbers) {};
 
 /**
  * @return {number}
  */
-$j2wasm$externs.jsvarargs_Main.prototype.f4 = function(/** Array<number> */ numbers) {};
+$j2wasm$externs.jsvarargs_Main.prototype.f4 = function(.../** ...number */ numbers) {};
 
 /**
  * @template T @return {T}
  */
-$j2wasm$externs.jsvarargs_Main.generics = function(/** Array<T> */ elements) {};
+$j2wasm$externs.jsvarargs_Main.generics = function(.../** ...T */ elements) {};
 
 /**
  * @return {$j2wasm$externs.jsvarargs_Main}
  */
-$j2wasm$externs.jsvarargs_Main.parameterizedType = function(/** Array<$j2wasm$externs.java_util_List<$j2wasm$externs.jsvarargs_Main>> */ elements) {};
+$j2wasm$externs.jsvarargs_Main.parameterizedType = function(.../** ...$j2wasm$externs.java_util_List<$j2wasm$externs.jsvarargs_Main> */ elements) {};
 
 /**
  * @template T @return {T}
  */
-$j2wasm$externs.jsvarargs_Main.parameterizedByT = function(/** Array<$j2wasm$externs.java_util_List<T>> */ elements) {};
+$j2wasm$externs.jsvarargs_Main.parameterizedByT = function(.../** ...$j2wasm$externs.java_util_List<T> */ elements) {};
 
 /**
  * @abstract
@@ -76,7 +76,7 @@ $j2wasm$externs.jsvarargs_Main_AbstractMethodWithVarargs = function() {};
 
 /**
  */
-$j2wasm$externs.jsvarargs_Main_AbstractMethodWithVarargs.prototype.abstractMethod = function(/** Array<number> */ args) {};
+$j2wasm$externs.jsvarargs_Main_AbstractMethodWithVarargs.prototype.abstractMethod = function(.../** ...number */ args) {};
 
 /**
  * @interface
@@ -85,7 +85,7 @@ $j2wasm$externs.jsvarargs_Main_StaticInterfaceMethodWithVarargs = function() {};
 
 /**
  */
-$j2wasm$externs.jsvarargs_Main_StaticInterfaceMethodWithVarargs.staticMethod = function(/** Array<number> */ args) {};
+$j2wasm$externs.jsvarargs_Main_StaticInterfaceMethodWithVarargs.staticMethod = function(.../** ...number */ args) {};
 
 /**
  * @abstract
@@ -105,7 +105,7 @@ $j2wasm$externs.jsvarargs_Main_SubMain = function() {};
 /**
  * @override @return {number}
  */
-$j2wasm$externs.jsvarargs_Main_SubMain.prototype.f3 = function(/** number */ m, /** Array<number> */ numbers) {};
+$j2wasm$externs.jsvarargs_Main_SubMain.prototype.f3 = function(/** number */ m, .../** ...number */ numbers) {};
 
 /**
  * @interface
@@ -119,7 +119,7 @@ $j2wasm$externs.jsvarargs_Main_VarargsBridges.prototype.arrayOverriddenByVarargs
 
 /**
  */
-$j2wasm$externs.jsvarargs_Main_VarargsBridges.prototype.varargsOverriddenByArray = function(/** Array<T> */ values) {};
+$j2wasm$externs.jsvarargs_Main_VarargsBridges.prototype.varargsOverriddenByArray = function(.../** ...T */ values) {};
 
 /**
  */

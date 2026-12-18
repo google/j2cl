@@ -6,3 +6,10 @@ const $j2wasm$JsInteropRuntime = goog.require('j2wasm.JsInteropRuntime');
 let jsvarargs_Main_1VarargsBridgesImpl;
 
 exports = jsvarargs_Main_1VarargsBridgesImpl;
+
+$j2wasm$JsInteropRuntime.nativeJsInjections.set(
+    'jsvarargs.Main.$1VarargsBridgesImpl',
+    /** @param {typeof $j2wasm$externs.jsvarargs_Main_$1VarargsBridgesImpl} jsvarargs_Main_1VarargsBridgesImpl */
+    (jsvarargs_Main_1VarargsBridgesImpl) => {
+  $j2wasm$JsInteropRuntime.wrapVarargsMethod(jsvarargs_Main_1VarargsBridgesImpl.prototype, 'varargsOverriddenByArray', 0);
+});

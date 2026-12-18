@@ -6,3 +6,16 @@ const $j2wasm$JsInteropRuntime = goog.require('j2wasm.JsInteropRuntime');
 const jsvarargs_Main = $j2wasm$JsInteropRuntime.constructorProxy('jsvarargs.Main');
 
 exports = jsvarargs_Main;
+
+$j2wasm$JsInteropRuntime.nativeJsInjections.set(
+    'jsvarargs.Main',
+    /** @param {typeof $j2wasm$externs.jsvarargs_Main} jsvarargs_Main */
+    (jsvarargs_Main) => {
+  $j2wasm$JsInteropRuntime.wrapVarargsMethod(jsvarargs_Main, 'f1', 1);
+  $j2wasm$JsInteropRuntime.wrapVarargsMethod(jsvarargs_Main, 'f2', 0);
+  $j2wasm$JsInteropRuntime.wrapVarargsMethod(jsvarargs_Main, 'generics', 0);
+  $j2wasm$JsInteropRuntime.wrapVarargsMethod(jsvarargs_Main, 'parameterizedType', 0);
+  $j2wasm$JsInteropRuntime.wrapVarargsMethod(jsvarargs_Main, 'parameterizedByT', 0);
+  $j2wasm$JsInteropRuntime.wrapVarargsMethod(jsvarargs_Main.prototype, 'f3', 1);
+  $j2wasm$JsInteropRuntime.wrapVarargsMethod(jsvarargs_Main.prototype, 'f4', 0);
+});

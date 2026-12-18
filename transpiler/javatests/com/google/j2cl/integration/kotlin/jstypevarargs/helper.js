@@ -14,8 +14,12 @@
 
 goog.module('jstypevarargs.helper');
 
+const Inner = goog.require('jstypevarargs.VarargsCtor.Inner');
 const Long = goog.require('goog.math.Long');
 const Varargs = goog.require('jstypevarargs.Varargs');
+const VarargsBridges = goog.requireType('jstypevarargs.VarargsBridges');
+const VarargsCtor = goog.require('jstypevarargs.VarargsCtor');
+const VarargsInterface = goog.requireType('jstypevarargs.VarargsInterface');
 
 /**
  * @return {?number}
@@ -60,6 +64,60 @@ exports.callF4 = function(m) {
  */
 exports.callJsFunction = function(a) {
   return (/** @type {!Function} */ (a))(0, null, null);
+};
+
+/**
+ * @param {!VarargsBridges<?, ?>} bridges
+ * @return {?string}
+ */
+exports.callVarargsOverriddenByArray = function(bridges) {
+  return bridges.varargsOverriddenByArray('a', 'b');
+};
+
+/**
+ * @param {!VarargsInterface} i
+ * @return {number}
+ */
+exports.callVarargsInterface = function(i) {
+  return i.f2(1, 2);
+};
+
+/**
+ * @return {number}
+ */
+exports.callVarargsCtor = function() {
+  return new VarargsCtor(10, 1, 2).value;
+};
+
+/**
+ * @return {number}
+ */
+exports.callVarargsCtorViaInstance = function() {
+  const instance = /** @type {!Object} */ (new VarargsCtor(1));
+  const ctor = /** @type {typeof VarargsCtor} */ (instance.constructor);
+  return new ctor(10, 1, 2).value;
+};
+
+/**
+ * @param {!VarargsCtor} outer
+ * @return {number}
+ */
+exports.callInnerVarargsCtor = function(outer) {
+  return new Inner(outer, 1, 2).value;
+};
+
+/**
+ * @return {?string}
+ */
+exports.callOptional = function() {
+  return Varargs.optional();
+};
+
+/**
+ * @return {?string}
+ */
+exports.callOptionalUndefined = function() {
+  return Varargs.optional(undefined, 1, 2);
 };
 
 /**

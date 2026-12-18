@@ -14,12 +14,15 @@
 
 goog.module('jstypevarargs.helper');
 
+const Inner = goog.require('jstypevarargs.Main.VarargsCtor.Inner');
 const Long = goog.require('goog.math.Long');
 const Varargs = goog.require('jstypevarargs.Main.Varargs');
+const VarargsBridges = goog.requireType('jstypevarargs.Main.VarargsBridges');
+const VarargsCtor = goog.require('jstypevarargs.Main.VarargsCtor');
+const VarargsInterface = goog.requireType('jstypevarargs.Main.VarargsInterface');
 
 /**
  * @return {?number}
- * @suppress {checkTypes} TODO: Remove once Wasm JsInterop supports varargs.
  */
 exports.callSumAndMultiply = function() {
   return Varargs.sumAndMultiply(10, 1, 2);
@@ -27,7 +30,6 @@ exports.callSumAndMultiply = function() {
 
 /**
  * @return {number}
- * @suppress {checkTypes} TODO: Remove once Wasm JsInterop supports varargs.
  */
 exports.callF1 = function() {
   return Varargs.f1(10, 1, 2);
@@ -35,7 +37,6 @@ exports.callF1 = function() {
 
 /**
  * @return {number}
- * @suppress {checkTypes} TODO: Remove once Wasm JsInterop supports varargs.
  */
 exports.callF2 = function() {
   return Varargs.f2(1, 2);
@@ -44,7 +45,6 @@ exports.callF2 = function() {
 /**
  * @param {!Varargs} m
  * @return {number}
- * @suppress {checkTypes} TODO: Remove once Wasm JsInterop supports varargs.
  */
 exports.callF3 = function(m) {
   return m.f3(10, 1, 2);
@@ -53,7 +53,6 @@ exports.callF3 = function(m) {
 /**
  * @param {!Varargs} m
  * @return {number}
- * @suppress {checkTypes} TODO: Remove once Wasm JsInterop supports varargs.
  */
 exports.callF4 = function(m) {
   return m.f4(1, 2);
@@ -65,6 +64,60 @@ exports.callF4 = function(m) {
  */
 exports.callJsFunction = function(a) {
   return (/** @type {!Function} */ (a))(0, null, null);
+};
+
+/**
+ * @param {!VarargsBridges<?, ?>} bridges
+ * @return {?string}
+ */
+exports.callVarargsOverriddenByArray = function(bridges) {
+  return bridges.varargsOverriddenByArray('a', 'b');
+};
+
+/**
+ * @param {!VarargsInterface} i
+ * @return {number}
+ */
+exports.callVarargsInterface = function(i) {
+  return i.f2(1, 2);
+};
+
+/**
+ * @return {number}
+ */
+exports.callVarargsCtor = function() {
+  return new VarargsCtor(10, 1, 2).value;
+};
+
+/**
+ * @return {number}
+ */
+exports.callVarargsCtorViaInstance = function() {
+  const instance = /** @type {!Object} */ (new VarargsCtor(1));
+  const ctor = /** @type {typeof VarargsCtor} */ (instance.constructor);
+  return new ctor(10, 1, 2).value;
+};
+
+/**
+ * @param {!VarargsCtor} outer
+ * @return {number}
+ */
+exports.callInnerVarargsCtor = function(outer) {
+  return new Inner(outer, 1, 2).value;
+};
+
+/**
+ * @return {?string}
+ */
+exports.callOptional = function() {
+  return Varargs.optional();
+};
+
+/**
+ * @return {?string}
+ */
+exports.callOptionalUndefined = function() {
+  return Varargs.optional(undefined, 1, 2);
 };
 
 /**

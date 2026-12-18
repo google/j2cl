@@ -20,6 +20,7 @@ import com.google.j2cl.integration.testing.Asserts.assertTrue
 import com.google.j2cl.integration.testing.TestUtils.isWasm
 import jsinterop.annotations.JsFunction
 import jsinterop.annotations.JsMethod
+import jsinterop.annotations.JsOptional
 import jsinterop.annotations.JsPackage.GLOBAL
 import jsinterop.annotations.JsType
 
@@ -35,6 +36,10 @@ fun main(vararg args: String) {
   // they need to be explicitly spread, which cannot be applied to nullable types.
   // testCallVarargsWithNull()
   testUnboxedType()
+  testVarargsBridges()
+  testVarargsInterface()
+  testVarargsConstructor()
+  testJsOptionalBeforeVarargs()
   testOverloadedNativeVarargs()
   testNativeArrayVarargs()
   testNativeVarargsComponentTypes()
@@ -105,6 +110,10 @@ open class Varargs {
     }
 
     @JsMethod @JvmStatic fun <T> generics(vararg elements: T): T = elements[0]
+
+    @JsMethod
+    @JvmStatic
+    fun optional(@JsOptional s: String?, vararg numbers: Int): String = "$s:${f2(*numbers)}"
   }
 
   // instance JsMethod, with varargs that is not the first parameter.
@@ -170,9 +179,7 @@ fun testUnboxedType() {
   assertTrue(Varargs.sumAndMultiply(10.0, *ds) == 32.0)
   assertTrue(Varargs.Companion.sumAndMultiply(10.0, *ds) == 32.0)
   // call by JS.
-  if (!isWasm()) {
-    assertTrue(callSumAndMultiply() == 30.0)
-  }
+  assertTrue(callSumAndMultiply() == 30.0)
 }
 
 fun testStaticMethodNotFirst() {
@@ -193,9 +200,7 @@ fun testStaticMethodNotFirst() {
   assertTrue(Varargs.f1(10, *ints) == 30)
   assertTrue(Varargs.Companion.f1(10, *ints) == 30)
   // call by JS.
-  if (!isWasm()) {
-    assertTrue(callF1() == 30)
-  }
+  assertTrue(callF1() == 30)
 }
 
 fun testStaticMethodFirst() {
@@ -216,9 +221,7 @@ fun testStaticMethodFirst() {
   assertTrue(Varargs.f2(*ints) == 300)
   assertTrue(Varargs.Companion.f2(*ints) == 300)
   // call by JS.
-  if (!isWasm()) {
-    assertTrue(callF2() == 300)
-  }
+  assertTrue(callF2() == 300)
   assertTrue(1 == Varargs.generics(1, 2))
   assertTrue("abc".equals(Varargs.Companion.generics("abc", "def")))
 }
@@ -237,9 +240,7 @@ fun testInstanceMethodNotFirst() {
   val ints = intArrayOf(1, 2)
   assertTrue(m.f3(10, *ints) == 40)
   // call by JS.
-  if (!isWasm()) {
-    assertTrue(callF3(m) == 40)
-  }
+  assertTrue(callF3(m) == 40)
 }
 
 fun testInstanceMethodFirst() {
@@ -256,9 +257,7 @@ fun testInstanceMethodFirst() {
   val ints = intArrayOf(1, 2)
   assertTrue(m.f4(*ints) == 400)
   // call by JS.
-  if (!isWasm()) {
-    assertTrue(callF4(m) == 400)
-  }
+  assertTrue(callF4(m) == 400)
 }
 
 fun testJsFunction() {
@@ -338,6 +337,72 @@ fun testBridgeWithVarargs() {
   assertEquals(6, rawSummarizer.summarize(1, 2, 3))
 }
 
+interface VarargsBridges<T, S> {
+  @JsMethod fun arrayOverriddenByVarargs(values: Array<out T>): String
+
+  @JsMethod fun varargsOverriddenByArray(vararg values: T): String
+
+  @JsMethod fun genericOverriddenByVarargs(values: S): String
+}
+
+private class VarargsBridgesImpl : VarargsBridges<String, Array<out String>> {
+  override fun arrayOverriddenByVarargs(vararg values: String): String =
+    values[0] + ":" + values.size
+
+  override fun varargsOverriddenByArray(values: Array<out String>): String =
+    values[0] + ":" + values.size
+
+  override fun genericOverriddenByVarargs(vararg values: String): String =
+    values[0] + ":" + values.size
+}
+
+fun testVarargsBridges() {
+  val bridges: VarargsBridges<String, Array<out String>> = VarargsBridgesImpl()
+  assertEquals("a:2", bridges.arrayOverriddenByVarargs(arrayOf("a", "b")))
+  assertEquals("a:2", bridges.varargsOverriddenByArray("a", "b"))
+  assertEquals("a:2", bridges.genericOverriddenByVarargs(arrayOf("a", "b")))
+  assertEquals("a:2", callVarargsOverriddenByArray(bridges))
+}
+
+@JsType
+fun interface VarargsInterface {
+  fun f2(vararg numbers: Int): Int
+}
+
+fun testVarargsInterface() {
+  val anonymous: VarargsInterface =
+    object : VarargsInterface {
+      override fun f2(vararg numbers: Int): Int = Varargs.f2(*numbers)
+    }
+  // call by JS on types that own a JS prototype but are not exported (lambda implementors are
+  // anonymous classes).
+  assertTrue(callVarargsInterface(anonymous) == 300)
+  assertTrue(callVarargsInterface { numbers -> Varargs.f2(*numbers) } == 300)
+}
+
+@JsType
+class VarargsCtor(m: Int, vararg numbers: Int) {
+  @JvmField var value: Int = Varargs.f1(m, *numbers)
+
+  @JsType
+  inner class Inner(vararg numbers: Int) {
+    @JvmField var value: Int = this@VarargsCtor.value + Varargs.f2(*numbers)
+  }
+}
+
+fun testVarargsConstructor() {
+  // call by JS.
+  assertTrue(callVarargsCtor() == 30)
+  assertTrue(callVarargsCtorViaInstance() == 30)
+  assertTrue(callInnerVarargsCtor(VarargsCtor(1)) == 300)
+}
+
+fun testJsOptionalBeforeVarargs() {
+  // call by JS.
+  assertEquals("null:0", callOptional())
+  assertEquals("null:300", callOptionalUndefined())
+}
+
 @JsMethod(namespace = "jstypevarargs.helper") private external fun callSumAndMultiply(): Double
 
 @JsMethod(namespace = "jstypevarargs.helper") private external fun callF1(): Int
@@ -349,6 +414,23 @@ fun testBridgeWithVarargs() {
 @JsMethod(namespace = "jstypevarargs.helper") private external fun callF4(m: Varargs): Int
 
 @JsMethod(namespace = "jstypevarargs.helper") private external fun callJsFunction(a: AFunction): Int
+
+@JsMethod(namespace = "jstypevarargs.helper")
+private external fun callVarargsOverriddenByArray(bridges: VarargsBridges<*, *>): String
+
+@JsMethod(namespace = "jstypevarargs.helper")
+private external fun callVarargsInterface(i: VarargsInterface): Int
+
+@JsMethod(namespace = "jstypevarargs.helper") private external fun callVarargsCtor(): Int
+
+@JsMethod(namespace = "jstypevarargs.helper") private external fun callVarargsCtorViaInstance(): Int
+
+@JsMethod(namespace = "jstypevarargs.helper")
+private external fun callInnerVarargsCtor(outer: VarargsCtor): Int
+
+@JsMethod(namespace = "jstypevarargs.helper") private external fun callOptional(): String
+
+@JsMethod(namespace = "jstypevarargs.helper") private external fun callOptionalUndefined(): String
 
 @JsType(isNative = true, namespace = GLOBAL, name = "Object") private class NativeObj
 

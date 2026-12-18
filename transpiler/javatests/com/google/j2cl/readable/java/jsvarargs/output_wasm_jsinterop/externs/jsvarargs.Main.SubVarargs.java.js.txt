@@ -3,6 +3,13 @@ goog.module('jsvarargs.Main.SubVarargs');
 const $j2wasm$JsInteropRuntime = goog.require('j2wasm.JsInteropRuntime');
 
 /** @const {typeof $j2wasm$externs.jsvarargs_Main_SubVarargs} */
-const jsvarargs_Main_SubVarargs = $j2wasm$JsInteropRuntime.constructorProxy('jsvarargs.Main.SubVarargs');
+const jsvarargs_Main_SubVarargs = $j2wasm$JsInteropRuntime.constructorProxy('jsvarargs.Main.SubVarargs', 1);
 
 exports = jsvarargs_Main_SubVarargs;
+
+$j2wasm$JsInteropRuntime.nativeJsInjections.set(
+    'jsvarargs.Main.SubVarargs',
+    /** @param {typeof $j2wasm$externs.jsvarargs_Main_SubVarargs} jsvarargs_Main_SubVarargs */
+    (jsvarargs_Main_SubVarargs) => {
+  jsvarargs_Main_SubVarargs.prototype.constructor = exports;
+});

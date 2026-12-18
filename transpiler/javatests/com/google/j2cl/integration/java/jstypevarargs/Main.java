@@ -27,6 +27,7 @@ import static jstypevarargs.Main.Varargs.sumAndMultiply;
 import javaemul.internal.annotations.Wasm;
 import jsinterop.annotations.JsFunction;
 import jsinterop.annotations.JsMethod;
+import jsinterop.annotations.JsOptional;
 import jsinterop.annotations.JsType;
 
 public class Main {
@@ -41,6 +42,9 @@ public class Main {
     testCallVarargsWithNull();
     testUnboxedType();
     testVarargsBridges();
+    testVarargsInterface();
+    testVarargsConstructor();
+    testJsOptionalBeforeVarargs();
     testOverloadedNativeVarargs();
     testNativeArrayVarargs();
     testNativeVarargsComponentTypes();
@@ -132,6 +136,11 @@ public class Main {
     public static <T> T generics(T... elements) {
       return elements[0];
     }
+
+    @JsMethod
+    public static String optional(@JsOptional String s, int... numbers) {
+      return s + ":" + f2(numbers);
+    }
   }
 
   static class SubMain extends Varargs {
@@ -184,9 +193,7 @@ public class Main {
     assertTrue(sumAndMultiply(10.0, ds) == 32.0);
     assertTrue(Varargs.sumAndMultiply(10.0, ds) == 32.0);
     // call by JS.
-    if (!isWasm()) {
-      assertTrue(callSumAndMultiply() == 30.0);
-    }
+    assertTrue(callSumAndMultiply() == 30.0);
   }
 
   private static void testStaticMethodNotFirst() {
@@ -207,9 +214,7 @@ public class Main {
     assertTrue(f1(10, ints) == 30);
     assertTrue(Varargs.f1(10, ints) == 30);
     // call by JS.
-    if (!isWasm()) {
-      assertTrue(callF1() == 30);
-    }
+    assertTrue(callF1() == 30);
   }
 
   private static void testStaticMethodFirst() {
@@ -230,9 +235,7 @@ public class Main {
     assertTrue(f2(ints) == 300);
     assertTrue(Varargs.f2(ints) == 300);
     // call by JS.
-    if (!isWasm()) {
-      assertTrue(callF2() == 300);
-    }
+    assertTrue(callF2() == 300);
     assertTrue(1 == Varargs.generics(1, 2));
     assertTrue("abc".equals(Varargs.generics("abc", "def")));
   }
@@ -251,9 +254,7 @@ public class Main {
     int[] ints = new int[] {1, 2};
     assertTrue(m.f3(10, ints) == 40);
     // call by JS.
-    if (!isWasm()) {
-      assertTrue(callF3(m) == 40);
-    }
+    assertTrue(callF3(m) == 40);
   }
 
   private static void testInstanceMethodFirst() {
@@ -270,9 +271,7 @@ public class Main {
     int[] ints = new int[] {1, 2};
     assertTrue(m.f4(ints) == 400);
     // call by JS.
-    if (!isWasm()) {
-      assertTrue(callF4(m) == 400);
-    }
+    assertTrue(callF4(m) == 400);
   }
 
   private static void testJsFunction() {
@@ -383,6 +382,57 @@ public class Main {
     assertEquals("a:2", bridges.arrayOverriddenByVarargs(new String[] {"a", "b"}));
     assertEquals("a:2", bridges.varargsOverriddenByArray("a", "b"));
     assertEquals("a:2", bridges.genericOverriddenByVarargs(new String[] {"a", "b"}));
+    assertEquals("a:2", callVarargsOverriddenByArray(bridges));
+  }
+
+  @JsType
+  interface VarargsInterface {
+    int f2(int... numbers);
+  }
+
+  private static void testVarargsInterface() {
+    VarargsInterface anonymous =
+        new VarargsInterface() {
+          @Override
+          public int f2(int... numbers) {
+            return Varargs.f2(numbers);
+          }
+        };
+    // call by JS on types that own a JS prototype but are not exported (lambda implementors are
+    // anonymous classes).
+    assertTrue(callVarargsInterface(anonymous) == 300);
+    assertTrue(callVarargsInterface(Varargs::f2) == 300);
+  }
+
+  @JsType
+  static class VarargsCtor {
+    public int value;
+
+    public VarargsCtor(int m, int... numbers) {
+      value = f1(m, numbers);
+    }
+
+    @JsType
+    public class Inner {
+      public int value;
+
+      public Inner(int... numbers) {
+        value = VarargsCtor.this.value + f2(numbers);
+      }
+    }
+  }
+
+  private static void testVarargsConstructor() {
+    // call by JS.
+    assertTrue(callVarargsCtor() == 30);
+    assertTrue(callVarargsCtorViaInstance() == 30);
+    assertTrue(callInnerVarargsCtor(new VarargsCtor(1)) == 300);
+  }
+
+  private static void testJsOptionalBeforeVarargs() {
+    // call by JS.
+    assertEquals("null:0", callOptional());
+    assertEquals("null:300", callOptionalUndefined());
   }
 
   @JsMethod(namespace = "jstypevarargs.helper")
@@ -402,6 +452,27 @@ public class Main {
 
   @JsMethod(namespace = "jstypevarargs.helper")
   private static native int callJsFunction(AFunction a);
+
+  @JsMethod(namespace = "jstypevarargs.helper")
+  private static native String callVarargsOverriddenByArray(VarargsBridges<?, ?> bridges);
+
+  @JsMethod(namespace = "jstypevarargs.helper")
+  private static native int callVarargsInterface(VarargsInterface i);
+
+  @JsMethod(namespace = "jstypevarargs.helper")
+  private static native int callVarargsCtor();
+
+  @JsMethod(namespace = "jstypevarargs.helper")
+  private static native int callVarargsCtorViaInstance();
+
+  @JsMethod(namespace = "jstypevarargs.helper")
+  private static native int callInnerVarargsCtor(VarargsCtor outer);
+
+  @JsMethod(namespace = "jstypevarargs.helper")
+  private static native String callOptional();
+
+  @JsMethod(namespace = "jstypevarargs.helper")
+  private static native String callOptionalUndefined();
 
   @JsType(isNative = true, namespace = GLOBAL, name = "Object")
   private static class NativeObj {}

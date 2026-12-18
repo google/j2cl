@@ -6,3 +6,10 @@ const $j2wasm$JsInteropRuntime = goog.require('j2wasm.JsInteropRuntime');
 const jsvarargs_Main_StaticInterfaceMethodWithVarargs = $j2wasm$JsInteropRuntime.constructorProxy('jsvarargs.Main.StaticInterfaceMethodWithVarargs');
 
 exports = jsvarargs_Main_StaticInterfaceMethodWithVarargs;
+
+$j2wasm$JsInteropRuntime.nativeJsInjections.set(
+    'jsvarargs.Main.StaticInterfaceMethodWithVarargs',
+    /** @param {typeof $j2wasm$externs.jsvarargs_Main_StaticInterfaceMethodWithVarargs} jsvarargs_Main_StaticInterfaceMethodWithVarargs */
+    (jsvarargs_Main_StaticInterfaceMethodWithVarargs) => {
+  $j2wasm$JsInteropRuntime.wrapVarargsMethod(jsvarargs_Main_StaticInterfaceMethodWithVarargs, 'staticMethod', 0);
+});

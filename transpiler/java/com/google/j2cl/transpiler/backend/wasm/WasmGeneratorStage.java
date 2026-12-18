@@ -154,13 +154,23 @@ public class WasmGeneratorStage {
     JsImportsGenerator.collectImportSnippets(jsImports)
         .forEach(summaryBuilder::addSharedJsImportSnippet);
 
+    Stream<TypeDeclaration> typesWithVarargs =
+        enableCustomDescriptorsJsInterop
+            ? library
+                .streamTypes()
+                .filter(t -> !JsExternsGenerator.collectExportedVarargsBridges(t).isEmpty())
+                .map(Type::getDeclaration)
+            : Stream.empty();
+
     Stream.concat(
             jsImports.getModuleImports().stream(),
-            // Require the modules for the types that have '.native.js' files in the application,
-            // even if they are not referenced by any import, so that their native code is
-            // registered for injection before the Wasm module is instantiated (.native.js is not
-            // required to implement members and can just be initialization code, for example)
-            nativeJsFileByType.keySet().stream().map(TypeDeclaration::getModuleName))
+            // Require the modules that register code in `nativeJsInjections` ('.native.js' code
+            // or the wrappers of exported varargs members), even if no import references them.
+            // The registration has to run before the Wasm module is instantiated, because the
+            // start function injects the registered code into the constructors created by
+            // `configureAll`.
+            Stream.concat(nativeJsFileByType.keySet().stream(), typesWithVarargs)
+                .map(TypeDeclaration::getModuleName))
         .distinct()
         .forEach(summaryBuilder::addSharedJsImportRequireSnippet);
     problems.abortIfCancelled();
