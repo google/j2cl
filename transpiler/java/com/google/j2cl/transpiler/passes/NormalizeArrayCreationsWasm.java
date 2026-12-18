@@ -108,11 +108,11 @@ public class NormalizeArrayCreationsWasm extends NormalizationPass {
   private static Expression implementArrayCreationWithDimensions(NewArray newArray) {
     if (newArray.getDimensionExpressions().size() == 1) {
       if (newArray.getTypeDescriptor().isNativeJsArray()) {
-        // WasmExtern.createArray(size)
+        // WasmArray.createJsArray(size)
         return MethodCall.builderFrom(
                 TypeDescriptors.get()
-                    .javaemulInternalWasmExtern
-                    .getMethodDescriptorByName("createArray"))
+                    .javaemulInternalWasmArray
+                    .getMethodDescriptorByName("createJsArray"))
             .setArguments(newArray.getDimensionExpressions().getFirst())
             .build();
       }
@@ -134,11 +134,11 @@ public class NormalizeArrayCreationsWasm extends NormalizationPass {
             .build();
 
     if (newArray.getTypeDescriptor().isNativeJsArray()) {
-      // WasmExtern.createMultiDimensionalArray(new int[] { d1, d2 })
+      // WasmArray.createMultiDimensionalJsArray(new int[] { d1, d2 })
       return MethodCall.builderFrom(
               TypeDescriptors.get()
-                  .javaemulInternalWasmExtern
-                  .getMethodDescriptorByName("createMultiDimensionalArray"))
+                  .javaemulInternalWasmArray
+                  .getMethodDescriptorByName("createMultiDimensionalJsArray"))
           .setArguments(dimensionsParameter)
           .build();
     }

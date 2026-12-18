@@ -25,6 +25,7 @@ import com.google.j2cl.transpiler.ast.CastExpression;
 import com.google.j2cl.transpiler.ast.CompilationUnit;
 import com.google.j2cl.transpiler.ast.MethodCall;
 import com.google.j2cl.transpiler.ast.Node;
+import com.google.j2cl.transpiler.ast.PrimitiveTypes;
 import com.google.j2cl.transpiler.ast.TypeDescriptors;
 
 /**
@@ -63,8 +64,12 @@ public class ImplementNativeJsTypeArrayOperationsWasm extends NormalizationPass 
 
             return MethodCall.builderFrom(
                     TypeDescriptors.get()
-                        .javaemulInternalWasmExtern
-                        .getMethodDescriptorByName("setArrayAt"))
+                        .javaemulInternalWasmArray
+                        .getMethodDescriptor(
+                            "setJsArrayAt",
+                            TypeDescriptors.get().javaemulInternalWasmExtern,
+                            PrimitiveTypes.INT,
+                            TypeDescriptors.get().javaemulInternalWasmExtern))
                 .setArguments(
                     lhs.getArrayExpression(),
                     lhs.getIndexExpression(),
@@ -86,8 +91,8 @@ public class ImplementNativeJsTypeArrayOperationsWasm extends NormalizationPass 
 
             return MethodCall.builderFrom(
                     TypeDescriptors.get()
-                        .javaemulInternalWasmExtern
-                        .getMethodDescriptorByName("getArrayLength"))
+                        .javaemulInternalWasmArray
+                        .getMethodDescriptorByName("getJsArrayLength"))
                 .setArguments(arrayLength.getArrayExpression())
                 .build();
           }
@@ -102,8 +107,8 @@ public class ImplementNativeJsTypeArrayOperationsWasm extends NormalizationPass 
                 .setExpression(
                     MethodCall.builderFrom(
                             TypeDescriptors.get()
-                                .javaemulInternalWasmExtern
-                                .getMethodDescriptorByName("getArrayAt"))
+                                .javaemulInternalWasmArray
+                                .getMethodDescriptorByName("getJsArrayAt"))
                         .setArguments(
                             arrayAccess.getArrayExpression(), arrayAccess.getIndexExpression())
                         .build())

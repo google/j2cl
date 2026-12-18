@@ -172,7 +172,7 @@
       }
       %TYPE_NAME%[] elements = array.elements;
       int length = elements.length;
-      WasmExtern jsArray = WasmExtern.createArray(length);
+      WasmExtern jsArray = createJsArray(length);
       for (int i = 0; i < length; i++) {
         setJsArrayAt(jsArray, i, elements[i]);
       }
@@ -189,11 +189,11 @@
       if (jsArray == null) {
         return null;
       }
-      int length = WasmExtern.getArrayLength(jsArray);
+      int length = getJsArrayLength(jsArray);
       %ARRAY_TYPE_NAME% array = newWithLength(length);
       %TYPE_NAME%[] elements = array.elements;
       for (int i = 0; i < length; i++) {
-        elements[i] = getJsArrayAt(jsArray, i);
+        elements[i] = getJsArrayElement(jsArray, i);
       }
       return array;
     }
@@ -202,7 +202,7 @@
     // the boundary. This is the counterpart of the WasmArray.setJsArrayAt overloads, but it is
     // declared for each array type since methods cannot be overloaded on their return type.
     @JsMethod(namespace = "j2wasm.ArrayUtils", name = "getArrayAt")
-    private static native %TYPE_NAME% getJsArrayAt(WasmExtern jsArray, int index);
+    private static native %TYPE_NAME% getJsArrayElement(WasmExtern jsArray, int index);
 
 
     @JsMethod // Keep JsInteropRestrictionsChecker happy.

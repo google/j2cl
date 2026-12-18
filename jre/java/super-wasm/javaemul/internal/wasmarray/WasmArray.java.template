@@ -3,6 +3,7 @@ package javaemul.internal;
 import java.io.Serializable;
 import javaemul.internal.annotations.Wasm;
 import jsinterop.annotations.JsMethod;
+import jsinterop.annotations.JsPackage;
 
 /**
  * A common base abstraction for the arrays in Wasm.
@@ -41,8 +42,38 @@ abstract class WasmArray implements Serializable, Cloneable {
    */
   abstract void sort(int fromIndex, int toIndex);
 
+  @JsMethod(namespace = JsPackage.GLOBAL, name = "Array")
+  public static native WasmExtern createJsArray(int length);
+
+  public static WasmExtern createMultiDimensionalJsArray(int... dimensions) {
+    return createJsArrayRecursively(dimensions, 0);
+  }
+
+  private static WasmExtern createJsArrayRecursively(int[] dimensions, int dimensionIndex) {
+    int length = dimensions[dimensionIndex];
+    if (length == -1) {
+      return null;
+    }
+    WasmExtern array = createJsArray(length);
+    if (dimensionIndex + 1 < dimensions.length) {
+      for (int i = 0; i < length; i++) {
+        setJsArrayAt(array, i, createJsArrayRecursively(dimensions, dimensionIndex + 1));
+      }
+    }
+    return array;
+  }
+
+  @JsMethod(namespace = "j2wasm.ArrayUtils", name = "getArrayLength")
+  public static native int getJsArrayLength(WasmExtern jsArray);
+
+  @JsMethod(namespace = "j2wasm.ArrayUtils", name = "getArrayAt")
+  public static native WasmExtern getJsArrayAt(WasmExtern jsArray, int index);
+
   // Overloads that store an element in a JS array; overload resolution selects the one for the
   // element type, and references and longs are converted to JS as they cross the boundary.
+  @JsMethod(namespace = "j2wasm.ArrayUtils", name = "setArrayAt")
+  public static native void setJsArrayAt(WasmExtern jsArray, int index, WasmExtern value);
+
   @JsMethod(namespace = "j2wasm.ArrayUtils", name = "setArrayAt")
   static native void setJsArrayAt(WasmExtern jsArray, int index, Object value);
 
