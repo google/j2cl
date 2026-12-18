@@ -56,8 +56,7 @@ public class AddJavaLangObjectForwardingMethods extends NormalizationPass {
         type.getDeclaration().getInterfaceTypeDescriptors().stream()
             .flatMap(t -> t.getTypeDeclaration().getAllSuperTypesIncludingSelf().stream())
             .filter(TypeDeclaration::isInterface)
-            // TODO(b/317299672): Remove JsType special casing since should preserve all of them for
-            // migration purposes.
+            // Only JsType interfaces preserve java.lang.Object methods (see NormalizeInterfaces).
             .filter(t -> t.isJsType())
             .flatMap(t -> t.getDeclaredMethodDescriptors().stream())
             .filter(MethodDescriptor::isOrOverridesJavaLangObjectMethod)
