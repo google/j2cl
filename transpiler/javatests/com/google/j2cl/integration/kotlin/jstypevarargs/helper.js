@@ -67,6 +67,16 @@ exports.callJsFunction = function(a) {
 };
 
 /**
+ * @param {*} a
+ * @param {!Varargs} m1
+ * @param {!Varargs} m2
+ * @return {number}
+ */
+exports.callJsFunctionWithArgs = function(a, m1, m2) {
+  return (/** @type {!Function} */ (a))(1, m1, m2);
+};
+
+/**
  * @param {!VarargsBridges<?, ?>} bridges
  * @return {?string}
  */

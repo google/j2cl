@@ -17,7 +17,6 @@ package jstypevarargs
 
 import com.google.j2cl.integration.testing.Asserts.assertEquals
 import com.google.j2cl.integration.testing.Asserts.assertTrue
-import com.google.j2cl.integration.testing.TestUtils.isWasm
 import jsinterop.annotations.JsFunction
 import jsinterop.annotations.JsMethod
 import jsinterop.annotations.JsOptional
@@ -276,9 +275,8 @@ fun testJsFunction() {
   val os = arrayOf(m1, m2)
   assertTrue(a.f1(1, *os) == 34)
   // call by JS
-  if (!isWasm()) {
-    assertTrue(callJsFunction(a) == -1)
-  }
+  assertTrue(callJsFunction(a) == -1)
+  assertEquals(34, callJsFunctionWithArgs(a, m1, m2))
 }
 
 fun testSideEffect() {
@@ -414,6 +412,9 @@ fun testJsOptionalBeforeVarargs() {
 @JsMethod(namespace = "jstypevarargs.helper") private external fun callF4(m: Varargs): Int
 
 @JsMethod(namespace = "jstypevarargs.helper") private external fun callJsFunction(a: AFunction): Int
+
+@JsMethod(namespace = "jstypevarargs.helper")
+private external fun callJsFunctionWithArgs(a: AFunction, m1: Varargs, m2: Varargs): Int
 
 @JsMethod(namespace = "jstypevarargs.helper")
 private external fun callVarargsOverriddenByArray(bridges: VarargsBridges<*, *>): String

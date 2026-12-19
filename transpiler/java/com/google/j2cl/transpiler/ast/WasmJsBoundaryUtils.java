@@ -350,6 +350,7 @@ public class WasmJsBoundaryUtils {
         || TypeDescriptors.isJavaLangObject(typeDescriptor)
         || TypeDescriptors.isSupertypeOfBoxedTypeAsJsPrimitives(typeDescriptor)
         || typeDescriptor.isJsFunctionInterface()
+        || typeDescriptor.isJsFunctionImplementation()
         || needsBoundaryExternConversion(typeDescriptor, isExport)) {
       // Use externref since it can either be:
       //   - a JS primitive value (or goog.math.Long) that can also be null,
@@ -413,7 +414,7 @@ public class WasmJsBoundaryUtils {
               .setCastTypeDescriptor(typeDescriptor)
               .build());
     }
-    if (typeDescriptor.isJsFunctionInterface()) {
+    if (typeDescriptor.isJsFunctionInterface() || typeDescriptor.isJsFunctionImplementation()) {
       return MethodCall.builderFrom(
               TypeDescriptors.get()
                   .javaemulInternalJsFunctionAdaptor
@@ -482,6 +483,16 @@ public class WasmJsBoundaryUtils {
     if (typeDescriptor.isJsFunctionInterface()) {
       return RuntimeMethods.createFromJsMethodCall(
           TypeDescriptors.get().javaemulInternalJsFunctionAdaptor, expression);
+    }
+    if (typeDescriptor.isJsFunctionImplementation()) {
+      // JsFunction implementations extend JsFunctionAdaptor and are passed to JS as JS functions
+      // (also when typed as Object), so get the instance back from the function and cast it.
+      return CastExpression.builder()
+          .setExpression(
+              RuntimeMethods.createFromJsMethodCall(
+                  TypeDescriptors.get().javaemulInternalJsFunctionAdaptor, expression))
+          .setCastTypeDescriptor(typeDescriptor)
+          .build();
     }
     if (needsBoundaryExternConversion(typeDescriptor, isExport)) {
       return RuntimeMethods.createWasmConvertToAnyMethodCall(expression, typeDescriptor);

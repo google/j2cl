@@ -18,7 +18,6 @@ package jstypevarargs;
 import static com.google.j2cl.integration.testing.Asserts.assertEquals;
 import static com.google.j2cl.integration.testing.Asserts.assertThrowsNullPointerException;
 import static com.google.j2cl.integration.testing.Asserts.assertTrue;
-import static com.google.j2cl.integration.testing.TestUtils.isWasm;
 import static jsinterop.annotations.JsPackage.GLOBAL;
 import static jstypevarargs.Main.Varargs.f1;
 import static jstypevarargs.Main.Varargs.f2;
@@ -290,9 +289,8 @@ public class Main {
     Varargs[] os = new Varargs[] {m1, m2};
     assertTrue(a.f1(1, os) == 34);
     // call by JS
-    if (!isWasm()) {
-      assertTrue(callJsFunction(a) == -1);
-    }
+    assertTrue(callJsFunction(a) == -1);
+    assertEquals(34, callJsFunctionWithArgs(a, m1, m2));
   }
 
   private static void testSideEffect() {
@@ -452,6 +450,9 @@ public class Main {
 
   @JsMethod(namespace = "jstypevarargs.helper")
   private static native int callJsFunction(AFunction a);
+
+  @JsMethod(namespace = "jstypevarargs.helper")
+  private static native int callJsFunctionWithArgs(AFunction a, Varargs m1, Varargs m2);
 
   @JsMethod(namespace = "jstypevarargs.helper")
   private static native String callVarargsOverriddenByArray(VarargsBridges<?, ?> bridges);
