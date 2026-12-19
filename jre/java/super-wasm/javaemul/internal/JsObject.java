@@ -15,7 +15,15 @@
  */
 package javaemul.internal;
 
-/** A wrapper class for WasmExtern values representing JavaScript objects. */
+import jsinterop.annotations.JsMethod;
+
+/**
+ * A wrapper class for WasmExtern values representing JavaScript objects.
+ *
+ * <p>A new wrapper is made each time a JS object is converted to java.lang.Object (see
+ * Object.fromJs), so equality and hash codes are those of the wrapped JS object: two wrappers of
+ * the same JS object are equal, and e.g. List.indexOf and HashMap work for JS objects.
+ */
 public class JsObject {
   private WasmExtern extern;
 
@@ -26,4 +34,17 @@ public class JsObject {
   public WasmExtern getExtern() {
     return extern;
   }
+
+  @Override
+  public boolean equals(Object other) {
+    return other instanceof JsObject that && Platform.isSame(extern, that.extern);
+  }
+
+  @Override
+  public int hashCode() {
+    return getIdentityHashCode(extern);
+  }
+
+  @JsMethod(namespace = "j2wasm.JsInteropRuntime")
+  private static native int getIdentityHashCode(WasmExtern obj);
 }

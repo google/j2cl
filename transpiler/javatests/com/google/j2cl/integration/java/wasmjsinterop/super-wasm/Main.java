@@ -16,9 +16,16 @@
 package wasmjsinterop;
 
 import static com.google.j2cl.integration.testing.Asserts.assertEquals;
+import static com.google.j2cl.integration.testing.Asserts.assertFalse;
 import static com.google.j2cl.integration.testing.Asserts.assertSame;
 import static com.google.j2cl.integration.testing.Asserts.assertTrue;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import jsinterop.annotations.JsMethod;
 import jsinterop.annotations.JsOverlay;
 import jsinterop.annotations.JsPackage;
@@ -34,6 +41,7 @@ public final class Main {
     testJsLong();
     testGeneralizedJavaWasmBoundary();
     testObjectMethods();
+    testSameJsObjectEquality();
     testGlobalJsType();
     testNonglobalJsType();
     testJsTypeInterface();
@@ -196,6 +204,32 @@ public final class Main {
     // assertEquals(getJsFoo().hashCode(), getJsFooAsNative().hashCode());
   }
 
+  private static void testSameJsObjectEquality() {
+    // Each conversion to java.lang.Object makes a new wrapper; they must still be equal.
+    Object a = getSharedJsFoo();
+    Object b = getSharedJsFoo();
+    assertTrue(a.equals(b));
+    assertEquals(a.hashCode(), b.hashCode());
+
+    List<Object> list = new ArrayList<>();
+    list.add(a);
+    assertEquals(0, list.indexOf(b));
+    assertTrue(list.contains(b));
+
+    Map<Object, String> map = new HashMap<>();
+    map.put(a, "value");
+    assertEquals("value", map.get(b));
+
+    Set<Object> set = new HashSet<>();
+    set.add(a);
+    set.add(b);
+    assertEquals(1, set.size());
+
+    // Different JS objects stay different.
+    assertFalse(getJsFoo().equals(getJsFoo()));
+    assertFalse(a.equals(getJsFoo()));
+  }
+
   private static void testGlobalJsType() {
     RegExp regExp = new RegExp("test", "g");
     assertEquals(true, regExp.test("test"));
@@ -344,6 +378,9 @@ public final class Main {
 
   @JsMethod(namespace = "wasmjsinterop.helper")
   private static native Object getJsFooArray();
+
+  @JsMethod(namespace = "wasmjsinterop.helper")
+  private static native Object getSharedJsFoo();
 
   @JsType(isNative = true, name = "?", namespace = JsPackage.GLOBAL)
   interface NativeJsObject {}
