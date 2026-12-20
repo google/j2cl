@@ -283,11 +283,6 @@ public enum Backend {
     public ImmutableList<Supplier<NormalizationPass>> getPassFactories(BackendOptions options) {
       // TODO(b/117155139): Review the ordering of passes.
       return ImmutableList.of(
-          // Pre-verifications
-          VerifySingleAstReference::new,
-          VerifyParamAndArgCounts::new,
-          VerifyReferenceScoping::new,
-
           // Passes that change the class hierarchy or nesting structure (and passes needed for
           // those).
           OptimizeAnonymousInnerClassesToFunctionExpressions::new,
@@ -431,9 +426,19 @@ public enum Backend {
           AddNothingReturnStatements::new,
 
           // Enrich source mapping information for better stack deobfuscation.
-          FilloutMissingSourceMapInformation::new,
+          FilloutMissingSourceMapInformation::new);
+    }
 
-          // Post-verifications
+    @Override
+    public ImmutableList<Supplier<NormalizationPass>> getPreVerificationPassFactories() {
+      return ImmutableList.of(
+          VerifySingleAstReference::new, VerifyParamAndArgCounts::new, VerifyReferenceScoping::new);
+    }
+
+    @Override
+    public ImmutableList<Supplier<NormalizationPass>> getPostVerificationPassFactories(
+        BackendOptions options) {
+      return ImmutableList.of(
           VerifySingleAstReference::new,
           VerifyParamAndArgCounts::new,
           VerifyReferenceScoping::allowOnlyStatementScopes,
@@ -497,10 +502,6 @@ public enum Backend {
     @Override
     public ImmutableList<Supplier<NormalizationPass>> getPassFactories(BackendOptions options) {
       return ImmutableList.of(
-          // Pre-verifications
-          VerifySingleAstReference::new,
-          VerifyParamAndArgCounts::new,
-          VerifyReferenceScoping::new,
           OptimizeAnonymousInnerClassesToFunctionExpressions::new,
           ImplementLambdaExpressionsViaImplementorClasses::new,
           AddJsFunctionCommonAdaptorSuperType::new,
@@ -612,9 +613,19 @@ public enum Backend {
           RemoveNoopStatements::new,
 
           // Make null literals to have the type required by their use.
-          () -> new NormalizeNullLiterals(/* removeCastsOfNullLiterals= */ true),
+          () -> new NormalizeNullLiterals(/* removeCastsOfNullLiterals= */ true));
+    }
 
-          // Post-verifications
+    @Override
+    public ImmutableList<Supplier<NormalizationPass>> getPreVerificationPassFactories() {
+      return ImmutableList.of(
+          VerifySingleAstReference::new, VerifyParamAndArgCounts::new, VerifyReferenceScoping::new);
+    }
+
+    @Override
+    public ImmutableList<Supplier<NormalizationPass>> getPostVerificationPassFactories(
+        BackendOptions options) {
+      return ImmutableList.of(
           VerifySingleAstReference::new,
           VerifyParamAndArgCounts::new,
           VerifyReferenceScoping::new,
@@ -648,6 +659,17 @@ public enum Backend {
     public ImmutableList<Supplier<NormalizationPass>> getPassFactories(BackendOptions options) {
       return ImmutableList.of(
           () -> new ValidateWasmEntryPoints(options.getWasmEntryPointPatterns()));
+    }
+
+    @Override
+    public ImmutableList<Supplier<NormalizationPass>> getPreVerificationPassFactories() {
+      return ImmutableList.of();
+    }
+
+    @Override
+    public ImmutableList<Supplier<NormalizationPass>> getPostVerificationPassFactories(
+        BackendOptions options) {
+      return ImmutableList.of();
     }
 
     @Override
@@ -693,10 +715,6 @@ public enum Backend {
     @Override
     public ImmutableList<Supplier<NormalizationPass>> getPassFactories(BackendOptions options) {
       return ImmutableList.of(
-          // Pre-verifications
-          VerifySingleAstReference::new,
-          VerifyParamAndArgCounts::new,
-          VerifyReferenceScoping::new,
           RemoveEmptyFallthroughSwitchCases::new,
 
           // Normalizations
@@ -792,11 +810,20 @@ public enum Backend {
           RemoveUnreachableCode::new,
 
           // Enrich source mapping information for better stack deobfuscation.
-          FilloutMissingSourceMapInformation::new,
+          FilloutMissingSourceMapInformation::new);
+    }
 
-          // Verification
-          VerifySingleAstReference::new,
-          VerifyReferenceScoping::allowExpressionScopes);
+    @Override
+    public ImmutableList<Supplier<NormalizationPass>> getPreVerificationPassFactories() {
+      return ImmutableList.of(
+          VerifySingleAstReference::new, VerifyParamAndArgCounts::new, VerifyReferenceScoping::new);
+    }
+
+    @Override
+    public ImmutableList<Supplier<NormalizationPass>> getPostVerificationPassFactories(
+        BackendOptions options) {
+      return ImmutableList.of(
+          VerifySingleAstReference::new, VerifyReferenceScoping::allowExpressionScopes);
     }
 
     @Override
@@ -813,6 +840,13 @@ public enum Backend {
   public abstract ImmutableList<Supplier<NormalizationPass>> getDesugaringPassFactories();
 
   public abstract ImmutableList<Supplier<NormalizationPass>> getPassFactories(
+      BackendOptions options);
+
+  /** Returns the passes that verify the invariants of the AST before normalization. */
+  public abstract ImmutableList<Supplier<NormalizationPass>> getPreVerificationPassFactories();
+
+  /** Returns the passes that verify the invariants of the AST after normalization. */
+  public abstract ImmutableList<Supplier<NormalizationPass>> getPostVerificationPassFactories(
       BackendOptions options);
 
   public void checkRestrictions(BackendOptions options, Library library, Problems problems) {}

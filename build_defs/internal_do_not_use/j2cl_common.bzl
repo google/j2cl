@@ -482,13 +482,20 @@ def _j2cl_transpile(
 
     args.add_all(srcs)
 
+    jvm_flags = []
+
+    # The AST verification passes only catch transpiler bugs, so only run them for J2CL's own code
+    # and tests, where they are worth their cost.
+    if ctx.label.package.startswith(""):
+        jvm_flags.append("--jvm_flag=-Dcom.google.j2cl.transpiler.J2clTranspiler.verifyAst=true")
+
     output_type = "JavaScript" if backend == "CLOSURE" else "Wasm (Modular)"
     ctx.actions.run(
         progress_message = "Transpiling to %s %s" % (output_type, ctx.label),
         inputs = depset(srcs + jdk_system, transitive = transitive_inputs),
         outputs = outputs,
         executable = ctx.executable._j2cl_transpiler,
-        arguments = [args],
+        arguments = jvm_flags + [args],
         env = dict(LANG = "en_US.UTF-8"),
         execution_requirements = {
             "supports-multiplex-workers": "1",
