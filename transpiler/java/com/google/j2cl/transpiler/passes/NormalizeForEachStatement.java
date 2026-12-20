@@ -32,6 +32,7 @@ import com.google.j2cl.transpiler.ast.PostfixOperator;
 import com.google.j2cl.transpiler.ast.PrimitiveTypes;
 import com.google.j2cl.transpiler.ast.Statement;
 import com.google.j2cl.transpiler.ast.TypeDescriptor;
+import com.google.j2cl.transpiler.ast.TypeDescriptors;
 import com.google.j2cl.transpiler.ast.Variable;
 import com.google.j2cl.transpiler.ast.VariableDeclarationExpression;
 
@@ -182,6 +183,16 @@ public class NormalizeForEachStatement extends NormalizationPass {
 
     MethodDescriptor iteratorMethod =
         iterableExpression.getTypeDescriptor().getMethodDescriptor("iterator");
+    if (iteratorMethod == null) {
+      // iterator() inherited only through an interface default method is represented by a
+      // synthetic default-method bridge, which getMethodDescriptor() skips. Resolve it on the
+      // parameterized Iterable<T> supertype instead.
+      iteratorMethod =
+          iterableExpression
+              .getTypeDescriptor()
+              .findSupertype(TypeDescriptors.get().javaLangIterable.getTypeDeclaration())
+              .getMethodDescriptor("iterator");
+    }
 
     Expression iteratorExpression =
         MethodCall.builderFrom(iteratorMethod).setQualifier(iterableExpression).build();
