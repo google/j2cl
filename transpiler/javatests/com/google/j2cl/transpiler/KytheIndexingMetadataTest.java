@@ -144,6 +144,41 @@ public class KytheIndexingMetadataTest {
         /* targetEnd= */ 210);
   }
 
+  @Test
+  public void kotlinSource_crossFileInline() throws Exception {
+    TranspileResult result =
+        newTesterWithKotlinDefaults()
+            .addFile(
+                "test/Helper.kt",
+                """
+                package test
+                // °
+                inline fun helper(block: () -> Int): Int {
+                  val x = block()
+                  return x + 1
+                }
+                """)
+            .addFile(
+                "test/Caller.kt",
+                """
+                package test
+                fun callHelper(): Int = helper { 1 }
+                """)
+            .addArgs("-generatekytheindexingmetadata")
+            .assertTranspileSucceeds()
+            .assertNoWarnings();
+
+    List<String> lines = result.getOutputSource("test/CallerKt.impl.java.js");
+    String rawJson =
+        lines.getLast().substring("// kythe.proto.metadata.GeneratedCodeInfo: ".length());
+    // The inlined statement `val x = block()` maps to its UTF-8 byte offsets in Helper.kt.
+    assertThat(rawJson)
+        .containsMatch(
+            "\"source_begin\":64,\"source_end\":79,\"target_begin\":\\d+,\"target_end\":\\d+,"
+                + "\"edge\":\"/kythe/edge/imputes\","
+                + "\"source_vname\":\\{\"corpus\":\"google3\",\"path\":\"[^\"]*test/Helper\\.kt\"\\}");
+  }
+
   @CanIgnoreReturnValue
   private static String assertKytheMetadata(List<String> lines) {
     assertThat(lines).isNotEmpty();

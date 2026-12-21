@@ -37,6 +37,7 @@ import com.google.j2cl.transpiler.backend.libraryinfo.LibraryInfoBuilder;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -80,6 +81,18 @@ public class OutputGeneratorStage {
     NativeJavaScriptFileResolver nativeJavaScriptFileResolver =
         NativeJavaScriptFileResolver.create(nativeJavaScriptFiles, sourceGenPath, problems);
     LibraryInfoBuilder libraryInfoBuilder = new LibraryInfoBuilder();
+    // Code can be emitted in a different file than the one it was written in (e.g. Kotlin inline
+    // functions or inlined AutoValue implementations), so Kythe metadata can refer to any source
+    // file in the library.
+    Map<FileInfo, Utf8ByteOffsetConverter> byteOffsetConverterBySourceFile = new HashMap<>();
+    if (generateKytheIndexingMetadata) {
+      for (CompilationUnit compilationUnit : library.getCompilationUnits()) {
+        if (!compilationUnit.isSynthetic()) {
+          byteOffsetConverterBySourceFile.computeIfAbsent(
+              compilationUnit.getFileInfo(), this::createByteOffsetConverter);
+        }
+      }
+    }
 
     for (CompilationUnit compilationUnit : library.getCompilationUnits()) {
       problems.abortIfCancelled();
@@ -130,29 +143,16 @@ public class OutputGeneratorStage {
         // Kythe expects this metadata payload to be the last line of the file, so must be the last.
         if (generateKytheIndexingMetadata) {
           // Inline metadata so that Kythe can create edges between these files and the Java source
-          // file.
-          Utf8ByteOffsetConverter inputSourceByteOffsetConverter = null;
-          if (!compilationUnit.isSynthetic()) {
-            try {
-              inputSourceByteOffsetConverter =
-                  Utf8ByteOffsetConverter.create(
-                      Files.readString(Path.of(compilationUnit.getFileInfo().sourcePath()), UTF_8));
-            } catch (IOException exception) {
-              problems.fatal(
-                  FatalError.CANNOT_OPEN_FILE, compilationUnit.getFileInfo().sourcePath());
-            }
-          }
+          // files.
           javaScriptHeaderSource +=
               renderKytheIndexingMetadata(
-                  compilationUnit,
                   jsHeaderGenerator.getSourceMappings(),
-                  inputSourceByteOffsetConverter,
+                  byteOffsetConverterBySourceFile,
                   Utf8ByteOffsetConverter.create(javaScriptHeaderSource));
           javaScriptImplementationSource +=
               renderKytheIndexingMetadata(
-                  compilationUnit,
                   jsImplGenerator.getSourceMappings(),
-                  inputSourceByteOffsetConverter,
+                  byteOffsetConverterBySourceFile,
                   Utf8ByteOffsetConverter.create(javaScriptImplementationSource));
         }
 
@@ -199,46 +199,40 @@ public class OutputGeneratorStage {
   private static final String READABLE_MAPPINGS_SUFFIX = ".js.mappings";
 
   private String renderKytheIndexingMetadata(
-      CompilationUnit compilationUnit,
       Map<SourcePosition, SourcePosition> inputSourcePositionByOutputSourcePosition,
-      Utf8ByteOffsetConverter inputSourceByteOffsetConverter,
+      Map<FileInfo, Utf8ByteOffsetConverter> byteOffsetConverterBySourceFile,
       Utf8ByteOffsetConverter javascriptByteOffsetConverter) {
     KytheIndexingMetadata metadata = new KytheIndexingMetadata();
 
     for (var entry : inputSourcePositionByOutputSourcePosition.entrySet()) {
-
       SourcePosition inputSourcePosition = entry.getValue();
       SourcePosition javaScriptSourcePosition = entry.getKey();
-
-      // Skip if the source position is not in the compilation unit.
-      if (inputSourcePosition.getFileInfo() == null
-          || !inputSourcePosition.getFileInfo().equals(compilationUnit.getFileInfo())) {
-        continue;
-      }
 
       if (!inputSourcePosition.hasValidPositions()
           || !javaScriptSourcePosition.hasValidPositions()) {
         continue;
       }
 
+      // Skip if the source position is not in a source file of this library.
+      FileInfo inputSourceFileInfo = inputSourcePosition.getFileInfo();
+      Utf8ByteOffsetConverter inputSourceByteOffsetConverter =
+          byteOffsetConverterBySourceFile.get(inputSourceFileInfo);
+      if (inputSourceByteOffsetConverter == null) {
+        continue;
+      }
+
       int inputStartOffset = inputSourcePosition.getStartFilePosition().getCharOffset();
       int inputEndOffset = inputSourcePosition.getEndFilePosition().getCharOffset();
 
-      // The FilePositions only give us the char offsets, but Kythe expects byte offsets. If we have
-      // a converter available, we'll convert the char offsets to byte offsets. If we don't have one
-      // then this is likely a synthetic file, in which case we'll just resort to using the char
-      // offsets.
-      if (inputSourceByteOffsetConverter != null) {
-        try {
-          inputStartOffset = inputSourceByteOffsetConverter.getByteOffset(inputStartOffset);
-          inputEndOffset = inputSourceByteOffsetConverter.getByteOffset(inputEndOffset);
-        } catch (IndexOutOfBoundsException ex) {
-          // TODO(b/267492636): This is coming from inlined Kotlin code. The source file positions
-          //   are relative to the file it was inlined _from_ but we're trying to map the position
-          //   using the file we're inline _into_. Whether we convert the char offset to byte offset
-          //   or not, the position is going to be wrong. For now we'll just skip emitting these.
-          continue;
-        }
+      // The FilePositions only give us the char offsets, but Kythe expects byte offsets.
+      try {
+        inputStartOffset = inputSourceByteOffsetConverter.getByteOffset(inputStartOffset);
+        inputEndOffset = inputSourceByteOffsetConverter.getByteOffset(inputEndOffset);
+      } catch (IndexOutOfBoundsException ex) {
+        // TODO(b/267492636): Some positions from inlined Kotlin code are relative to the file the
+        //   code was inlined from but refer to the file it was inlined into. Skip the ones that
+        //   are detectably out of range.
+        continue;
       }
 
       metadata.addAnchorAnchor(
@@ -249,11 +243,22 @@ public class OutputGeneratorStage {
           javascriptByteOffsetConverter.getByteOffset(
               javaScriptSourcePosition.getEndFilePosition().getCharOffset()),
           /* sourceCorpus= */ null,
-          inputSourcePosition.getFileInfo().originalPath(),
+          inputSourceFileInfo.originalPath(),
           /* sourceRoot= */ null);
     }
 
     return String.format("%n// kythe.proto.metadata.GeneratedCodeInfo: %s", metadata.toJson());
+  }
+
+  @Nullable
+  private Utf8ByteOffsetConverter createByteOffsetConverter(FileInfo fileInfo) {
+    try {
+      return Utf8ByteOffsetConverter.create(
+          Files.readString(Path.of(fileInfo.sourcePath()), UTF_8));
+    } catch (IOException exception) {
+      problems.fatal(FatalError.CANNOT_OPEN_FILE, fileInfo.sourcePath());
+      return null;
+    }
   }
 
   @Nullable
