@@ -43,4 +43,8 @@ public class BoxedParameterJavaClass<T> {
   public String boxedDoubleAndTypeVariableMethod(Double value, T t) {
     return "BoxedParameterJavaClass#boxedDoubleAndTypeVariableMethod";
   }
+
+  public <U> String boxedDoubleGenericMethod(Double value, U u) {
+    return "BoxedParameterJavaClass#boxedDoubleGenericMethod";
+  }
 }

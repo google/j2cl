@@ -276,6 +276,8 @@ class KotlinClassSpecializingAJavaMethod : JsTypeJavaClass<Double>() {
   override fun boxedPrimitiveJsMethod(v: Double) {}
 
   override fun boxedPrimitiveAndTypeVariableMethod(v: Double, w: Double) {}
+
+  override fun <U> boxedPrimitiveGenericMethod(v: Double, u: U) {}
 }
 
 class KotlinClassOverridingABoxedJsMethodWithNullable : JsTypeJavaClass<Double>() {

@@ -192,6 +192,9 @@ class PrimitiveOverrideOfBoxedParameters : BoxedParameterJavaClass<String>() {
 
   override fun boxedDoubleAndTypeVariableMethod(value: Double, t: String): String =
     "PrimitiveOverrideOfBoxedParameters#boxedDoubleAndTypeVariableMethod"
+
+  override fun <U> boxedDoubleGenericMethod(value: Double, u: U): String =
+    "PrimitiveOverrideOfBoxedParameters#boxedDoubleGenericMethod"
 }
 
 fun testPrimitiveOverrideOfBoxedParameters() {
@@ -221,6 +224,10 @@ fun testPrimitiveOverrideOfBoxedParameters() {
       "PrimitiveOverrideOfBoxedParameters#boxedDoubleAndTypeVariableMethod",
       o.boxedDoubleAndTypeVariableMethod(1.0, ""),
     )
+    assertEquals(
+      "PrimitiveOverrideOfBoxedParameters#boxedDoubleGenericMethod",
+      o.boxedDoubleGenericMethod(1.0, ""),
+    )
   } else {
     assertEquals("BoxedParameterJavaClass#boxedDoubleMethod", o.boxedDoubleMethod(1.0))
     assertEquals("BoxedParameterJavaClass#boxedDoubleJsMethod", o.boxedDoubleJsMethod(1.0))
@@ -230,6 +237,10 @@ fun testPrimitiveOverrideOfBoxedParameters() {
     assertEquals(
       "BoxedParameterJavaClass#boxedDoubleAndTypeVariableMethod",
       o.boxedDoubleAndTypeVariableMethod(1.0, ""),
+    )
+    assertEquals(
+      "BoxedParameterJavaClass#boxedDoubleGenericMethod",
+      o.boxedDoubleGenericMethod(1.0, ""),
     )
   }
 }

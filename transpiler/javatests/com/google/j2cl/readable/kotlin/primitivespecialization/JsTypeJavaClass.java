@@ -25,4 +25,6 @@ public class JsTypeJavaClass<T> {
   public void boxedPrimitiveJsMethod(Double unused) {}
 
   public void boxedPrimitiveAndTypeVariableMethod(Double unused, T alsoUnused) {}
+
+  public <U> void boxedPrimitiveGenericMethod(Double unused, U alsoUnused) {}
 }
