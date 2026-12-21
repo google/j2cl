@@ -174,7 +174,7 @@ fun testJsInterop() {
   )
 }
 
-class PrimitiveOverrideOfBoxedParameters : BoxedParameterJavaClass() {
+class PrimitiveOverrideOfBoxedParameters : BoxedParameterJavaClass<String>() {
   override fun boxedDoubleMethod(value: Double): String =
     "PrimitiveOverrideOfBoxedParameters#boxedDoubleMethod"
 
@@ -186,11 +186,23 @@ class PrimitiveOverrideOfBoxedParameters : BoxedParameterJavaClass() {
   // Specializes the return type of the Java method from `Object` to `String`.
   override fun objectReturningMethod(value: Double): String =
     "PrimitiveOverrideOfBoxedParameters#objectReturningMethod"
+
+  override fun nonNullBoxedDoubleMethod(value: Double): String =
+    "PrimitiveOverrideOfBoxedParameters#nonNullBoxedDoubleMethod"
+
+  override fun boxedDoubleAndTypeVariableMethod(value: Double, t: String): String =
+    "PrimitiveOverrideOfBoxedParameters#boxedDoubleAndTypeVariableMethod"
 }
 
 fun testPrimitiveOverrideOfBoxedParameters() {
   // Use the Java type to make sure that the calls go through the bridges.
-  val o: BoxedParameterJavaClass = PrimitiveOverrideOfBoxedParameters()
+  val o: BoxedParameterJavaClass<String> = PrimitiveOverrideOfBoxedParameters()
+
+  // J2CL already treats the non-null `j.l.Double` parameter as overridden by the `double` one.
+  assertEquals(
+    "PrimitiveOverrideOfBoxedParameters#nonNullBoxedDoubleMethod",
+    o.nonNullBoxedDoubleMethod(1.0),
+  )
 
   // TODO(b/463463843): J2CL should dispatch to the Kotlin overrides, as the JVM does.
   if (TestUtils.isJvm()) {
@@ -205,12 +217,20 @@ fun testPrimitiveOverrideOfBoxedParameters() {
       o.objectReturningMethod(1.0),
     )
     assertThrowsNullPointerException { o.boxedDoubleMethod(null) }
+    assertEquals(
+      "PrimitiveOverrideOfBoxedParameters#boxedDoubleAndTypeVariableMethod",
+      o.boxedDoubleAndTypeVariableMethod(1.0, ""),
+    )
   } else {
     assertEquals("BoxedParameterJavaClass#boxedDoubleMethod", o.boxedDoubleMethod(1.0))
     assertEquals("BoxedParameterJavaClass#boxedDoubleJsMethod", o.boxedDoubleJsMethod(1.0))
     assertEquals(-1.0, o.boxedDoubleReturningMethod(2.0))
     assertEquals("BoxedParameterJavaClass#objectReturningMethod", o.objectReturningMethod(1.0))
     assertEquals("BoxedParameterJavaClass#boxedDoubleMethod", o.boxedDoubleMethod(null))
+    assertEquals(
+      "BoxedParameterJavaClass#boxedDoubleAndTypeVariableMethod",
+      o.boxedDoubleAndTypeVariableMethod(1.0, ""),
+    )
   }
 }
 

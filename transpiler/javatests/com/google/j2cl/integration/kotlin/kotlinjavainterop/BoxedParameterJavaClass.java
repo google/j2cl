@@ -16,8 +16,9 @@
 package kotlinjavainterop;
 
 import jsinterop.annotations.JsMethod;
+import org.jspecify.annotations.NonNull;
 
-public class BoxedParameterJavaClass {
+public class BoxedParameterJavaClass<T> {
   public String boxedDoubleMethod(Double value) {
     return "BoxedParameterJavaClass#boxedDoubleMethod";
   }
@@ -33,5 +34,13 @@ public class BoxedParameterJavaClass {
 
   public Object objectReturningMethod(Double value) {
     return "BoxedParameterJavaClass#objectReturningMethod";
+  }
+
+  public String nonNullBoxedDoubleMethod(@NonNull Double value) {
+    return "BoxedParameterJavaClass#nonNullBoxedDoubleMethod";
+  }
+
+  public String boxedDoubleAndTypeVariableMethod(Double value, T t) {
+    return "BoxedParameterJavaClass#boxedDoubleAndTypeVariableMethod";
   }
 }

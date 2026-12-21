@@ -23,4 +23,6 @@ public class JsTypeJavaClass<T> {
 
   @JsMethod
   public void boxedPrimitiveJsMethod(Double unused) {}
+
+  public void boxedPrimitiveAndTypeVariableMethod(Double unused, T alsoUnused) {}
 }
