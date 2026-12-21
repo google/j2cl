@@ -143,6 +143,16 @@ function getJsFooArray() {
   return [new Foo(5), new Foo(6)];
 }
 
+const sharedFoo = new Foo(7);
+
+/**
+ * @return {*}
+ * @public
+ */
+function getSharedJsFoo() {
+  return sharedFoo;
+}
+
 exports = {
   andBooleansInJs,
   appendInJs,
@@ -157,4 +167,5 @@ exports = {
   getJsHello,
   getJsFoo,
   getJsFooArray,
+  getSharedJsFoo,
 };

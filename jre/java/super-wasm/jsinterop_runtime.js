@@ -224,10 +224,37 @@ function typeOf(x) {
   }
 }
 
+const identityHashCodes = new WeakMap();
+let nextIdentityHashCode = 0;
+
+/**
+ * Returns a hash code for a JS value that stays the same for the same object, so that the
+ * JsObject wrappers of one JS object (a new wrapper is made each time the object crosses into
+ * Java as java.lang.Object) have the same hashCode().
+ */
+function getIdentityHashCode(x) {
+  if (x === null || (typeof x !== 'object' && typeof x !== 'function')) {
+    // Values that cannot be WeakMap keys (bigint, symbol): hash their string form.
+    const s = String(x);
+    let h = 0;
+    for (let i = 0; i < s.length; i++) {
+      h = (31 * h + s.charCodeAt(i)) | 0;
+    }
+    return h;
+  }
+  let h = identityHashCodes.get(x);
+  if (h === undefined) {
+    h = nextIdentityHashCode = (nextIdentityHashCode + 1) | 0;
+    identityHashCodes.set(x, h);
+  }
+  return h;
+}
+
 exports = {
   bindJsFunction,
   bindVarargsJsFunction,
   getAdaptor,
+  getIdentityHashCode,
   setAdaptor,
   constructorProxy,
   injectNativeJs,
