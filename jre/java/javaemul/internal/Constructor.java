@@ -75,11 +75,6 @@ public class Constructor {
   }
 
   @JsOverlay
-  public final boolean isEnum() {
-    return Util.$extractClassType(this) == Util.TYPE_ENUM;
-  }
-
-  @JsOverlay
   public final boolean isPrimitive() {
     return Util.$extractClassType(this) == Util.TYPE_PRIMITIVE;
   }
@@ -111,7 +106,6 @@ public class Constructor {
 
   @JsType(isNative = true, namespace = "nativebootstrap")
   private static class Util {
-    public static int TYPE_ENUM;
     public static int TYPE_INTERFACE;
     public static int TYPE_PRIMITIVE;
 

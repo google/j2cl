@@ -46,7 +46,8 @@ class Util {
    * @public
    */
   static $setClassMetadata(ctor, name) {
-    ctor.prototype.$$classMetadata = [Util.$makeClassName(name), Util.TYPE_CLASS];
+    /** @nocollapse */
+    ctor.$$classMetadata = Util.$makeClassName(name);
   }
 
   /**
@@ -55,7 +56,8 @@ class Util {
    * @public
    */
   static $setClassMetadataForInterface(ctor, name) {
-    ctor.prototype.$$classMetadata = [Util.$makeClassName(name), Util.TYPE_INTERFACE];
+    /** @nocollapse */
+    ctor.$$classMetadata = [Util.$makeClassName(name), Util.TYPE_INTERFACE];
   }
 
   /**
@@ -64,7 +66,8 @@ class Util {
    * @public
    */
   static $setClassMetadataForEnum(ctor, name) {
-    ctor.prototype.$$classMetadata = [Util.$makeClassName(name), Util.TYPE_ENUM];
+    /** @nocollapse */
+    ctor.$$classMetadata = Util.$makeClassName(name);
   }
 
   /**
@@ -75,7 +78,8 @@ class Util {
    * @public
    */
   static $setClassMetadataForPrimitive(ctor, boxedCtor, name, shortName) {
-    ctor.prototype.$$classMetadata = [Util.$makeClassName(name), Util.TYPE_PRIMITIVE, shortName];
+    /** @nocollapse */
+    ctor.$$classMetadata = [Util.$makeClassName(name), Util.TYPE_PRIMITIVE, shortName];
     // Primitives also marked separately as $isPrimitiveType works even without
     // class metadata.
     ctor.prototype.$$isPrimitive = true;
@@ -120,11 +124,13 @@ class Util {
    */
   static $extractClassName(ctor) {
     if (Util.$getDefine('jre.classMetadata') == 'SIMPLE') {
-      return ctor.prototype.$$classMetadata[0];
+      const metadata = (/** @type {?} */ (ctor)).$$classMetadata;
+      return typeof metadata === 'string' ? metadata : metadata[0];
     } else if (Util.$getDefine('jre.classMetadata') == 'STRIPPED') {
       if (goog.DEBUG) {
-        return ctor.prototype.$$classMetadata[0] + '_' +
-            Util.$getGeneratedClassName_(ctor);
+        const metadata = (/** @type {?} */ (ctor)).$$classMetadata;
+        const name = typeof metadata === 'string' ? metadata : metadata[0];
+        return name + '_' + Util.$getGeneratedClassName_(ctor);
       }
       return Util.$getGeneratedClassName_(ctor);
     } else {
@@ -140,10 +146,10 @@ class Util {
    */
   static $extractPrimitiveShortName(ctor) {
     if (Util.$getDefine('jre.classMetadata') == 'SIMPLE') {
-      return ctor.prototype.$$classMetadata[2];
+      return (/** @type {?} */ (ctor)).$$classMetadata[2];
     } else if (Util.$getDefine('jre.classMetadata') == 'STRIPPED') {
       if (goog.DEBUG) {
-        return ctor.prototype.$$classMetadata[2] + '_' +
+        return (/** @type {?} */ (ctor)).$$classMetadata[2] + '_' +
             Util.$getGeneratedClassName_(ctor);
       }
       return Util.$getGeneratedClassName_(ctor);
@@ -185,7 +191,8 @@ class Util {
    */
   static $extractClassType(ctor) {
     if (Util.$getDefine('jre.classMetadata') == 'SIMPLE') {
-      return ctor.prototype.$$classMetadata[1];
+      const metadata = (/** @type {?} */ (ctor)).$$classMetadata;
+      return typeof metadata === 'string' ? Util.TYPE_CLASS : metadata[1];
     } else if (Util.$getDefine('jre.classMetadata') == 'STRIPPED') {
       return Util.TYPE_CLASS;
     } else {
@@ -348,12 +355,7 @@ Util.TYPE_INTERFACE = 1;
 /**
  * @type {number}
  */
-Util.TYPE_ENUM = 2;
-
-/**
- * @type {number}
- */
-Util.TYPE_PRIMITIVE = 3;
+Util.TYPE_PRIMITIVE = 2;
 
 
 
