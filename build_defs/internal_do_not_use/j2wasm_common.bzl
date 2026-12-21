@@ -140,12 +140,24 @@ def _create_j2wasm_feature_set_provider(mapping_fn):
 
 def _to_j2wasm_name(name):
     """Convert a label name used in j2cl to be used in j2wasm"""
+    j2wasm_name = _to_j2wasm_name_if_j2cl(name)
+    return j2wasm_name if j2wasm_name != name else "%s-j2wasm" % name
+
+def _to_j2wasm_name_if_j2cl(name):
+    """Like to_j2wasm_name, but names without a J2CL suffix (e.g. JS deps) are returned as is."""
     if name.endswith("j2cl_proto"):
-        name = name[:-10]
-        return "%sj2wasm_proto" % name
+        return "%sj2wasm_proto" % name[:-10]
     if name.endswith("-j2cl"):
-        name = name[:-5]
-    return "%s-j2wasm" % name
+        return "%s-j2wasm" % name[:-5]
+    return name
+
+def _to_j2cl_name_if_j2wasm(name):
+    """Inverse of to_j2wasm_name_if_j2cl. Names without a J2Wasm suffix are returned as is."""
+    if name.endswith("j2wasm_proto"):
+        return "%sj2cl_proto" % name[:-12]
+    if name.endswith("-j2wasm"):
+        return "%s-j2cl" % name[:-7]
+    return name
 
 def _get_build_setting_feature_set(ctx):
     feature_set = ctx.attr._j2wasm_feature_set[BuildSettingInfo].value
@@ -157,7 +169,9 @@ j2wasm_common = struct(
     compile = _compile,
     create_j2wasm_info = _create_j2wasm_feature_set_provider,
     get_build_setting_feature_set = _get_build_setting_feature_set,
+    to_j2cl_name_if_j2wasm = _to_j2cl_name_if_j2wasm,
     to_j2wasm_name = _to_j2wasm_name,
+    to_j2wasm_name_if_j2cl = _to_j2wasm_name_if_j2cl,
 )
 
 DEFAULT_J2WASM_JAVAC_OPTS = [

@@ -30,6 +30,7 @@ load("//build_defs/internal_do_not_use/allowlists:j2kt_native.bzl", "J2KT_NATIVE
 load("//build_defs/internal_do_not_use/allowlists:j2kt_web.bzl", "J2KT_WEB_ENABLED", "J2KT_WEB_EXPERIMENT_ENABLED", "J2KT_WEB_STAGING_ENABLED")
 load("//build_defs/internal_do_not_use/allowlists:j2wasm.bzl", "J2WASM_ALLOWLIST")
 load("//build_defs/internal_do_not_use/allowlists:kotlin.bzl", "KOTLIN_ALLOWLIST")
+load(":j2cl_common.bzl", "j2cl_common")
 load(":j2cl_java_library.bzl", j2cl_library_rule = "j2cl_library")
 load(":j2cl_library_build_test.bzl", "build_test")
 load(":j2cl_util.bzl", "to_parallel_targets")
@@ -112,16 +113,12 @@ def j2cl_library(
         )
 
     if generate_j2wasm_library:
-        j2wasm_args = _filter_j2wasm_attrs(dict(kwargs))
-
-        to_parallel_targets("deps", j2wasm_args, j2wasm_common.to_j2wasm_name)
-        to_parallel_targets("exports", j2wasm_args, j2wasm_common.to_j2wasm_name)
-
-        j2wasm_library(
-            name = j2wasm_library_name,
+        generate_parallel_j2wasm_library(
+            name = name,
+            args = kwargs,
+            to_j2wasm_target_name = j2wasm_common.to_j2wasm_name,
             generate_build_test = generate_build_test,
             tags = auto_generated_targets_tags + ["j2wasm"],
-            **j2wasm_args
         )
 
     # J2KT JVM/Native does not consume JavaScript sources (e.g. native.js files).
@@ -170,6 +167,26 @@ def j2cl_library(
             tags = auto_generated_targets_tags + ["j2kt"],
             **j2kt_args
         )
+
+def generate_parallel_j2wasm_library(name, args, to_j2wasm_target_name, **kwargs):
+    """Generates the j2wasm_library parallel to the j2cl_library `name`.
+
+    Args:
+      name: Name of the j2cl_library. The name will be re-suffixed for the j2wasm_library.
+      args: j2cl_library attributes; the ones supported by j2wasm_library are used.
+      to_j2wasm_target_name: Maps the names of deps and exports to their J2Wasm counterparts.
+      **kwargs: Additional j2wasm_library attributes.
+    """
+    j2wasm_args = _filter_j2wasm_attrs(args)
+
+    to_parallel_targets("deps", j2wasm_args, to_j2wasm_target_name)
+    to_parallel_targets("exports", j2wasm_args, to_j2wasm_target_name)
+
+    j2wasm_args.update(kwargs)
+    j2wasm_library(
+        name = j2wasm_common.to_j2wasm_name(name),
+        **j2wasm_args
+    )
 
 _ALLOWED_ATTRS_J2KT_JVM = [key for key in J2KT_JVM_LIB_ATTRS] + ["visibility", "testonly"]
 

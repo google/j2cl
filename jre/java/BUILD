@@ -2,7 +2,7 @@
 #   j2cl/jre: JRE subset for transpilation.
 #
 
-load("//build_defs:rules.bzl", "j2cl_import", "j2cl_library", "j2wasm_library")
+load("//build_defs:rules.bzl", "j2cl_import", "j2cl_library_with_j2wasm_emulation")
 load("//build_defs/internal_do_not_use:j2cl_common.bzl", "DEFAULT_J2CL_JAVAC_OPTS")
 load("//build_defs/internal_do_not_use:j2wasm_common.bzl", "DEFAULT_J2WASM_JAVAC_OPTS")
 load("@rules_java//java:defs.bzl", "java_library")
@@ -90,50 +90,33 @@ filegroup(
     visibility = ["//transpiler/javatests/com/google/j2cl/transpiler:__pkg__"],
 )
 
-j2wasm_library(
-    name = "jre-j2wasm",
+j2cl_library_with_j2wasm_emulation(
+    name = "jre",
     srcs = [
-        ":jre_java_files-j2wasm",
-    ] + glob(["super-wasm/*.js"]),
-    javacopts = JRE_JAVAC_OPTS,
-    visibility = ["//:__pkg__"],
-    deps = [
+        ":jre_java_files",
+        ":jre_native_files",
+    ],
+    deps_j2wasm = [
         ":javaemul_internal_annotations-j2wasm",
         "//third_party:closure_math_long",
         "//third_party:jsinterop-annotations-j2wasm",
     ],
-)
-
-j2cl_library(
-    name = "jre",
-    srcs = select({
-        "//build_defs/internal_do_not_use:experimental_emulate_j2wasm_enabled": [
-            ":jre_java_files-j2wasm",
-        ] + glob(["super-wasm/*.js"]),
-        "//conditions:default": [
-            ":jre_java_files",
-            ":jre_native_files",
-        ],
-    }),
+    exports_j2wasm = [],
     javacopts = JRE_JAVAC_OPTS,
+    srcs_j2wasm = [
+        ":jre_java_files-j2wasm",
+    ] + glob(["super-wasm/*.js"]),
     visibility = ["//:__pkg__"],
-    exports = select({
-        "//build_defs/internal_do_not_use:experimental_emulate_j2wasm_enabled": [],
-        "//conditions:default": [
-            # J2CL transpiler optimizations to AutoValue may add this dependency.
-            "//third_party:closure_reflect",
-        ],
-    }),
+    exports = [
+        # J2CL transpiler optimizations to AutoValue may add this dependency.
+        "//third_party:closure_reflect",
+    ],
     deps = [
         ":javaemul_internal_annotations-j2cl",
         "//third_party:closure_math_long",
+        "//third_party:closure_reflect",
         "//third_party:jsinterop-annotations-j2cl",
-    ] + select({
-        "//build_defs/internal_do_not_use:experimental_emulate_j2wasm_enabled": [],
-        "//conditions:default": [
-            "//third_party:closure_reflect",
-        ],
-    }),
+    ],
 )
 
 # Note that these two targets below are separately compiled as a java_library

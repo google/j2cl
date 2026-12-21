@@ -229,6 +229,16 @@ def _compile(
         _is_j2cl_provider = 1,
     )
 
+def _has_kotlin_srcs(srcs, kt_common_srcs):
+    """Returns whether a library macro's srcs / kt_common_srcs contain Kotlin sources."""
+
+    # TODO(b/259727254): This doesn't cover all scenarios.
+    return bool(kt_common_srcs) or (
+        # TODO(b/581480199): This check handle select()s by excluding them entirely. So if there
+        # is a kt src in select(), this wouldn't work.
+        type(srcs) == "list" and any([str(s).endswith(".kt") for s in srcs])
+    )
+
 def split_srcs(srcs):
     """ Split the srcs into Jvm and JS groups. """
     jvm_srcs = []
@@ -578,5 +588,6 @@ j2cl_common = struct(
     compile = _compile,
     create_js_lib_struct = _create_js_lib_struct,
     get_jsinfo_provider = _get_jsinfo_provider,
+    has_kotlin_srcs = _has_kotlin_srcs,
     java_compile = _java_compile,
 )

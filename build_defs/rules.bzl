@@ -15,6 +15,7 @@ load(
     _J2CL_TEST_DEFS = "J2CL_TEST_DEFS",
 )
 load("//build_defs/internal_do_not_use:j2cl_library.bzl", _j2cl_library = "j2cl_library")
+load("//build_defs/internal_do_not_use:j2cl_library_with_j2wasm_emulation.bzl", _j2cl_library_with_j2wasm_emulation = "j2cl_library_with_j2wasm_emulation")
 load("//build_defs/internal_do_not_use:j2cl_repo.bzl", _j2cl_import_external = "j2cl_import_external", _j2cl_maven_import_external = "j2cl_maven_import_external")
 load("//build_defs/internal_do_not_use:j2cl_rta.bzl", _j2cl_rta = "j2cl_rta")
 load("//build_defs/internal_do_not_use:j2cl_test.bzl", _j2cl_test = "j2cl_test")
@@ -33,6 +34,8 @@ load("//build_defs/internal_do_not_use:j2wasm_test.bzl", _j2wasm_test = "j2wasm_
 j2cl_application = _j2cl_application
 
 j2cl_library = _j2cl_library
+
+j2cl_library_with_j2wasm_emulation = _j2cl_library_with_j2wasm_emulation
 
 j2cl_import = _j2cl_import
 
