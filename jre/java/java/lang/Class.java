@@ -97,9 +97,7 @@ public final class Class<T> implements Type, Serializable {
   }
 
   public boolean isEnum() {
-    return !isArray()
-        && System.getProperty("jre.classMetadata") == "SIMPLE"
-        && getSuperclass() == Enum.class;
+    return !isArray() && ctor.isEnum();
   }
 
   public boolean isInterface() {
