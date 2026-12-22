@@ -16,6 +16,7 @@
 package com.google.j2cl.transpiler.passes;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterables;
@@ -32,6 +33,7 @@ import com.google.j2cl.transpiler.ast.Statement;
 import com.google.j2cl.transpiler.ast.TypeDeclaration;
 import com.google.j2cl.transpiler.ast.TypeDeclaration.Kind;
 import com.google.j2cl.transpiler.ast.TypeDescriptor;
+import com.google.j2cl.transpiler.ast.TypeVariable;
 import com.google.j2cl.transpiler.ast.Variable;
 import com.google.j2cl.transpiler.ast.VariableDeclarationExpression;
 import com.google.j2cl.transpiler.ast.Visibility;
@@ -151,8 +153,22 @@ public class ConvertLocalFunctionDeclarationToFunctionExpressions extends Normal
 
     return TypeDeclaration.builder()
         .setEnclosingTypeDeclaration(enclosingTypeDeclaration)
-        .setTypeParameterDescriptors(
-            localFunctionMethodDescriptor.getTypeParameterTypeDescriptors())
+        // The type parameters in scope of the local function are split between the JsFunction
+        // interface and its method:
+        //
+        //   @JsFunction
+        //   interface I<type parameters of the enclosing types and functions> {
+        //     <type parameters of the local function> R f(...);
+        //   }
+        //
+        // The type parameters of the enclosing types and functions are fixed for a given reference
+        // to the local function, so they are declared on the interface and become type arguments of
+        // its uses. Unlike inner classes, a nested interface does not include the type parameters
+        // of its enclosing types, so they need to be declared explicitly. The local function's own
+        // type parameters can be instantiated differently at each call through the same reference,
+        // so they stay on the method; declaring them on the interface would make the method
+        // monomorphic.
+        .setTypeParameterDescriptors(getEnclosingTypeParameters(localFunctionMethodDescriptor))
         .setClassComponents(classComponents)
         .setJsFunctionInterface()
         .setDeclaredMethodDescriptorsFactory(td ->
@@ -168,6 +184,7 @@ public class ConvertLocalFunctionDeclarationToFunctionExpressions extends Normal
   private static MethodDescriptor createJsFunctionMethodDescriptor(
       DeclaredTypeDescriptor jsfunctionTypeDescriptor, MethodDescriptor singleAbstractMethod) {
     return singleAbstractMethod.toBuilder()
+        .setTypeParameterTypeDescriptors(getOwnTypeParameters(singleAbstractMethod))
         .setDeclarationDescriptor(null)
         .setEnclosingTypeDescriptor(jsfunctionTypeDescriptor)
         .setEnclosingMethodDescriptor(null)
@@ -175,5 +192,47 @@ public class ConvertLocalFunctionDeclarationToFunctionExpressions extends Normal
         .setOriginalJsInfo(JsInfo.NONE)
         .setNative(false)
         .build();
+  }
+
+  /**
+   * Returns the type parameters in scope of the local function that are declared by its enclosing
+   * types and methods.
+   */
+  private static ImmutableList<TypeVariable> getEnclosingTypeParameters(
+      MethodDescriptor localFunctionMethodDescriptor) {
+    ImmutableList.Builder<TypeVariable> typeParameters = ImmutableList.builder();
+
+    // The type parameters of the enclosing types are only in scope in instance members.
+    MethodDescriptor memberDescriptor = localFunctionMethodDescriptor;
+    while (memberDescriptor.getEnclosingMethodDescriptor() != null) {
+      memberDescriptor = memberDescriptor.getEnclosingMethodDescriptor();
+    }
+    if (!memberDescriptor.isStatic()) {
+      typeParameters.addAll(
+          localFunctionMethodDescriptor
+              .getEnclosingTypeDescriptor()
+              .getTypeDeclaration()
+              .getTypeParameterDescriptors());
+    }
+
+    MethodDescriptor enclosingMethodDescriptor =
+        localFunctionMethodDescriptor.getEnclosingMethodDescriptor();
+    if (enclosingMethodDescriptor != null) {
+      typeParameters.addAll(enclosingMethodDescriptor.getTypeParameterTypeDescriptors());
+    }
+    return typeParameters.build();
+  }
+
+  /**
+   * Returns the type parameters declared by the local function itself, excluding the ones of its
+   * enclosing types and methods.
+   */
+  private static ImmutableList<TypeVariable> getOwnTypeParameters(
+      MethodDescriptor localFunctionMethodDescriptor) {
+    ImmutableList<TypeVariable> enclosingTypeParameters =
+        getEnclosingTypeParameters(localFunctionMethodDescriptor);
+    return localFunctionMethodDescriptor.getTypeParameterTypeDescriptors().stream()
+        .filter(t -> !enclosingTypeParameters.contains(t))
+        .collect(toImmutableList());
   }
 }

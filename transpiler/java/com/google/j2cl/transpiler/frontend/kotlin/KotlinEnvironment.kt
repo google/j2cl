@@ -745,7 +745,12 @@ internal class KotlinEnvironment(
             !isStatic
         )
         .setRecordComponentAccessor(isRecordComponentAccessor)
-        .setTypeParameterTypeDescriptors(irFunction.typeParameters.map(::getTypeVariable))
+        .setTypeParameterTypeDescriptors(
+          // Like the modeling of nested classes, nested functions also include all the type
+          // parameters of their enclosing functions.
+          irFunction.typeParameters.map(::getTypeVariable) +
+            enclosingMethodDescriptor?.typeParameterTypeDescriptors.orEmpty()
+        )
         .setAnnotations(createAnnotations(irFunction))
         .setSuspendFunction(irFunction.isSuspend)
         .setOrigin(
@@ -935,8 +940,16 @@ internal class KotlinEnvironment(
       add(
         when (parent) {
           is IrClass -> "C_${name.asString()}"
-          is IrDeclarationWithName ->
-            "M_${(parent as IrDeclarationWithName).name.asString()}_${name.asString()}"
+          is IrDeclarationWithName -> {
+            // Include the enclosing functions of local functions, whose type parameters are also
+            // in scope, so that they do not collide (e.g. `fun <T> f() { fun <T> f() {} }`).
+            val functionNames =
+              generateSequence(parent as IrDeclarationWithName) { it.parent as? IrFunction }
+                .map { it.name.asString() }
+                .toList()
+                .asReversed()
+            "M_${functionNames.joinToString("::")}_${name.asString()}"
+          }
           else -> throw IllegalStateException("Unknown parent kind $parent")
         }
       )

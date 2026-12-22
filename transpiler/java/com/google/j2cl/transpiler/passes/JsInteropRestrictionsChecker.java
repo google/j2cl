@@ -3338,7 +3338,7 @@ public class JsInteropRestrictionsChecker {
               LocalFunctionDeclarationStatement localFunction) {
             checkMethodSignature(localFunction, Predicates.not(this::isDisallowed));
             checkTypeParameters(
-                localFunction.getDescriptor().getTypeParameterTypeDescriptors(),
+                getDirectlyDeclaredTypeParameters(localFunction.getDescriptor()),
                 localFunction.getSourcePosition(),
                 localFunction.getReadableDescription());
           }
@@ -3545,6 +3545,23 @@ public class JsInteropRestrictionsChecker {
                 typeDescriptor, typeDescriptor, isTypeSpecializationDisallowed);
           }
         });
+  }
+
+  /**
+   * Returns the type parameters declared by a local function itself, excluding the ones of its
+   * enclosing functions that are also part of its descriptor.
+   */
+  private static ImmutableList<TypeVariable> getDirectlyDeclaredTypeParameters(
+      MethodDescriptor localFunctionDescriptor) {
+    MethodDescriptor enclosingMethodDescriptor =
+        localFunctionDescriptor.getEnclosingMethodDescriptor();
+    if (enclosingMethodDescriptor == null) {
+      return localFunctionDescriptor.getTypeParameterTypeDescriptors();
+    }
+    return localFunctionDescriptor.getTypeParameterTypeDescriptors().stream()
+        .filter(
+            Predicates.not(enclosingMethodDescriptor.getTypeParameterTypeDescriptors()::contains))
+        .collect(toImmutableList());
   }
 
   private static ImmutableList<TypeVariable> getDirectlyDeclaredTypeParameters(
