@@ -189,3 +189,24 @@ private fun <T> sameNameAsEnclosingFunction(t: T): T {
   val s: String = sameNameAsEnclosingFunction("foo")
   return sameNameAsEnclosingFunction(t)
 }
+
+class Outer<T> {
+  inner class Inner<V> {
+    fun <S> m(t: T, v: V, s: S) {
+      fun <U> localFunctionUsingEnclosingTypeParameters(x: T, y: V, z: S, u: U) {
+        // TODO(b/599376536): The cast to `ArrayList<U>` is emitted as `ArrayList<?>`.
+        val list = ArrayList<U>()
+        list.add(u)
+        m(x, y, z)
+      }
+      localFunctionUsingEnclosingTypeParameters(t, v, s, 1)
+    }
+  }
+}
+
+class LocalFunctionInInitializer<T>(t: T) {
+  init {
+    fun local(x: T): T = x
+    local(t)
+  }
+}

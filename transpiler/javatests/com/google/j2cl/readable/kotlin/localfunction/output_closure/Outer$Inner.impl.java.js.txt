@@ -1,0 +1,63 @@
+goog.module('localfunction.Outer.Inner$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let Integer = goog.forwardDeclare('java.lang.Integer$impl');
+let ArrayList = goog.forwardDeclare('java.util.ArrayList$impl');
+let Outer = goog.forwardDeclare('localfunction.Outer$impl');
+
+/**
+ * @final
+ * @template V, T
+ */
+class Inner extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+  /**@type {!Outer<T>} @nodts*/
+  this.$outer_this__localfunction_Outer_Inner;
+ }
+ /** @nodts @template V, T @return {!Inner<V, T>} */
+ static $create__localfunction_Outer(/** !Outer<T> */ $outer_this) {
+  Inner.$clinit();
+  let $instance = new Inner();
+  $instance.$ctor__localfunction_Outer_Inner__localfunction_Outer__void($outer_this);
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__localfunction_Outer_Inner__localfunction_Outer__void(/** !Outer<T> */ $outer_this) {
+  this.$outer_this__localfunction_Outer_Inner = $outer_this;
+  this.$ctor__java_lang_Object__void();
+ }
+ /** @final @nodts @template S */
+ m_m__java_lang_Object__java_lang_Object__java_lang_Object__void(/** T */ t, /** V */ v, /** S */ s) {
+  let localFunctionUsingEnclosingTypeParameters = /**  @template U*/ ((/** T */ x, /** V */ y, /** S */ z, /** U */ u) =>{
+   let list = /**@type {!ArrayList<?>}*/ (ArrayList.$create__());
+   list.add(u);
+   this.m_m__java_lang_Object__java_lang_Object__java_lang_Object__void(x, y, z);
+  });
+  localFunctionUsingEnclosingTypeParameters(t, v, s, Integer.valueOf(1));
+ }
+ /** @nodts */
+ static $clinit() {
+  Inner.$clinit = () =>{};
+  Inner.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof Inner;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  Integer = goog.module.get('java.lang.Integer$impl');
+  ArrayList = goog.module.get('java.util.ArrayList$impl');
+ }
+}
+$Util.$setClassMetadata(Inner, 'localfunction.Outer$Inner');
+
+exports = Inner;
+
+//# sourceMappingURL=Outer$Inner.js.map

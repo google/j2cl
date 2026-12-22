@@ -21,6 +21,13 @@ import jsinterop.annotations.JsType
 
 @JsType(isNative = true, name = "Array", namespace = JsPackage.GLOBAL)
 class BoundedJsArray<V> private constructor(size: Int) {
+  @JsOverlay
+  fun withLocalFunction(v: V): V {
+    fun localFunctionUsingEnclosingTypeParameter(x: V): V = x
+    val list = ArrayList<V>()
+    return localFunctionUsingEnclosingTypeParameter(v)
+  }
+
   companion object {
     /** Creates a new native JS array. */
     @JsOverlay

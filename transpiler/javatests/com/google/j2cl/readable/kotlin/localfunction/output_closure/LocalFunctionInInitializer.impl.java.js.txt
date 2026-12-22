@@ -1,0 +1,48 @@
+goog.module('localfunction.LocalFunctionInInitializer$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+/**
+ * @final
+ * @template T
+ */
+class LocalFunctionInInitializer extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts @template T @return {!LocalFunctionInInitializer<T>} */
+ static $create__java_lang_Object(/** T */ t) {
+  LocalFunctionInInitializer.$clinit();
+  let $instance = new LocalFunctionInInitializer();
+  $instance.$ctor__localfunction_LocalFunctionInInitializer__java_lang_Object__void(t);
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__localfunction_LocalFunctionInInitializer__java_lang_Object__void(/** T */ t) {
+  this.$ctor__java_lang_Object__void();
+  let local = /**  @return {T}*/ ((/** T */ x) =>{
+   return x;
+  });
+  local(t);
+ }
+ /** @nodts */
+ static $clinit() {
+  LocalFunctionInInitializer.$clinit = () =>{};
+  LocalFunctionInInitializer.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof LocalFunctionInInitializer;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(LocalFunctionInInitializer, 'localfunction.LocalFunctionInInitializer');
+
+exports = LocalFunctionInInitializer;
+
+//# sourceMappingURL=LocalFunctionInInitializer.js.map

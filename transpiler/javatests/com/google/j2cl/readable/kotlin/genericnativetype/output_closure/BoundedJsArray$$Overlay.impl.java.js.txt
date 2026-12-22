@@ -2,10 +2,20 @@ goog.module('genericnativetype.BoundedJsArray.$Overlay$impl');
 
 const $Util = goog.require('nativebootstrap.Util$impl');
 
+let ArrayList = goog.forwardDeclare('java.util.ArrayList$impl');
 let InternalPreconditions = goog.forwardDeclare('javaemul.internal.InternalPreconditions$impl');
 
 /** @nodts */
 class $Overlay {
+ /** @final @nodts @template V @return {V} */
+ static m_withLocalFunction__$devirt__genericnativetype_BoundedJsArray__java_lang_Object__java_lang_Object(/** !Array<V> */ $thisArg, /** V */ v) {
+  $Overlay.$clinit();
+  let localFunctionUsingEnclosingTypeParameter = /**  @return {V}*/ ((/** V */ x) =>{
+   return x;
+  });
+  let list = /**@type {!ArrayList<V>}*/ (ArrayList.$create__());
+  return localFunctionUsingEnclosingTypeParameter(v);
+ }
  /** @final @nodts @template V @return {!Array<V>} */
  static m_create__genericnativetype_BoundedJsArray() {
   $Overlay.$clinit();
@@ -30,6 +40,7 @@ class $Overlay {
  
  /** @nodts */
  static $loadModules() {
+  ArrayList = goog.module.get('java.util.ArrayList$impl');
   InternalPreconditions = goog.module.get('javaemul.internal.InternalPreconditions$impl');
  }
 }
