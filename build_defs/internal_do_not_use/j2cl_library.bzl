@@ -101,7 +101,11 @@ def j2cl_library(
     )
 
     if has_srcs and (generate_build_test == None or generate_build_test):
-        build_test(name, kwargs.get("tags", []))
+        build_test(
+            name,
+            tags = kwargs.get("tags", []),
+            target_compatible_with = kwargs.get("target_compatible_with"),
+        )
 
     j2wasm_library_name = j2wasm_common.to_j2wasm_name(name)
 
