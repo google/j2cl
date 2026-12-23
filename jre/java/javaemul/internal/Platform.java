@@ -17,6 +17,7 @@ package javaemul.internal;
 
 import static javaemul.internal.InternalPreconditions.checkNotNull;
 
+import javaemul.internal.annotations.HasNoSideEffects;
 import jsinterop.annotations.JsMethod;
 import jsinterop.annotations.JsPackage;
 import jsinterop.annotations.JsType;
@@ -33,51 +34,34 @@ public final class Platform {
   @JsMethod(namespace = JsPackage.GLOBAL)
   public static native boolean isFinite(double x);
 
-  @JsType(isNative = true, namespace = JsPackage.GLOBAL)
-  private static class ArrayBuffer {
-    ArrayBuffer(int size) {}
-  }
-
-  @JsType(isNative = true, namespace = JsPackage.GLOBAL)
-  private static class Float64Array {
-    Float64Array(ArrayBuffer buf) {}
-  }
-
-  @JsType(isNative = true, namespace = JsPackage.GLOBAL)
-  private static class Float32Array {
-    Float32Array(ArrayBuffer buf) {}
-  }
-
-  @JsType(isNative = true, namespace = JsPackage.GLOBAL)
-  private static class Uint32Array {
-    Uint32Array(ArrayBuffer buf) {}
-  }
-
+  @HasNoSideEffects
   public static int floatToRawIntBits(float value) {
-    ArrayBuffer buf = new ArrayBuffer(4);
-    JsUtils.<float[]>uncheckedCast(new Float32Array(buf))[0] = value;
-    return JsUtils.<int[]>uncheckedCast(new Uint32Array(buf))[0] | 0;
+    DataView view = getDataView();
+    view.setFloat32(0, value, /* littleEndian= */ true);
+    return view.getInt32(0, /* littleEndian= */ true);
   }
 
+  @HasNoSideEffects
   public static float intBitsToFloat(int value) {
-    ArrayBuffer buf = new ArrayBuffer(4);
-    JsUtils.<int[]>uncheckedCast(new Uint32Array(buf))[0] = value;
-    return JsUtils.<float[]>uncheckedCast(new Float32Array(buf))[0];
+    DataView view = getDataView();
+    view.setInt32(0, value, /* littleEndian= */ true);
+    return view.getFloat32(0, /* littleEndian= */ true);
   }
 
+  @HasNoSideEffects
   public static long doubleToRawLongBits(double value) {
-    ArrayBuffer buf = new ArrayBuffer(8);
-    JsUtils.<double[]>uncheckedCast(new Float64Array(buf))[0] = value;
-    int[] intBits = JsUtils.<int[]>uncheckedCast(new Uint32Array(buf));
-    return LongUtils.fromBits(intBits[0] | 0, intBits[1] | 0);
+    DataView view = getDataView();
+    view.setFloat64(0, value, /* littleEndian= */ true);
+    return LongUtils.fromBits(
+        view.getInt32(0, /* littleEndian= */ true), view.getInt32(4, /* littleEndian= */ true));
   }
 
+  @HasNoSideEffects
   public static double longBitsToDouble(long value) {
-    ArrayBuffer buf = new ArrayBuffer(8);
-    int[] intBits = JsUtils.<int[]>uncheckedCast(new Uint32Array(buf));
-    intBits[0] = (int) value;
-    intBits[1] = LongUtils.getHighBits(value);
-    return JsUtils.<double[]>uncheckedCast(new Float64Array(buf))[0];
+    DataView view = getDataView();
+    view.setInt32(0, LongUtils.getLowBits(value), /* littleEndian= */ true);
+    view.setInt32(4, LongUtils.getHighBits(value), /* littleEndian= */ true);
+    return view.getFloat64(0, /* littleEndian= */ true);
   }
 
   public static int compareDouble(double x, double y) {
@@ -129,6 +113,39 @@ public final class Platform {
 
   public static int hashCode(float x) {
     return (int) x;
+  }
+
+  // Lazily initialized so Platform.$clinit stays empty and DataView/ArrayBuffer can be
+  // dead-code-eliminated when bit conversions are unused.
+  private static DataView dataView;
+
+  private static DataView getDataView() {
+    if (dataView == null) {
+      dataView = new DataView(new ArrayBuffer(8));
+    }
+    return dataView;
+  }
+
+  @JsType(isNative = true, namespace = JsPackage.GLOBAL)
+  private static class ArrayBuffer {
+    ArrayBuffer(int size) {}
+  }
+
+  @JsType(isNative = true, namespace = JsPackage.GLOBAL)
+  private static class DataView {
+    DataView(ArrayBuffer buf) {}
+
+    native int getInt32(int byteOffset, boolean littleEndian);
+
+    native void setInt32(int byteOffset, int value, boolean littleEndian);
+
+    native float getFloat32(int byteOffset, boolean littleEndian);
+
+    native void setFloat32(int byteOffset, float value, boolean littleEndian);
+
+    native double getFloat64(int byteOffset, boolean littleEndian);
+
+    native void setFloat64(int byteOffset, double value, boolean littleEndian);
   }
 
   private Platform() {}
