@@ -288,15 +288,12 @@ internal class KotlinEnvironment(
   private fun createAnnotations(irAnnotationContainer: IrDeclaration) =
     ImmutableList.Builder<Annotation>()
       .apply {
-        for (annotation in irAnnotationContainer.getAllAnnotations()) {
-          val annotationClass = annotation.classSymbol.owner
-          val typeDescriptor = getDeclaredTypeDescriptor(annotationClass.defaultType)
-          if (!supportedAnnotationFilter.test(typeDescriptor.qualifiedSourceName)) {
-            continue
-          }
+        for (annotation in irAnnotationContainer.getAllAnnotations(supportedAnnotationFilter)) {
           add(
             Annotation.builder()
-              .setTypeDescriptor(typeDescriptor)
+              .setTypeDescriptor(
+                getDeclaredTypeDescriptor(annotation.classSymbol.owner.defaultType)
+              )
               .addAnnotationValues(annotation)
               .build()
           )

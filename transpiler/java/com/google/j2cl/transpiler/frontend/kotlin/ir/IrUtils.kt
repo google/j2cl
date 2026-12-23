@@ -21,6 +21,7 @@ package com.google.j2cl.transpiler.frontend.kotlin.ir
 import com.google.j2cl.transpiler.ast.JsUtils
 import com.google.j2cl.transpiler.ast.TypeDeclaration.Kind
 import com.google.j2cl.transpiler.ast.Visibility
+import java.util.function.Predicate
 import org.jetbrains.kotlin.backend.jvm.InlineClassAbi
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.JvmLoweredDeclarationOrigin
@@ -91,6 +92,7 @@ import org.jetbrains.kotlin.ir.types.isUnit
 import org.jetbrains.kotlin.ir.types.typeOrNull
 import org.jetbrains.kotlin.ir.util.allOverridden
 import org.jetbrains.kotlin.ir.util.allTypeParameters
+import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.dump
 import org.jetbrains.kotlin.ir.util.fqNameWhenAvailable
 import org.jetbrains.kotlin.ir.util.hasAnnotation
@@ -580,9 +582,12 @@ val IrFunction.isAbstract: Boolean
 val IrFunction.isFinal: Boolean
   get() = this is IrOverridableMember && modality == Modality.FINAL
 
-/** Sequence of annotations on this declaration. */
-fun IrDeclaration.getAllAnnotations(): Sequence<IrAnnotation> = sequence {
-  yieldAll(javaLikeAnnotations)
+/**
+ * Sequence of annotations on this declaration matching [filter] (tested against qualified
+ * annotation names).
+ */
+fun IrDeclaration.getAllAnnotations(filter: Predicate<String>): Sequence<IrAnnotation> = sequence {
+  yieldAll(javaLikeAnnotations(filter))
 
   val correspondingProperty =
     when {
@@ -598,18 +603,23 @@ fun IrDeclaration.getAllAnnotations(): Sequence<IrAnnotation> = sequence {
       else -> null
     }
   if (correspondingProperty != null) {
-    yieldAll(correspondingProperty.javaLikeAnnotations)
+    yieldAll(correspondingProperty.javaLikeAnnotations(filter))
   }
 }
 
 /**
- * Annotations directly on this declaration for Java/J2CL AST representation.
+ * Annotations directly on this declaration matching [filter] for Java/J2CL AST representation.
  *
  * Excludes annotations on companion object forwarding methods for `@JvmStatic` members (and their
  * parameters), since those annotations are moved to the static declarations on the enclosing class.
  */
-private val IrDeclaration.javaLikeAnnotations: List<IrAnnotation>
-  get() = if (isJvmStaticInCompanion) emptyList() else annotations
+private fun IrDeclaration.javaLikeAnnotations(filter: Predicate<String>): List<IrAnnotation> =
+  if (isJvmStaticInCompanion) emptyList()
+  else
+    annotations.filter { annotation ->
+      val classId = annotation.classSymbol.owner.classId
+      classId != null && filter.test(classId.asSingleFqName().asString())
+    }
 
 private val IrDeclaration.isJvmStaticInCompanion: Boolean
   get() {
