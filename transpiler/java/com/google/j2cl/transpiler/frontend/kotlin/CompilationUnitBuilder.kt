@@ -547,13 +547,7 @@ internal class CompilationUnitBuilder(
   private fun convertForInLoop(irForInLoop: IrForInLoop): Statement =
     ForEachStatement.builder()
       .setLoopVariable(createVariable(irForInLoop.variable))
-      .setIterableExpression(
-        convertExpression(irForInLoop.condition).also {
-          check(it.typeDescriptor.isAssignableTo(TypeDescriptors.get().javaLangIterable)) {
-            "ForEach must loop over an iterable expression"
-          }
-        }
-      )
+      .setIterableExpression(convertExpression(irForInLoop.condition))
       .setBody(convertStatement(checkNotNull(irForInLoop.body) { "Body cannot not be null." }))
       .setSourcePosition(getSourcePosition(irForInLoop))
       .build()

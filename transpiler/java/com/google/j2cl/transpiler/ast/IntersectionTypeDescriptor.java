@@ -18,6 +18,7 @@ package com.google.j2cl.transpiler.ast;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
+import static com.google.j2cl.transpiler.ast.AstUtils.VERIFY_AST;
 import static java.util.stream.Collectors.joining;
 
 import com.google.auto.value.AutoValue;
@@ -272,14 +273,19 @@ public abstract non-sealed class IntersectionTypeDescriptor extends TypeDescript
     private static final ThreadLocalInterner<IntersectionTypeDescriptor> interner =
         new ThreadLocalInterner<>();
 
+    @SuppressWarnings("ReferenceEquality")
     public IntersectionTypeDescriptor build() {
       IntersectionTypeDescriptor typeDescriptor = autoBuild();
-      ImmutableList<TypeDescriptor> components = typeDescriptor.getIntersectionTypeDescriptors();
-      checkState(components.size() > 1);
-      // There can be at most one class component and, if present, it must be the first one since
-      // it determines the erasure of the intersection.
-      checkState(components.stream().skip(1).noneMatch(t -> t.isClass() || t.isEnum()), components);
-      return interner.intern(typeDescriptor);
+      IntersectionTypeDescriptor internedTypeDescriptor = interner.intern(typeDescriptor);
+      if (VERIFY_AST && internedTypeDescriptor == typeDescriptor) {
+        ImmutableList<TypeDescriptor> components = typeDescriptor.getIntersectionTypeDescriptors();
+        checkState(components.size() > 1);
+        // There can be at most one class component and, if present, it must be the first one since
+        // it determines the erasure of the intersection.
+        checkState(
+            components.stream().skip(1).noneMatch(t -> t.isClass() || t.isEnum()), components);
+      }
+      return internedTypeDescriptor;
     }
   }
 }

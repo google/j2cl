@@ -15,7 +15,6 @@
  */
 package com.google.j2cl.transpiler.ast;
 
-import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.google.j2cl.common.visitor.Processor;
@@ -32,8 +31,6 @@ public class ArrayLength extends Expression {
   @Visitable Expression arrayExpression;
 
   private ArrayLength(Expression arrayExpression) {
-    checkArgument(arrayExpression.getTypeDescriptor().toRawTypeDescriptor().isArray());
-
     this.arrayExpression = checkNotNull(arrayExpression);
   }
 

@@ -20,14 +20,12 @@ package com.google.j2cl.transpiler.frontend.kotlin.lower
 import org.jetbrains.kotlin.backend.common.FileLoweringPass
 import org.jetbrains.kotlin.backend.common.IrElementTransformerVoidWithContext
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
-import org.jetbrains.kotlin.backend.jvm.functionByName
 import org.jetbrains.kotlin.backend.jvm.ir.createJvmIrBuilder
 import org.jetbrains.kotlin.ir.builders.irAs
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
-import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.getPrimitiveType
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.types.expressions.OperatorConventions
@@ -62,8 +60,6 @@ internal class NumericConversionLowering(private val context: JvmBackendContext)
     val fnName = symbol.owner.name
     if (fnName !in OperatorConventions.NUMBER_CONVERSIONS) return false
     if (dispatchReceiver?.type?.getPrimitiveType() == null) return false
-    // Just confirm that we're actually calling the function defined on the primitive type.
-    check(dispatchReceiver!!.type.classOrNull?.functionByName(fnName.asString()) == symbol)
     return true
   }
 }

@@ -19,6 +19,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
+import static com.google.j2cl.transpiler.ast.AstUtils.VERIFY_AST;
 import static com.google.j2cl.transpiler.ast.TypeDescriptors.isJavaLangObject;
 import static java.util.function.Predicate.not;
 import static java.util.stream.Collectors.joining;
@@ -115,16 +116,21 @@ public abstract class MethodDescriptor extends MemberDescriptor {
 
       abstract ParameterDescriptor autoBuild();
 
+      @SuppressWarnings("ReferenceEquality")
       public ParameterDescriptor build() {
-        checkState(!isOptional() || !isVarargs(), "Parameters cannot be both varargs and optional");
         ParameterDescriptor parameterDescriptor = autoBuild();
-        // TODO(b/447378957): we need to think through the implications of something being both
-        //  optional and explicitly JsOptional. For now we'll prevent frontends from getting us into
-        //  that state.
-        checkState(
-            !isOptional() || !parameterDescriptor.isJsOptional(),
-            "Parameters cannot be both optional and JsOptional");
-        return interner.intern(parameterDescriptor);
+        ParameterDescriptor internedParameterDescriptor = interner.intern(parameterDescriptor);
+        if (VERIFY_AST && internedParameterDescriptor == parameterDescriptor) {
+          checkState(
+              !isOptional() || !isVarargs(), "Parameters cannot be both varargs and optional");
+          // TODO(b/447378957): we need to think through the implications of something being both
+          //  optional and explicitly JsOptional. For now we'll prevent frontends from getting us
+          //  into that state.
+          checkState(
+              !isOptional() || !parameterDescriptor.isJsOptional(),
+              "Parameters cannot be both optional and JsOptional");
+        }
+        return internedParameterDescriptor;
       }
 
       private static final ThreadLocalInterner<ParameterDescriptor> interner =
@@ -1987,7 +1993,7 @@ public abstract class MethodDescriptor extends MemberDescriptor {
       MethodDescriptor methodDescriptor = autoBuild();
       MethodDescriptor internedMethodDescriptor = interner.intern(methodDescriptor);
 
-      if (internedMethodDescriptor == methodDescriptor) {
+      if (VERIFY_AST && internedMethodDescriptor == methodDescriptor) {
         // This method descriptor is seen for the first time, make sure that it has been constructed
         // properly.
         checkState(

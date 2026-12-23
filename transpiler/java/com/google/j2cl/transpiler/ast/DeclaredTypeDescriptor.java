@@ -22,6 +22,7 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.common.collect.MoreCollectors.onlyElement;
 import static com.google.common.collect.MoreCollectors.toOptional;
+import static com.google.j2cl.transpiler.ast.AstUtils.VERIFY_AST;
 import static com.google.j2cl.transpiler.ast.AstUtils.isSpecializedToBoxableJsEnum;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toCollection;
@@ -1691,7 +1692,7 @@ public abstract non-sealed class DeclaredTypeDescriptor extends TypeDescriptor {
 
       DeclaredTypeDescriptor internedTypeDescriptor = interner.intern(typeDescriptor);
 
-      if (internedTypeDescriptor == typeDescriptor) {
+      if (VERIFY_AST && internedTypeDescriptor == typeDescriptor) {
         // This descriptor is seen for the first time, make sure that it has been constructed
         // properly.
         checkState(

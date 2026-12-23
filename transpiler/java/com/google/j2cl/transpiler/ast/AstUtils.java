@@ -21,6 +21,7 @@ import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.base.Predicates.not;
 import static com.google.common.base.Predicates.notNull;
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static java.lang.Boolean.getBoolean;
 
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableList;
@@ -47,6 +48,15 @@ import javax.annotation.Nullable;
 
 /** Utility functions to manipulate J2CL AST. */
 public final class AstUtils {
+
+  /**
+   * Whether to run the checks and passes that verify AST invariants.
+   *
+   * <p>These checks only catch transpiler bugs, so the J2CL build rules enable them only when
+   * transpiling J2CL's own code and tests, where they are worth their cost.
+   */
+  public static final boolean VERIFY_AST =
+      getBoolean("com.google.j2cl.transpiler.J2clTranspiler.verifyAst");
 
   /** Returns the loadModules method descriptor for a particular type */
   public static MethodDescriptor getLoadModulesDescriptor(DeclaredTypeDescriptor typeDescriptor) {

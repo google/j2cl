@@ -18,6 +18,7 @@ package com.google.j2cl.transpiler.ast;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
+import static com.google.j2cl.transpiler.ast.AstUtils.VERIFY_AST;
 
 import com.google.auto.value.AutoValue;
 import com.google.auto.value.extension.memoized.Memoized;
@@ -1001,7 +1002,7 @@ public abstract class TypeDeclaration
       TypeDeclaration typeDeclaration = autoBuild();
       TypeDeclaration internedTypeDeclaration = interner.intern(typeDeclaration);
 
-      if (internedTypeDeclaration == typeDeclaration) {
+      if (VERIFY_AST && internedTypeDeclaration == typeDeclaration) {
         // This declaration is seen for the first time, make sure that it has been constructed
         // properly.
         checkState(!isAnnotation() || getKind() == Kind.INTERFACE);

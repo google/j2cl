@@ -13,7 +13,7 @@
  */
 package com.google.j2cl.transpiler;
 
-import static java.lang.Boolean.getBoolean;
+import static com.google.j2cl.transpiler.ast.AstUtils.VERIFY_AST;
 
 import com.google.common.collect.ImmutableList;
 import com.google.j2cl.common.Problems;
@@ -29,15 +29,6 @@ import java.util.function.Supplier;
 
 /** Translation tool for generating JavaScript source files from Java sources. */
 class J2clTranspiler {
-
-  /**
-   * Whether to run the passes that verify the AST invariants.
-   *
-   * <p>These passes only catch transpiler bugs, so the J2CL build rules enable them only when
-   * transpiling J2CL's own code and tests, where they are worth their cost.
-   */
-  private static final boolean VERIFY_AST =
-      getBoolean("com.google.j2cl.transpiler.J2clTranspiler.verifyAst");
 
   /** Runs the entire J2CL pipeline. */
   static void transpile(J2clTranspilerOptions options, Problems problems) {

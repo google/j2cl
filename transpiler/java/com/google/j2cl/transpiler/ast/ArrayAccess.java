@@ -15,7 +15,6 @@
  */
 package com.google.j2cl.transpiler.ast;
 
-import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.google.j2cl.common.visitor.Processor;
@@ -30,8 +29,6 @@ public class ArrayAccess extends Expression {
   @Visitable Expression indexExpression;
 
   private ArrayAccess(Expression arrayExpression, Expression indexExpression) {
-    checkArgument(arrayExpression.getTypeDescriptor().toRawTypeDescriptor().isArray());
-
     this.arrayExpression = checkNotNull(arrayExpression);
     this.indexExpression = checkNotNull(indexExpression);
   }

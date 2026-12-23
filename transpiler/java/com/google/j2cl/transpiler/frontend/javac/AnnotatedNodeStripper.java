@@ -14,6 +14,7 @@
 package com.google.j2cl.transpiler.frontend.javac;
 
 import static com.google.common.base.Preconditions.checkState;
+import static com.google.j2cl.transpiler.ast.AstUtils.VERIFY_AST;
 
 import com.google.common.base.Predicates;
 import com.google.common.collect.ImmutableSet;
@@ -80,7 +81,7 @@ public class AnnotatedNodeStripper extends TreeScanner<Void, Void> {
   @Override
   public Void visitClass(ClassTree node, Void unused) {
     JCClassDecl classDecl = (JCClassDecl) node;
-    checkState(!isIncompatible(classDecl));
+    checkCompatible(classDecl);
 
     classDecl.defs = filterIncompatible(classDecl.defs);
     return super.visitClass(node, null);
@@ -90,7 +91,7 @@ public class AnnotatedNodeStripper extends TreeScanner<Void, Void> {
   public Void visitMethod(MethodTree node, Void unused) {
     JCMethodDecl methodDecl = (JCMethodDecl) node;
     // We should never traverse an incompatible method.
-    checkState(!isIncompatible(methodDecl));
+    checkCompatible(methodDecl);
     return super.visitMethod(node, null);
   }
 
@@ -98,7 +99,7 @@ public class AnnotatedNodeStripper extends TreeScanner<Void, Void> {
   public Void visitVariable(VariableTree node, Void unused) {
     JCVariableDecl varDecl = (JCVariableDecl) node;
     // We should never traverse an incompatible field.
-    checkState(!isIncompatible(varDecl));
+    checkCompatible(varDecl);
     return super.visitVariable(node, null);
   }
 
@@ -154,6 +155,12 @@ public class AnnotatedNodeStripper extends TreeScanner<Void, Void> {
       }
     }
     cu.defs = List.from(cu.defs.stream().filter(Predicates.not(unusedImports::contains)).toList());
+  }
+
+  private void checkCompatible(JCTree def) {
+    if (VERIFY_AST) {
+      checkState(!isIncompatible(def));
+    }
   }
 
   private static Name getSimpleName(Tree name) {
