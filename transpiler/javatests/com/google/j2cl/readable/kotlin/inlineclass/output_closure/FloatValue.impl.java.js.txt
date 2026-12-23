@@ -7,7 +7,6 @@ let Double = goog.forwardDeclare('java.lang.Double$impl');
 let Float = goog.forwardDeclare('java.lang.Float$impl');
 let $Equality = goog.forwardDeclare('nativebootstrap.Equality$impl');
 let $Casts = goog.forwardDeclare('vmbootstrap.Casts$impl');
-let $Objects = goog.forwardDeclare('vmbootstrap.Objects$impl');
 
 /**
  * @final
@@ -41,7 +40,7 @@ class FloatValue extends j_l_Object {
  }
  /** @override @return {number} */
  hashCode() {
-  return $Objects.m_hashCode__java_lang_Object__int(Float.m_valueOf__float__java_lang_Float(this.f_f__inlineclass_FloatValue_));
+  return Float.m_valueOf__float__java_lang_Float(this.f_f__inlineclass_FloatValue_).hashCode();
  }
  /** @override @return {boolean} */
  equals(/** * */ other) {
@@ -71,7 +70,6 @@ class FloatValue extends j_l_Object {
   Float = goog.module.get('java.lang.Float$impl');
   $Equality = goog.module.get('nativebootstrap.Equality$impl');
   $Casts = goog.module.get('vmbootstrap.Casts$impl');
-  $Objects = goog.module.get('vmbootstrap.Objects$impl');
  }
 }
 $Util.$setClassMetadata(FloatValue, 'inlineclass.FloatValue');

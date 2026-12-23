@@ -4,7 +4,6 @@ const j_l_Object = goog.require('java.lang.Object$impl');
 const $Util = goog.require('nativebootstrap.Util$impl');
 
 let Integer = goog.forwardDeclare('java.lang.Integer$impl');
-let $Objects = goog.forwardDeclare('vmbootstrap.Objects$impl');
 
 /**
  * @final
@@ -34,7 +33,7 @@ class SomeValueType extends j_l_Object {
  }
  /** @override @return {number} */
  hashCode() {
-  return $Objects.m_hashCode__java_lang_Object__int(Integer.valueOf(this.f_i__stringtemplate_SomeValueType_));
+  return Integer.valueOf(this.f_i__stringtemplate_SomeValueType_).hashCode();
  }
  /** @override @return {boolean} */
  equals(/** * */ other) {
@@ -61,7 +60,6 @@ class SomeValueType extends j_l_Object {
  /** @nodts */
  static $loadModules() {
   Integer = goog.module.get('java.lang.Integer$impl');
-  $Objects = goog.module.get('vmbootstrap.Objects$impl');
  }
 }
 $Util.$setClassMetadata(SomeValueType, 'stringtemplate.SomeValueType');

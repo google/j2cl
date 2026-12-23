@@ -5,7 +5,6 @@ const $Util = goog.require('nativebootstrap.Util$impl');
 
 let j_l_String = goog.forwardDeclare('java.lang.String$impl');
 let $Equality = goog.forwardDeclare('nativebootstrap.Equality$impl');
-let $Objects = goog.forwardDeclare('vmbootstrap.Objects$impl');
 
 /**
  * @final
@@ -39,7 +38,7 @@ class FooReference extends j_l_Object {
  }
  /** @override @return {number} */
  hashCode() {
-  return $Objects.m_hashCode__java_lang_Object__int(this.f_s__inlineclass_FooReference_);
+  return j_l_String.m_hashCode__java_lang_String__int(this.f_s__inlineclass_FooReference_);
  }
  /** @override @return {boolean} */
  equals(/** * */ other) {
@@ -67,7 +66,6 @@ class FooReference extends j_l_Object {
  static $loadModules() {
   j_l_String = goog.module.get('java.lang.String$impl');
   $Equality = goog.module.get('nativebootstrap.Equality$impl');
-  $Objects = goog.module.get('vmbootstrap.Objects$impl');
  }
 }
 $Util.$setClassMetadata(FooReference, 'inlineclass.FooReference');

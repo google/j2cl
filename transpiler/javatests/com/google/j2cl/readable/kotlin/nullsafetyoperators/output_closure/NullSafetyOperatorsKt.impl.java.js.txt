@@ -11,7 +11,6 @@ let InternalPreconditions = goog.forwardDeclare('javaemul.internal.InternalPreco
 let $Equality = goog.forwardDeclare('nativebootstrap.Equality$impl');
 let MyClass = goog.forwardDeclare('nullsafetyoperators.MyClass$impl');
 let $Numbers = goog.forwardDeclare('vmbootstrap.Numbers$impl');
-let $Objects = goog.forwardDeclare('vmbootstrap.Objects$impl');
 
 /**
  * @final
@@ -53,7 +52,7 @@ class NullSafetyOperatorsKt extends j_l_Object {
   let tmp5_elvis_lhs = 1;
   let j = Objects.m_equals__java_lang_Object__java_lang_Object__boolean(Integer.valueOf(tmp5_elvis_lhs), null) ? 2 : tmp5_elvis_lhs;
   let tmp6_safe_receiver = 1;
-  let k = Objects.m_equals__java_lang_Object__java_lang_Object__boolean(Integer.valueOf(tmp6_safe_receiver), null) ? null : Integer.valueOf($Objects.m_hashCode__java_lang_Object__int(Integer.valueOf(tmp6_safe_receiver)));
+  let k = Objects.m_equals__java_lang_Object__java_lang_Object__boolean(Integer.valueOf(tmp6_safe_receiver), null) ? null : Integer.valueOf(Integer.valueOf(tmp6_safe_receiver).hashCode());
  }
  /** @nodts @return {string} */
  static m_foo__java_lang_String__java_lang_String(/** ?string */ a) {
@@ -80,7 +79,6 @@ class NullSafetyOperatorsKt extends j_l_Object {
   $Equality = goog.module.get('nativebootstrap.Equality$impl');
   MyClass = goog.module.get('nullsafetyoperators.MyClass$impl');
   $Numbers = goog.module.get('vmbootstrap.Numbers$impl');
-  $Objects = goog.module.get('vmbootstrap.Objects$impl');
  }
 }
 $Util.$setClassMetadata(NullSafetyOperatorsKt, 'nullsafetyoperators.NullSafetyOperatorsKt');

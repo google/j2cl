@@ -506,8 +506,7 @@ internal class KotlinEnvironment(
 
     if (functionDeclaration.isFakeOverride) {
       // Resolve the target when it is a synthetic bridge inserted by the frontend.
-      resolvedFunctionDeclaration =
-        (functionDeclaration as IrSimpleFunction).resolveFakeOverrideMaybeAbstractOrFail()
+      resolvedFunctionDeclaration = (functionDeclaration as IrSimpleFunction).resolveFakeOverride()
 
       // Remap type parameters from the fake override function to the resolved function.
       cumulativeTypeArgumentsByTypeParameter =
@@ -533,6 +532,28 @@ internal class KotlinEnvironment(
     return declarationMethodDescriptor.specializeTypeVariables(
       cumulativeTypeArgumentsByTypeParameter.toTypeDescriptorByTypeVariableMap()
     )
+  }
+
+  /**
+   * Resolves this fake override to the declaration that it stands for.
+   *
+   * Kotlin does not expose the Java overrides of the members of `Any` on the classes it maps to
+   * Java ones. For example `kotlin.Throwable` only has a fake override of `Any.toString()`, even
+   * though `java.lang.Throwable` overrides it. If this fake override resolves to a member of `Any`,
+   * prefer the override declared by the Java counterpart of one of the superclasses, if there is
+   * one.
+   */
+  private fun IrSimpleFunction.resolveFakeOverride(): IrFunction {
+    val resolvedFunction = resolveFakeOverrideMaybeAbstractOrFail()
+    if (!resolvedFunction.parentAsClass.defaultType.isAny()) return resolvedFunction
+
+    // Interfaces are not followed since their Java counterpart cannot implement `Object` members.
+    return generateSequence(this) { function ->
+        function.overriddenSymbols.map { it.owner }.firstOrNull { !it.parentAsClass.isInterface }
+      }
+      .takeWhile { it.isFakeOverride }
+      .map { builtinsResolver.resolveFunctionSymbol(it.symbol).owner }
+      .firstOrNull { !it.isFakeOverride } ?: resolvedFunction
   }
 
   private fun resolveTypeParametersForFunction(

@@ -23,7 +23,6 @@ class ThrowableCalls {
     override fun toString(): String = super.toString()
   }
 
-  // TODO(b/575976068): These calls should not go through the `$Objects` trampoline.
   fun main() {
     val throwable = Throwable()
     throwable.toString()
