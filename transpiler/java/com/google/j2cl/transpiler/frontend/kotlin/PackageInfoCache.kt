@@ -16,21 +16,19 @@
 package com.google.j2cl.transpiler.frontend.kotlin
 
 import com.google.j2cl.transpiler.frontend.common.PackageInfo
-import com.intellij.openapi.vfs.VirtualFile
+import org.jetbrains.kotlin.load.kotlin.VirtualFileFinder
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.Name
 
 /**
  * A cache for information on package-info files that are needed for transpilation, like JsInterop
  * annotations.
  */
-internal class PackageInfoCache(private val classpath: List<VirtualFile>) {
+internal class PackageInfoCache(private val classFinder: VirtualFileFinder) {
 
   // Packages without a package-info.class map to PackageInfo.DEFAULT so that misses are cached too.
   private val packageInfoByName = HashMap<String, PackageInfo>()
-
-  // Caches the classpath directories of each queried package and its parent packages (similar to
-  // kotlinc's JvmDependenciesIndex), so shared prefixes such as com.google are resolved once
-  // instead of re-walking all classpath roots on every lookup.
-  private val dirsByPackage = HashMap<String, List<VirtualFile>>()
 
   internal fun getJsNamespace(packageName: String): String? =
     packageInfoByName
@@ -38,28 +36,19 @@ internal class PackageInfoCache(private val classpath: List<VirtualFile>) {
       .jsNamespace
 
   private fun findPackageInfo(packageName: String): PackageInfo? {
-    // package-info.class lives directly in its package directory. As in javac, the first match in
+    // Delegate to kotlinc's already-warm JvmDependenciesIndex via VirtualFileFinder so we reuse its
+    // package index instead of re-walking classpath roots. As in javac, the first match in
     // classpath order wins.
-    for (dir in getPackageDirs(packageName)) {
-      val file = dir.findChild("package-info.class") ?: continue
-      if (!file.isDirectory) {
-        return file.inputStream.use { PackageInfo.read(it) }
-      }
+    val file =
+      classFinder.findVirtualFileWithHeader(ClassId(FqName(packageName), PACKAGE_INFO_NAME))
+        ?: return null
+    if (file.isDirectory) {
+      return null
     }
-    return null
+    return file.inputStream.use { PackageInfo.read(it) }
   }
 
-  private fun getPackageDirs(packageName: String): List<VirtualFile> {
-    if (packageName.isEmpty()) {
-      return classpath
-    }
-    return dirsByPackage.getOrPut(packageName) {
-      val lastDot = packageName.lastIndexOf('.')
-      val parentPackageName = if (lastDot < 0) "" else packageName.substring(0, lastDot)
-      val simpleName = packageName.substring(lastDot + 1)
-      getPackageDirs(parentPackageName).mapNotNull { dir ->
-        dir.findChild(simpleName)?.takeIf { it.isDirectory }
-      }
-    }
+  companion object {
+    private val PACKAGE_INFO_NAME = Name.identifier("package-info")
   }
 }

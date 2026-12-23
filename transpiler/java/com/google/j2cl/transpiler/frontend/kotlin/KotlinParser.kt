@@ -14,10 +14,6 @@
  * the License.
  */
 @file:Suppress("JAVA_MODULE_DOES_NOT_DEPEND_ON_MODULE")
-@file:OptIn(
-  org.jetbrains.kotlin.K1Deprecation::class,
-  org.jetbrains.kotlin.CoreEnvironmentDeprecation::class,
-)
 
 package com.google.j2cl.transpiler.frontend.kotlin
 
@@ -37,10 +33,9 @@ import org.jetbrains.kotlin.analyzer.CompilationErrorException
 import org.jetbrains.kotlin.cli.common.arguments.K2JKlibCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.parseCommandLineArguments
 import org.jetbrains.kotlin.cli.jklib.K2JKlibCompiler
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.cli.jvm.config.jvmClasspathRoots
 import org.jetbrains.kotlin.codegen.state.GenerationState
 import org.jetbrains.kotlin.config.moduleName
+import org.jetbrains.kotlin.load.kotlin.VirtualFileFinder
 import org.jetbrains.kotlin.modules.TargetId
 
 /** A parser for Kotlin sources that builds {@code CompilationtUnit}s. */
@@ -101,17 +96,7 @@ class KotlinParser(private val problems: Problems) {
     val moduleFragment = compilationResult.moduleFragment
     val pluginContext = compilationResult.pluginContext
     val configuration = compilationResult.configuration
-
-    val projectEnvironment =
-      KotlinCoreEnvironment.ProjectEnvironment(
-        disposable,
-        KotlinCoreEnvironment.getOrCreateApplicationEnvironmentForProduction(
-          disposable,
-          configuration,
-        ),
-        configuration,
-      )
-    problems.abortIfCancelled()
+    val projectEnvironment = compilationResult.projectEnvironment
 
     val state =
       GenerationState(
@@ -125,10 +110,11 @@ class KotlinParser(private val problems: Problems) {
     lowerings.generate(moduleFragment, pluginContext)
     problems.abortIfCancelled()
 
-    val jarFileSystem = projectEnvironment.jarFileSystem
-    val classpath = configuration.jvmClasspathRoots.map { jarFileSystem.findFileByPath("$it!/")!! }
-
-    val packageInfoCache = PackageInfoCache(classpath)
+    val classFinder =
+      projectEnvironment.getKotlinClassFinder(
+        projectEnvironment.getSearchScopeForProjectLibraries()
+      ) as VirtualFileFinder
+    val packageInfoCache = PackageInfoCache(classFinder)
     problems.abortIfCancelled()
 
     val compilationUnits =
