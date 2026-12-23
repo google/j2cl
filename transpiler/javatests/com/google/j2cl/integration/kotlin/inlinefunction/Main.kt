@@ -51,6 +51,7 @@ fun main(vararg unused: String) {
   testNonReifiedTypeParameterErasureInInlineFun()
   testAccidentalReification()
   testInlinedLocalClassSemantics()
+  testLocalDeclarationsInInlineLambdaCapturingVar()
   testInlineFactoryFunctionWithCrossinlineLambda()
   testDefaultParams()
   testBreakContinue()
@@ -565,6 +566,167 @@ fun testInlinedLocalClassSemantics() {
       inlineFunctionFromDepsWithAnonymousObject()::class.java
   )
 }
+
+private fun testLocalDeclarationsInInlineLambdaCapturingVar() {
+  testLocalClassInInlineLambdaModifyingVarOfTheEnclosingFunction()
+  testLocalFunctionInInlineLambdaReadingVarModifiedByTheLambda()
+  testLambdaInInlineLambdaModifyingVarOfTheLambda()
+  // TODO(b/574106070): Uncomment when local declarations extracted from inline lambdas share the
+  // `var`s of the lambda that they capture.
+  // testLocalClassInInlineLambdaModifyingVarOfTheLambda()
+  // testLocalClassInInlineLambdaReadingVarModifiedByTheLambda()
+  // testLocalFunctionInInlineLambdaModifyingVarOfTheLambda()
+  // testLocalClassInInlineLambdaModifyingVarsOfVariousTypes()
+  // testLocalClassInInlineLambdaModifyingVarOfTypeParameter("a", "b")
+  // testLocalClassInInlineLambdaModifyingVarWithoutInitializer()
+  // testLocalClassInNestedInlineLambdaModifyingVarOfTheOuterLambda()
+  // assertEquals(1, inlineFunctionFromDepsWithLocalClassModifyingVarOfInlineLambda())
+}
+
+private fun testLocalClassInInlineLambdaModifyingVarOfTheEnclosingFunction() {
+  var y = 1
+  val o = run {
+    object {
+      fun addTen() {
+        y += 10
+      }
+    }
+  }
+  y += 100
+  o.addTen()
+  assertEquals(111, y)
+}
+
+private fun testLocalFunctionInInlineLambdaReadingVarModifiedByTheLambda() {
+  val result = run {
+    var y = 1
+    fun read() = y
+    y = 5
+    read()
+  }
+  assertEquals(5, result)
+}
+
+private fun testLambdaInInlineLambdaModifyingVarOfTheLambda() {
+  val result = run {
+    var x = 0
+    val increment = { x++ }
+    increment()
+    x
+  }
+  assertEquals(1, result)
+}
+
+// TODO(b/574106070): Uncomment when local declarations extracted from inline lambdas share the
+// `var`s of the lambda that they capture. Writing such a `var` crashes the transpiler, and the
+// local classes read a copy of it taken when they are instantiated.
+// inline fun <T> runTwice(block: () -> T): Pair<T, T> = block() to block()
+//
+// private fun testLocalClassInInlineLambdaModifyingVarOfTheLambda() {
+//   val (a, b) =
+//     runTwice {
+//       var x = 10
+//       object {
+//         fun increment(): Int = x++
+//       }
+//     }
+//   assertEquals(10, a.increment())
+//   assertEquals(11, a.increment())
+//   // Each call of the inline lambda has its own `x`.
+//   assertEquals(10, b.increment())
+// }
+//
+// private fun testLocalClassInInlineLambdaReadingVarModifiedByTheLambda() {
+//   val result = run {
+//     var y = 1
+//     val o =
+//       object {
+//         fun get() = y
+//       }
+//     y = 5
+//     o.get()
+//   }
+//   assertEquals(5, result)
+// }
+//
+// private fun testLocalFunctionInInlineLambdaModifyingVarOfTheLambda() {
+//   val result = run {
+//     var y = 1
+//     fun addTen() {
+//       y += 10
+//     }
+//     addTen()
+//     y
+//   }
+//   assertEquals(11, result)
+// }
+//
+// private fun testLocalClassInInlineLambdaModifyingVarsOfVariousTypes() {
+//   val result = run {
+//     var s = "a"
+//     var n: Int? = null
+//     var l = 1L
+//     var c = 'a'
+//     var b = false
+//     object {
+//         fun update() {
+//           s += "b"
+//           n = 1
+//           l++
+//           c++
+//           b = !b
+//         }
+//       }
+//       .update()
+//     "$s $n $l $c $b"
+//   }
+//   assertEquals("ab 1 2 b true", result)
+// }
+//
+// private fun <T> testLocalClassInInlineLambdaModifyingVarOfTypeParameter(initial: T, next: T) {
+//   val result = run {
+//     var v = initial
+//     object {
+//         fun update() {
+//           v = next
+//         }
+//       }
+//       .update()
+//     v
+//   }
+//   assertEquals(next, result)
+// }
+//
+// private fun testLocalClassInInlineLambdaModifyingVarWithoutInitializer() {
+//   val result = run {
+//     var x: Int
+//     x = 1
+//     object {
+//         fun increment() {
+//           x++
+//         }
+//       }
+//       .increment()
+//     x
+//   }
+//   assertEquals(2, result)
+// }
+//
+// private fun testLocalClassInNestedInlineLambdaModifyingVarOfTheOuterLambda() {
+//   val result = run {
+//     var x = 0
+//     run {
+//       object {
+//           fun increment() {
+//             x++
+//           }
+//         }
+//         .increment()
+//     }
+//     x
+//   }
+//   assertEquals(1, result)
+// }
 
 interface ActionExecutor<P, R> {
   fun execute(param: P): R

@@ -49,3 +49,16 @@ inline fun <reified T> inlineFunctionFromDepsWithArrayInitializer(
   size: Int,
   init: (Int) -> T,
 ): Array<T> = Array(size) { init(it) }
+
+// TODO(b/574106070): Uncomment when local declarations extracted from inline lambdas share the
+// `var`s of the lambda that they capture.
+// inline fun inlineFunctionFromDepsWithLocalClassModifyingVarOfInlineLambda(): Int = run {
+//   var x = 0
+//   object {
+//       fun increment() {
+//         x++
+//       }
+//     }
+//     .increment()
+//   x
+// }
