@@ -1,0 +1,75 @@
+goog.module('devirtualizedcalls.ThrowableCalls$impl');
+
+const j_l_Object = goog.require('java.lang.Object$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+let CustomException = goog.forwardDeclare('devirtualizedcalls.ThrowableCalls.CustomException$impl');
+let Exception = goog.forwardDeclare('java.lang.Exception$impl');
+let Throwable = goog.forwardDeclare('java.lang.Throwable$impl');
+let Function0 = goog.forwardDeclare('kotlin.jvm.functions.Function0$impl');
+let $Equality = goog.forwardDeclare('nativebootstrap.Equality$impl');
+let $Objects = goog.forwardDeclare('vmbootstrap.Objects$impl');
+
+/**
+ * @final
+ */
+class ThrowableCalls extends j_l_Object {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts @return {!ThrowableCalls} */
+ static $create__() {
+  ThrowableCalls.$clinit();
+  let $instance = new ThrowableCalls();
+  $instance.$ctor__devirtualizedcalls_ThrowableCalls__void();
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__devirtualizedcalls_ThrowableCalls__void() {
+  this.$ctor__java_lang_Object__void();
+ }
+ /** @final @nodts */
+ m_main__void() {
+  let throwable = Throwable.$create__();
+  $Objects.m_toString__java_lang_Object__java_lang_String(throwable);
+  let exception = Exception.$create__();
+  $Objects.m_toString__java_lang_Object__java_lang_String(exception);
+  let customException = CustomException.$create__();
+  $Objects.m_toString__java_lang_Object__java_lang_String(customException);
+  let nullableThrowable = throwable;
+  let tmp0_safe_receiver = nullableThrowable;
+  if ($Equality.$same(tmp0_safe_receiver, null)) {} else {
+   $Objects.m_toString__java_lang_Object__java_lang_String(tmp0_safe_receiver);
+  }
+  let tmp0_bound0 = throwable;
+  let toStringReference = Function0.$adapt(/**  @return {string}*/ (() =>{
+   return $Objects.m_toString__java_lang_Object__java_lang_String(tmp0_bound0);
+  }));
+ }
+ /** @nodts */
+ static $clinit() {
+  ThrowableCalls.$clinit = () =>{};
+  ThrowableCalls.$loadModules();
+  j_l_Object.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof ThrowableCalls;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {
+  CustomException = goog.module.get('devirtualizedcalls.ThrowableCalls.CustomException$impl');
+  Exception = goog.module.get('java.lang.Exception$impl');
+  Throwable = goog.module.get('java.lang.Throwable$impl');
+  Function0 = goog.module.get('kotlin.jvm.functions.Function0$impl');
+  $Equality = goog.module.get('nativebootstrap.Equality$impl');
+  $Objects = goog.module.get('vmbootstrap.Objects$impl');
+ }
+}
+$Util.$setClassMetadata(ThrowableCalls, 'devirtualizedcalls.ThrowableCalls');
+
+exports = ThrowableCalls;
+
+//# sourceMappingURL=ThrowableCalls.js.map

@@ -1,0 +1,47 @@
+goog.module('devirtualizedcalls.ThrowableCalls.CustomExceptionWithSuperCall$impl');
+
+const RuntimeException = goog.require('java.lang.RuntimeException$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+/**
+ * @final
+ */
+class CustomExceptionWithSuperCall extends RuntimeException {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts @return {!CustomExceptionWithSuperCall} */
+ static $create__() {
+  let $instance = new CustomExceptionWithSuperCall();
+  $instance.$ctor__devirtualizedcalls_ThrowableCalls_CustomExceptionWithSuperCall__void();
+  $instance.m_privateInitError__javaemul_internal_ThrowableUtils_JsObject__void_$pp_java_lang(new Error($instance));
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__devirtualizedcalls_ThrowableCalls_CustomExceptionWithSuperCall__void() {
+  this.$ctor__java_lang_RuntimeException__void();
+ }
+ /** @override @return {string} */
+ toString() {
+  return super.toString();
+ }
+ /** @nodts */
+ static $clinit() {
+  CustomExceptionWithSuperCall.$clinit = () =>{};
+  CustomExceptionWithSuperCall.$loadModules();
+  RuntimeException.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof CustomExceptionWithSuperCall;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(CustomExceptionWithSuperCall, 'devirtualizedcalls.ThrowableCalls$CustomExceptionWithSuperCall');
+
+exports = CustomExceptionWithSuperCall;
+
+//# sourceMappingURL=ThrowableCalls$CustomExceptionWithSuperCall.js.map

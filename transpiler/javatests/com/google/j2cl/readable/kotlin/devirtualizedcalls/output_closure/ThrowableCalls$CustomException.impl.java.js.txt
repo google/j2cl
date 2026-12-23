@@ -1,0 +1,44 @@
+goog.module('devirtualizedcalls.ThrowableCalls.CustomException$impl');
+
+const RuntimeException = goog.require('java.lang.RuntimeException$impl');
+const $Util = goog.require('nativebootstrap.Util$impl');
+
+/**
+ * @final
+ */
+class CustomException extends RuntimeException {
+ /** @protected @nodts */
+ constructor() {
+  super();
+ }
+ /** @nodts @return {!CustomException} */
+ static $create__() {
+  CustomException.$clinit();
+  let $instance = new CustomException();
+  $instance.$ctor__devirtualizedcalls_ThrowableCalls_CustomException__void();
+  $instance.m_privateInitError__javaemul_internal_ThrowableUtils_JsObject__void_$pp_java_lang(new Error($instance));
+  return $instance;
+ }
+ /** @nodts */
+ $ctor__devirtualizedcalls_ThrowableCalls_CustomException__void() {
+  this.$ctor__java_lang_RuntimeException__void();
+ }
+ /** @nodts */
+ static $clinit() {
+  CustomException.$clinit = () =>{};
+  CustomException.$loadModules();
+  RuntimeException.$clinit();
+ }
+ /** @nodts @return {boolean} */
+ static $isInstance(/** ? */ instance) {
+  return instance instanceof CustomException;
+ }
+ 
+ /** @nodts */
+ static $loadModules() {}
+}
+$Util.$setClassMetadata(CustomException, 'devirtualizedcalls.ThrowableCalls$CustomException');
+
+exports = CustomException;
+
+//# sourceMappingURL=ThrowableCalls$CustomException.js.map
