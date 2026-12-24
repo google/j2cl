@@ -297,7 +297,9 @@ public abstract class TypeDeclaration
   }
 
   /** Returns whether the described type is a functional interface (JLS 9.8). */
-  public abstract boolean isFunctionalInterface();
+  public boolean isFunctionalInterface() {
+    return getSingleAbstractMethodDescriptor() != null;
+  }
 
   /** Gets a list of annotations present on the declaration. */
   @Override
@@ -816,7 +818,6 @@ public abstract class TypeDeclaration
         .setFinal(false)
         .setSealed(false)
         .setKotlinDataClass(false)
-        .setFunctionalInterface(false)
         .setAnnotationsFactory(ImmutableList::of)
         .setLocal(false)
         .setNullMarked(false)
@@ -863,8 +864,6 @@ public abstract class TypeDeclaration
 
     public abstract Builder setKotlinDataClass(boolean isKotlinDataClass);
 
-    public abstract Builder setFunctionalInterface(boolean isFunctionalInterface);
-
     public abstract Builder setOrigin(Origin origin);
 
     public abstract Builder setAnnotationsFactory(
@@ -880,8 +879,7 @@ public abstract class TypeDeclaration
 
     @CanIgnoreReturnValue
     public Builder setJsFunctionInterface() {
-      return setFunctionalInterface(true)
-          .setAnnotations(Annotation.builderFrom("jsinterop.annotations.JsFunction").build());
+      return setAnnotations(Annotation.builderFrom("jsinterop.annotations.JsFunction").build());
     }
 
     public abstract Builder setLocal(boolean local);

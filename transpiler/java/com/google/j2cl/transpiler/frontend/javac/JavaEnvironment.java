@@ -1211,7 +1211,6 @@ public class JavaEnvironment implements AutoCloseable {
             .setCapturingEnclosingInstance(capturesEnclosingInstance(classSymbol))
             .setFinal(isFinal)
             .setSealed(isSealed(classSymbol))
-            .setFunctionalInterface(isFunctionalInterface(classSymbol.asType()))
             .setAnnotationsFactory(() -> createAnnotations(classSymbol, isNullMarked))
             .setSourceLanguage(
                 isAnnotatedWithKotlinMetadata(classSymbol)
@@ -1364,10 +1363,6 @@ public class JavaEnvironment implements AutoCloseable {
     }
 
     return NullabilityAnnotation.NONE;
-  }
-
-  private boolean isFunctionalInterface(TypeMirror type) {
-    return internalTypes.isFunctionalInterface((Type) type);
   }
 
   private static boolean isEnum(TypeElement typeElement) {

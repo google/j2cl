@@ -54,7 +54,6 @@ import com.google.j2cl.transpiler.frontend.kotlin.ir.isArrayType
 import com.google.j2cl.transpiler.frontend.kotlin.ir.isCapturingEnclosingInstance
 import com.google.j2cl.transpiler.frontend.kotlin.ir.isClassType
 import com.google.j2cl.transpiler.frontend.kotlin.ir.isFinal
-import com.google.j2cl.transpiler.frontend.kotlin.ir.isFunctionalInterface
 import com.google.j2cl.transpiler.frontend.kotlin.ir.isJvmField
 import com.google.j2cl.transpiler.frontend.kotlin.ir.isKotlinDataClass
 import com.google.j2cl.transpiler.frontend.kotlin.ir.isKotlinImplementationOfJreMethod
@@ -273,7 +272,6 @@ internal class KotlinEnvironment(
         }
         .setTypeParameterDescriptors(irClass.getAllTypeParameters().map(::getTypeVariable).toList())
         .setCapturingEnclosingInstance(irClass.isCapturingEnclosingInstance)
-        .setFunctionalInterface(irClass.isFunctionalInterface)
         .setHasAbstractModifier(irClass.isAbstract)
         .setFinal(irClass.isFinal)
         .setSealed(irClass.isSealed)

@@ -123,7 +123,6 @@ public class ImplementWebAsyncMethodsJ2kt extends NormalizationPass {
       TypeDeclaration.builder()
           .setKind(Kind.INTERFACE)
           .setQualifiedSourceName(ASYNC_RUNNABLE_CLASS_NAME)
-          .setFunctionalInterface(true)
           .setDeclaredMethodDescriptorsFactory(
               typeDeclaration ->
                   ImmutableList.of(
@@ -155,7 +154,6 @@ public class ImplementWebAsyncMethodsJ2kt extends NormalizationPass {
       TypeDeclaration.builder()
           .setKind(Kind.INTERFACE)
           .setQualifiedSourceName(ASYNC_CALLABLE_CLASS_NAME)
-          .setFunctionalInterface(true)
           .setTypeParameterDescriptors(ImmutableList.of(ASYNC_CALLABLE_TYPE_VARIABLE))
           .setDeclaredMethodDescriptorsFactory(
               typeDeclaration ->

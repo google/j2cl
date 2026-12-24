@@ -519,9 +519,6 @@ val IrClass.isCapturingEnclosingInstance: Boolean
     return isInner || (isLocal && parentClassOrNull != null)
   }
 
-val IrClass.isFunctionalInterface: Boolean
-  get() = singleAbstractMethod != null
-
 val IrClass.singleAbstractMethod: IrFunction?
   get() {
     if (!isInterface) return null

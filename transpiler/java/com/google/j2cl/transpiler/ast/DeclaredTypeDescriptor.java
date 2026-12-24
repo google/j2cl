@@ -255,9 +255,7 @@ public abstract non-sealed class DeclaredTypeDescriptor extends TypeDescriptor {
   @Override
   public MethodDescriptor getFunctionalMethodDescriptor() {
     // Only functional interfaces can be implemented by lambdas.
-    return getTypeDeclaration().isFunctionalInterface()
-        ? getSingleAbstractMethodDescriptor()
-        : null;
+    return getSingleAbstractMethodDescriptor();
   }
 
   @Override
