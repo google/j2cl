@@ -40,6 +40,7 @@ public class Main {
     testDefaultArguments();
     testDefaultArgumentsWithVarargs();
     testJsTypeClass();
+    testJsProperties();
     testDataClass();
     testJsTypeDataClass();
     testJvmRecordDataClass();
@@ -222,6 +223,22 @@ public class Main {
     // TODO(b/499370830): Uncomment when the bug is fixed.
     // assertEquals(1, jsTypeClass.getX());
     // assertEquals("foo", jsTypeClass.getY());
+  }
+
+  private static void testJsProperties() {
+    ClassWithJsProperties classWithJsProperties = new ClassWithJsProperties();
+    // TODO(b/598105416): Uncomment when the bug is fixed.
+    // JsPropertiesKt.setTopLevelJsProperty(10);
+    // assertEquals(10, JsPropertiesKt.getTopLevelJsProperty());
+    // classWithJsProperties.setMutableProperty(20);
+    // assertEquals(20, classWithJsProperties.getMutableProperty());
+    // assertEquals(3, classWithJsProperties.getReadOnlyProperty());
+    // classWithJsProperties.setPropertyWithJsName(40);
+    // assertEquals(40, classWithJsProperties.getPropertyWithJsName());
+    // ObjectWithJsProperty.INSTANCE.setObjectProperty(50);
+    // assertEquals(50, ObjectWithJsProperty.INSTANCE.getObjectProperty());
+    // MultifileFacade.setMultifileJsProperty(60);
+    // assertEquals(60, MultifileFacade.getMultifileJsProperty());
   }
 
   private static void testDataClass() {

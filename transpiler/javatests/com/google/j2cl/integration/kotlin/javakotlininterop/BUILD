@@ -11,7 +11,11 @@ package(
 
 integration_library(
     name = "kotlin_dep",
-    srcs = ["KotlinClass.kt"],
+    srcs = [
+        "JsProperties.kt",
+        "KotlinClass.kt",
+        "Multifile.kt",
+    ],
     deps = [":java_dep"],
 )
 
