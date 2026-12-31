@@ -427,10 +427,11 @@ private fun testUnbox_byOperator() {
   assertTrue(b3)
 
   // Should not throw since it should be converted into a string using String.valueOf(Object) and
-  // thus does not require an erasure casts (the JLS requires just enough erasure casts to
-  // make the program type safe).
+  // thus does not require an erasure cast (the JLS requires just enough erasure casts to make the
+  // program type safe). Use a non-empty string literal so kotlinc 2.5.20+ does not fold away the
+  // empty prefix and compile single-operand concatenation to String.valueOf(int), which unboxes.
   val booleanInIntegerRef = Ref(true) as Ref<Int>
-  val unusedS = "" + booleanInIntegerRef.field
+  val unusedS = "x" + booleanInIntegerRef.field
 }
 
 @SuppressWarnings("SelfAssignment")
